@@ -35,7 +35,22 @@ export async function GET(req: Request) {
   const revealed = isRevealable(date);
   const post = await findCommit(date);
   let chain: Chain = { found: false };
-  if (post?.txHash) {
+  if (post?.kind === "remark" && post.blockHash && post.index !== undefined) {
+    // Posted as a built-in Portaldot remark: read the note straight from its block.
+    try {
+      const { getApi } = await import("@/lib/native");
+      const { readNativeNote } = await import("@/lib/nativeNote");
+      const api = await getApi();
+      const note = await readNativeNote(api, post.blockHash, post.index);
+      if (note) {
+        const at = await api.at(post.blockHash);
+        const now = Number((await at.query.timestamp.now()).toString());
+        chain = { found: true, data: note.text, from: note.sender, timestamp: Math.floor(now / 1000), txHash: post.txHash ?? undefined, block: post.block };
+      } else chain = { found: false, txHash: post.txHash ?? undefined, error: "Portaldot did not return that note." };
+    } catch {
+      chain = { found: false, txHash: post.txHash ?? undefined, error: "Could not reach Portaldot just now." };
+    }
+  } else if (post?.txHash) {
     try {
       const tx = await rpc("eth_getTransactionByHash", [post.txHash]);
       if (tx?.blockNumber) {

@@ -4,8 +4,9 @@
 // player's wallet; the native side holds the Portal NFT collection (pallet-nfts).
 export const PORTALDOT_CHAIN_ID = 420420777;
 export const PORTALDOT_RPC = "https://test-evm-rpc-v3.portaldot.dev";
-export const PORTALDOT_WS = "wss://test-node-v3.portaldot.dev";
-export const PORTALDOT_CONSOLE = "https://node-console.portaldot.dev/?rpc=wss%3A%2F%2Ftest-node-v3.portaldot.dev";
+// Set NEXT_PUBLIC_PORTALDOT_WS to the mainnet node (wss://live-v3-node.portaldot.dev) for a mainnet copy of the site.
+export const PORTALDOT_WS = process.env.NEXT_PUBLIC_PORTALDOT_WS ?? "wss://test-node-v3.portaldot.dev";
+export const PORTALDOT_CONSOLE = `https://node-console.portaldot.dev/?rpc=${encodeURIComponent(PORTALDOT_WS)}`;
 // Link to a block in the Portaldot Node Console (there is no EVM explorer for V3 yet).
 export const blockLink = (block: number | string) => `${PORTALDOT_CONSOLE}#/explorer/query/${block}`;
 // The native NFT collection that holds the Portals. Set PORTAL_COLLECTION_ID once the collection is created.

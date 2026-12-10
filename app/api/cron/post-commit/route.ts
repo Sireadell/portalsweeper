@@ -16,13 +16,32 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)
     return NextResponse.json({ error: "Not allowed." }, { status: 401 });
 
-  const key = process.env.POSTER_PRIVATE_KEY;
-  if (!key) return NextResponse.json({ error: "No poster wallet is set up on the server." }, { status: 500 });
-
   // ?ahead=1 posts tomorrow's fingerprint, so the chain can make its random number for that day before play starts.
   const date = new URL(req.url).searchParams.get("ahead") === "1" ? addDays(utcToday(), 1) : utcToday();
   const existing = await findCommit(date);
   if (existing?.txHash) return NextResponse.json({ ok: true, already: true, date, txHash: existing.txHash });
+
+  // With NOTE_POSTER_MNEMONIC set, the fingerprint goes out as a built-in Portaldot remark: no contract and no 0x wallet.
+  const noteMnemonic = process.env.NOTE_POSTER_MNEMONIC?.trim();
+  if (noteMnemonic) {
+    try {
+      const { Keyring } = await import("@polkadot/keyring");
+      const { cryptoWaitReady } = await import("@polkadot/util-crypto");
+      const { getApi } = await import("@/lib/native");
+      const { postNativeNote } = await import("@/lib/nativeNote");
+      await cryptoWaitReady();
+      const pair = new Keyring({ type: "sr25519", ss58Format: 42 }).addFromUri(noteMnemonic);
+      const commit = dailyCommit(date);
+      const note = await postNativeNote(await getApi(), pair, commit);
+      const saved = await saveStoredPost({ date, commit, txHash: note.txHash, block: note.blockNumber, kind: "remark", blockHash: note.blockHash, index: note.index });
+      return NextResponse.json({ ok: true, date, kind: "remark", txHash: note.txHash, block: note.blockNumber, blockHash: note.blockHash, index: note.index, saved });
+    } catch (e) {
+      return NextResponse.json({ error: e instanceof Error ? e.message : "Failed." }, { status: 500 });
+    }
+  }
+
+  const key = process.env.POSTER_PRIVATE_KEY;
+  if (!key) return NextResponse.json({ error: "No poster wallet is set up on the server." }, { status: 500 });
 
   const account = privateKeyToAccount((key.trim().startsWith("0x") ? key.trim() : `0x${key.trim()}`) as Hex);
   const pub = createPublicClient({ chain, transport: http() });

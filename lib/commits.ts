@@ -2,8 +2,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { redisUrlCommand } from "./redisUrl";
 
-// kind is "ledger" when the fingerprint went to the DailyLedger contract, otherwise it is a plain note (all older rows).
-export type CommitPost = { date: string; commit: string; txHash: string | null; block?: number; kind?: "note" | "ledger" };
+// kind is "ledger" when the fingerprint went to the DailyLedger contract, "remark" when it went as a built-in
+// system remark (blockHash and index say where to read it back), otherwise it is a plain note (all older rows).
+export type CommitPost = { date: string; commit: string; txHash: string | null; block?: number; kind?: "note" | "ledger" | "remark"; blockHash?: string; index?: number };
 
 const FILE = () => path.join(process.cwd(), "data", "commits.json");
 

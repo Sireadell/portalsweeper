@@ -18,7 +18,7 @@ if (existsSync(envFile)) {
   }
 }
 
-const WS = "wss://test-node-v3.portaldot.dev";
+const WS = process.env.NEXT_PUBLIC_PORTALDOT_WS ?? "wss://test-node-v3.portaldot.dev";
 const yes = process.argv.includes("--yes");
 const mnemonic = process.env.ISSUER_MNEMONIC;
 if (!mnemonic) {
