@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Board as BoardT, PortalMeta } from "@/lib/types";
 import { chord, flag, fromLive, initGame, minesLeft, reveal, seconds, type GameState } from "./gameLogic";
@@ -207,6 +208,13 @@ export default function GameScreen({
   }, [state.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const done = state.status === "won" || state.status === "lost";
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!done || saved) return;
+    // A short pause so the last tile is seen first.
+    const t = setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 700);
+    return () => clearTimeout(t);
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   const view: GameState | null = saved ? null : state;
 
   const finished = saved ?? (done ? { won: state.status === "won", seconds: seconds(state), moves: state.moves } : null);
@@ -294,7 +302,7 @@ export default function GameScreen({
         {/* Right on desktop, below the board on phones: result, rules and fingerprint */}
         <aside className="min-w-0 space-y-4" aria-label="Board details">
           {finished && (
-            <div>
+            <div ref={resultRef} className="scroll-mb-24 scroll-mt-20">
               <Outcome meta={meta} won={finished.won} secs={finished.seconds} moves={finished.moves} mode={mode} onAgain={onAgain}
                 rules={board.rules.map((r) => `${r.trait}: ${r.value}`)} size={`${board.cols} by ${board.rows}`} bestNote={saved ? null : bestNote} />
               {finished.won && !saved && isHardcore(twistId) && <p className="mt-3"><span className="hardcore-badge">Hardcore</span> <span className="text-[13px] text-text2">Cleared with no help.</span></p>}
@@ -373,6 +381,7 @@ function Outcome({ meta, won, secs, moves, mode, onAgain, rules, size, bestNote 
         </ul>
         {(mode === "practice" || mode === "cotd-free") && onAgain && <button className="btn-main mt-4 w-full sm:w-auto" onClick={onAgain}>{mode === "cotd-free" ? "Play today's Portal again" : "Play another Portal"}</button>}
         {mode !== "practice" && mode !== "cotd-free" && mode !== "challenge" && <p className="mt-3 text-[13px] text-mute">Next board in {untilTomorrow()}.</p>}
+        {mode !== "practice" && mode !== "cotd-free" && <Exits />}
       </section>
     );
   }
@@ -388,7 +397,17 @@ function Outcome({ meta, won, secs, moves, mode, onAgain, rules, size, bestNote 
           : "That one got you. Practice boards are free, so try again."}
       </p>
       {(mode === "practice" || mode === "cotd-free") && onAgain && <button className="btn-main mt-4 w-full sm:w-auto" onClick={onAgain}>Try again</button>}
+      {mode !== "practice" && mode !== "cotd-free" && <Exits />}
     </section>
+  );
+}
+
+function Exits() {
+  return (
+    <div className="mt-4 flex flex-wrap gap-2">
+      <Link href="/try" className="btn-main">Play a free practice board</Link>
+      <Link href="/" className="btn-ghost">Home</Link>
+    </div>
   );
 }
 
