@@ -1,47 +1,51 @@
 # Portalsweeper: a daily Minesweeper for 500 Portal NFTs on Portaldot V3
 
-Portalsweeper is a daily puzzle game on the **Portaldot V3 testnet**.
-There are 500 Portals. Each one gets its own Minesweeper board every day, its traits change the rules, and clearing the board reveals the Portal's art.
-The three fastest clears of the daily Challenge win SHARD, a token on Portaldot's Assets module. 100 SHARD buys a Portal, minted to you as a native NFT, and the 100 SHARD are burned.
+Portalsweeper is a daily puzzle game for Portaldot players. MIT licensed, with 438 tests. There are 500 Portals, each gets its own Minesweeper board every day, its traits change the rules, and clearing the board shows the Portal's art.
+
+The site runs on **Portaldot mainnet**: **https://portalsweeper.sireadell.tech**
 
 > **Can you clear today's board fastest?**
 
-Live: **https://portalsweeper.vercel.app**
-
-Demo video (3 min): **https://youtu.be/mbksh0u9McQ**
-
-392 tests in 48 files run on every push (see the Actions tab). MIT licensed.
-
-Built for [Portaldot Hacker House 2026](https://dorahacks.io/hackathon/portaldot-hacker-house-2026), Ecosystem DApps track.
-
 ## Check it in one minute
 
-No wallet and no sign-up for any of these.
+No wallet and no sign-up for these.
 
 | Open this | What you'll see |
 |---|---|
-| [/chain](https://portalsweeper.vercel.app/chain) | Every Portaldot feature the game uses, read from the chain when you open the page, plus a list of real transactions. Click any hash to open its block in the Portaldot node console |
-| [/judge](https://portalsweeper.vercel.app/judge) | Type 9 and play a Legendary Portal: 14 by 14, 30 mines, and its stone frame takes one hit for you |
-| [/verify](https://portalsweeper.vercel.app/verify) | Pick a past day and a Portal. Your browser asks Portaldot for that morning's fingerprint, rebuilds the board and says match or mismatch |
-| [/live](https://portalsweeper.vercel.app/live) | Games being played right now, 15 seconds behind, with a viewer count |
+| [/try](https://portalsweeper.sireadell.tech/try) | Type 9 and play a Legendary Portal: 14 by 14, 30 mines, and its stone frame takes one hit for you |
+| [/chain](https://portalsweeper.sireadell.tech/chain) | Which Portaldot features are live and which are not yet, read from the chain when you open the page |
+| [/verify](https://portalsweeper.sireadell.tech/verify) | Pick a finished day and a Portal. Your browser asks Portaldot for that day's fingerprint, rebuilds the board and says match or mismatch |
 
-## What you can do
+## Playing
 
-| Feature | How it works | Portaldot part |
-|---|---|---|
-| Daily board | Every Portal has a new board each UTC day. Practice is unlimited and needs no wallet | |
-| Challenge of the Day | One shared Portal each day. One ranked try per wallet, timed by the server. 1st, 2nd and 3rd win 10, 4 and 2 SHARD, all paid in one chain action | Assets, Utility batch, System remark, ledger contract |
-| Redeem a Portal | Sign a free message, and one chain action takes 100 SHARD from you, burns it, mints the Portal to you with its traits and leaves a note. All or nothing | Assets, Nfts, Utility batch |
-| Race a friend | Send a link, both play the same hidden board, the faster clear wins | |
-| Stake tPOT on a race | Both players lock the same amount in an escrow contract (up to 1 tPOT). Win pays the pot, a draw refunds both | EVM contract (pallet-revive) |
-| Stake a Portal on a race | Each player locks one Portal from their normal 0x wallet. The winner gets both in one action | Nfts called from an EVM wallet |
-| Watch live | A player ticks "Broadcast my game". Anyone can watch with no sign-in, 15 seconds behind, with a viewer count. Mines are never sent while the game runs | Identity (player names) |
-| Back a player | On a race page (/event/[id]), viewers put up to 0.5 tPOT on one of the two players. The two players cannot back. Backers of the winner split the pot, paid in one action. A cancelled race refunds everyone | Utility batch, Identity |
-| Buy a Portal | Three Portals (#398, #399 and #400) are for sale at a price that follows the SHARD pool, about 6.52 tPOT now. The sale uses the chain's own shop (`nfts.setPrice` and `nfts.buyItem`), so no contract is involved. /money shows the live price board | Nfts |
+Connect Portaldot Wallet, MetaMask, SubWallet or Talisman for a ranked try. Practice needs no wallet and has no limit.
 
-Daily rule: SHARD goes only to the top 3 of the Challenge of the Day. Nobody gets a free Portal for a win. Friend races, practice, the daily Portal boards and streaks pay no SHARD, because two wallets could farm them.
+The Challenge of the Day is one shared Portal. Each wallet gets one ranked try a day, timed by the server.
 
-## How it uses Portaldot
+The 30 fastest clears earn points: 10, 6, 4, then 2 for 4th to 10th and 1 for 11th to 30th. Clearing seven days in a row adds 5. Points are kept by the site. They are not a token and nothing is sent to the chain for them. From 23 December you also need a cleared board on an earlier day before you can earn.
+
+100 points will redeem a Portal as a native NFT. Redeeming is switched off for now.
+
+You can also send a friend a link to race on the same hidden board, or watch games live at [/live](https://portalsweeper.sireadell.tech/live).
+
+## On mainnet today
+
+| Part | State |
+|---|---|
+| Portal NFT collection (Nfts collection 0) | Live. 1 of 500 minted |
+| Daily fingerprint | Live, posted as a note from the game's wallet |
+| Portaldot Wallet connect | Live |
+| Daily ledger contract | Written and tested, not deployed on mainnet |
+| Chain random number in the board | Built, not switched on |
+| Stakes, backing a player, Portal sale | Ran on testnet only, off on mainnet |
+
+## The testnet build (Portaldot Hacker House 2026)
+
+Portalsweeper won 1st place in the Ecosystem DApps track of [Portaldot Hacker House 2026](https://dorahacks.io/hackathon/portaldot-hacker-house-2026). That build ran on testnet with a SHARD token, tPOT stakes and two contracts, and is still up at https://portalsweeper.vercel.app. Demo video of it (3 min): https://youtu.be/mbksh0u9McQ
+
+Everything from here to "How a board works" describes that testnet build.
+
+### How it used Portaldot on testnet
 
 Portaldot V3 runs an EVM side and a native side on one chain. Portalsweeper uses both, and a normal 0x wallet reaches the native modules directly.
 
@@ -58,9 +62,9 @@ Portaldot V3 runs an EVM side and a native side on one chain. Portalsweeper uses
 
 Why native modules and not more contracts: on this testnet a contract locks about 0.06 tPOT per byte of code. A small ERC-721 would lock hundreds of tPOT. A native NFT mint locks about 0.1 tPOT.
 
-## Proof you can check
+### Testnet proof
 
-Every row is a real transaction on the Portaldot V3 testnet, read back from the chain before it was listed. The same list is on **/chain**, and the money side is on **/money**. Each link opens the block in the Portaldot node console.
+Every row is a real transaction on the Portaldot V3 testnet, read back from the chain before it was listed. The same list is on [/chain](https://portalsweeper.vercel.app/chain) of the testnet site, and the money side is on [/money](https://portalsweeper.vercel.app/money). Each link opens the block in the Portaldot node console.
 
 | What happened | Portaldot feature | Hash | Block |
 |---|---|---|---|
@@ -94,15 +98,6 @@ Every row is a real transaction on the Portaldot V3 testnet, read back from the 
 
 Full hashes are in `lib/chainProof.ts`, and raw records of the runs are in `proof/`. All of these were run by our own test wallets. The node console shows blocks, so open the block and find the hash in it.
 
-## For the judges
-
-| What the rubric asks | Where to see it |
-|---|---|
-| Technical Feasibility | The live site, the 26 transactions above, 392 tests on every push, and /verify, which checks any past day against Portaldot from your own browser |
-| Innovation, effective use of V3 | Nfts, Assets, Utility batch, Identity, System remark and two EVM contracts, with a normal 0x wallet reaching the native modules directly (table above) |
-| Ecosystem Contribution | The daily ledger contract works for any game that fixes a secret before play: a word game, a card deal, a raffle. Guide in [`docs/portaldot.md`](docs/portaldot.md), MIT licensed |
-| Business Potential | How Portalsweeper makes money, above, and the live counts on /money. Everything runs on testnet coins |
-
 ## How a board works
 
 You open a Portal's board for today. It changes at midnight UTC. For the Challenge of the Day each wallet gets its own board, so watching someone else play tells you nothing about yours.
@@ -130,68 +125,52 @@ The seeded script rebuilds the same Portal traits and artisan assignments. Portr
 
 A daily puzzle is only fun if nobody can change the board after seeing who played. So each day works like a sealed envelope:
 
-1. **Morning:** the site makes a secret for the day and posts only its fingerprint on Portaldot. It is also written to the ledger contract. The fingerprint matches that one secret and no other.
-2. **During the day:** the secret stays hidden. Later, a random number from the chain is mixed in, so we could not have picked a board we liked.
+1. **Before play:** the site makes a secret for the day and posts only its fingerprint on Portaldot. The fingerprint matches that one secret and no other.
+2. **During the day:** the secret stays hidden. On testnet a random number from the chain was also mixed in, so we could not have picked a board we liked. That step is not switched on for mainnet yet.
 3. **After the day ends:** the secret is published. Anyone can check it against the morning's fingerprint, then rebuild any board and compare. /verify does this in your browser and asks Portaldot directly.
 
 What this proves: the boards were fixed before anyone played and were not changed afterwards.
 
-Which Portal is featured can be worked out by anyone: `keccak256("portal-of-the-day:DATE:FINGERPRINT") mod 500 + 1`, stepping past Portals already owned and the Portal featured the day before. From 5 Nov it also steps past Portals 401 to 500, which are kept for SHARD redeems.
+Which Portal is featured can be worked out by anyone: `keccak256("portal-of-the-day:DATE:FINGERPRINT") mod 500 + 1`, stepping past Portals already owned and the Portal featured the day before. It also steps past Portals 401 to 500, which are kept for redeems.
 
 ## Architecture
 
+How the live mainnet site works.
+
 ```mermaid
 flowchart LR
-  P[Player's browser] -- "one tap at a time" --> API[Next.js API on Vercel]
+  P[Player's browser] -- "one tap at a time" --> API[Next.js API]
   API -- "only the cells that opened" --> P
-  API <-- "move logs, results, streaks, races" --> DB[(Redis)]
-  CRON[Daily timers] -- "00:05 UTC: today's fingerprint" --> EVM[Portaldot EVM side<br/>ledger and escrow contracts]
-  CRON -- "00:15 UTC: SHARD to the top 3, one batch" --> NAT[Portaldot native side<br/>Nfts collection 25, Assets 5555]
-  P -- "0x wallet: stakes, swaps, Portal locks" --> EVM
-  EVM -- "built-in bridge address" --> NAT
-  V[Anyone] -- "check the secret against the fingerprint" --> EVM
+  API <-- "move logs, results, points, races" --> DB[(Redis)]
+  CRON[Daily timers] -- "fingerprint as a System remark" --> CHAIN[Portaldot mainnet]
+  CRON -- "00:15 UTC: points to the fastest 30" --> DB
+  API -- "mint a Portal, when redeeming is on" --> CHAIN
+  V[Anyone] -- "check the secret against the fingerprint" --> CHAIN
   W[Viewers, no sign-in] -- "15 s behind" --> API
 ```
 
-## How Portalsweeper makes money
+## How Portalsweeper could make money
 
-People pay for the thing they want to own (a Portal), sponsors pay for attention (a sponsored day), and I keep a small cut when people back a player in a race. Nobody pays just to play. Everything below runs on testnet coins with no value, and every number on [/money](https://portalsweeper.vercel.app/money) is either a real count read from Portaldot or a labelled example with its inputs written next to it.
-
-| Money line | How it works | State today |
-|---|---|---|
-| Pool cut | When a backing pool pays out, 5% of the pot goes to a treasury wallet in the same chain action as the winners. The note on chain lists the pot, the cut and every backer's share. Refunds take nothing. Only pools opened after the deploy carry the cut | Live in tPOT on testnet. A paid pool with the cut ran at block [335236][b335236] |
-| Portals | There are 500 Portals and no more will be made. The loop is SHARD only: the Challenge of the Day top 3 earn 10, 4 and 2 SHARD, and 100 SHARD is burned to redeem a Portal, so every redeem takes SHARD out for good | The redeem runs on chain (Portal #477, block [333419][b333419]). A mainnet price is not set |
-| Portal sale | Three Portals (#398 to #400) can be bought straight from the treasury with the chain's built-in shop. The price follows the SHARD pool (about 6.52 tPOT now), so a Portal costs what its SHARD is worth. /money shows the price board | A real purchase ran on chain (Portal #398, block [339731][b339731]) |
-| Sponsored days | A project pays the day's prize plus a fee and gets its name on the board | Planned, not built |
-
-SHARD is only ever earned by finishing in the top 3 of a one-try ranked day, so there is nothing to farm for turning up. /money also shows a made-up example of how the three lines add up, labelled as an example and not a forecast.
-
-Real money is a different question. Staking real value on a game with any luck in it is regulated in many places, and Minesweeper sometimes forces a guess. So the plan for mainnet starts with free-entry sponsored days, takes legal advice country by country, and only allows real stakes where they are clearly legal.
+Nothing earns money today. The plan is that nobody pays just to play: players pay a fee when they redeem a Portal, and projects pay to sponsor a day. Neither is built yet.
 
 ## What you have to trust
 
-| Part | Who you trust | Plain status |
-|---|---|---|
-| Fingerprint posted before play | Nobody | On chain with a block time, cannot be changed |
-| Secret checked against the fingerprint | Nobody | Your browser does it on /verify, and the ledger contract refuses a wrong secret |
-| Chain random number | The testnet's 2 block producers | One could nudge it. It still arrives after the fingerprint, so we cannot pick it |
-| The secret during the day | Our server | It holds the secret while the day runs |
-| Who won a race or the Challenge | Our server, as referee | It names the winner. The move log fingerprint in each note lets anyone check that claim |
-| tPOT race stakes | The escrow contract, plus our server as referee | The contract can only pay one of the two players or refund both |
-| Portal stakes and backing pots | Our server's escrow wallet | Trusted custody: the server holds staked Portals and pooled tPOT until the race ends |
-| The coins | Nobody, there is nothing to lose | Testnet only. tPOT has no value |
-
-## Portaldot testnet deployment
-
-| What | Value |
+| Part | Who you trust |
 |---|---|
-| Network | Portaldot V3 testnet, `wss://test-node-v3.portaldot.dev`. EVM side chain id 420420777, RPC `https://test-evm-rpc-v3.portaldot.dev` |
-| Portal collection | Nfts collection **25**, max 500, only the issuer can mint |
-| SHARD | Assets asset **5555**, 0 decimals. ERC-20 view at `0x000015b300000000000000000000000000010000` |
-| Stake escrow contract | `0x9cebe7c313b0c86c55d956a3d07bd191fddabf9a`. Opening a staked race needs about 9 tPOT free and joining about 5, because the chain keeps a storage fee |
-| Daily ledger contract | `0xf815869398505e795566f329f0867c0e5304145c`, 1883 bytes of code. Source in `contracts/DailyLedger.sol` |
-| Fingerprint poster wallet | `0x6cE5b32C1747442ff480DC1ce60a2b229CCa0F82`. First fingerprint written to the ledger contract at [block 327450][b327450] |
-| Identity | The game's account is named "Portalsweeper" |
+| Fingerprint posted before play | Nobody. It is on chain with a block time |
+| Secret checked against the fingerprint | Nobody. Your browser does it on /verify |
+| The secret during the day | Our server |
+| Who won, and the points balance | Our server, as referee and record keeper |
+
+## Networks
+
+| What | Mainnet (the live site) | Testnet (the hackathon build) |
+|---|---|---|
+| Chain | `wss://live-v3-node.portaldot.dev`, EVM chain id 780780777 | `wss://test-node-v3.portaldot.dev`, EVM chain id 420420777 |
+| Portal collection | Nfts collection 0 | Nfts collection 25 |
+| SHARD token | Asset 5555 was created and is not used | Asset 5555 |
+| Stake escrow contract | Not deployed | `0x9cebe7c313b0c86c55d956a3d07bd191fddabf9a` |
+| Daily ledger contract | Not deployed | `0xf815869398505e795566f329f0867c0e5304145c` |
 
 ## Development log
 
@@ -205,6 +184,7 @@ Real money is a different question. Staking real value on a game with any luck i
 | 2026-11-05 | Stake escrow contract (win paid, draw refunded). Portal collection 25 with names, images and traits on chain. SHARD as asset 5555 with a trading pool. One-action award. Portal swaps and a pre-signed mint from a normal 0x wallet. Identity name. Chain random number switched on. Daily SHARD prizes, redeem 100 SHARD for a Portal, Portal stakes on races, live watching and backing a player |
 | 2026-11-05 (later) | A page to browse every game being played (Watch live), friends can back a player in a race and share the pool, Portal sale through the chain's built-in shop (three Portals, priced off the SHARD pool), a 5% cut on backing pools, a Money page with real counts, a daily note written on chain, Portal names from Identity shown on the Hall |
 | 2026-11-06 | First Challenge of the Day finished, with its winner on the Hall of Portals. New demo video (2:56) |
+| 2026-12 | Moved to Portaldot mainnet. NFT collection created and Portal #1 minted. Rewards changed to points. Added Portaldot Wallet connect |
 
 ## Where this came from
 
@@ -212,7 +192,7 @@ Portalsweeper is a remix of my own game, [Chogsweeper](https://github.com/Siread
 
 ## Where this goes next
 
-The first step is done: Portalsweeper is one daily game that already has friend races, backing a player, live watching and a shop. What is planned next, and not built yet: staking SHARD, sponsored days, and more ways to use your Portal NFT. Each daily board keeps the same idea, your Portal is the board.
+Not built yet: the daily ledger contract on mainnet, paid redeems, sponsored days, and more ways to use your Portal. Each daily board keeps the same idea, your Portal is the board.
 
 ## Run it locally
 
@@ -253,7 +233,8 @@ npx tsx scripts/post-commit.ts --dry-run
 | `PORTAL_SALT_SECRET` | Long random value; the daily secrets are made from it |
 | `POSTER_PRIVATE_KEY` | Key of the small EVM wallet that posts the daily fingerprint |
 | `ISSUER_MNEMONIC` | Key of the native account that owns the Portal collection and SHARD, and sends awards and redeems |
-| `PORTAL_COLLECTION_ID`, `NEXT_PUBLIC_PORTAL_COLLECTION_ID` | The Nfts collection id (25) |
+| `PORTAL_COLLECTION_ID`, `NEXT_PUBLIC_PORTAL_COLLECTION_ID` | The Nfts collection id (0 on mainnet) |
+| `AWARD_MODE`, `REDEEM_ENABLED` | Points are the default reward. `1` in `REDEEM_ENABLED` switches redeeming on |
 | `SHARD_ASSET_ID` | The SHARD asset id (5555) |
 | `ESCROW_CONTRACT_ADDRESS`, `ESCROW_PRIVATE_KEY`, `NEXT_PUBLIC_STAKES` | The stake escrow contract, the referee and custody wallet's key, and `1` to switch stakes on |
 | `RANDOM_FROM` | First day that mixes in the chain random number |
@@ -266,7 +247,7 @@ Nothing secret is ever written in this repo.
 
 | Part | Role |
 |---|---|
-| Portaldot V3 testnet | Nfts, Assets, Utility batch, Identity, System remark, and two contracts on the EVM side |
+| Portaldot V3 | Nfts, System remark and Identity on mainnet. Assets, Utility batch and two EVM contracts in the testnet build |
 | Next.js, viem and @polkadot/api | The site, the EVM calls and the native calls |
 | Redis (Vercel Redis on the live site; Upstash also works) | Records, streaks, races, broadcasts and backing |
 | Vercel | Hosting and the daily timers |

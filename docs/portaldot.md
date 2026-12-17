@@ -1,5 +1,7 @@
 # How Portalsweeper uses Portaldot
 
+This page was written during the testnet build and some of its notes are older than the code. For what is live on mainnet today, see the README.
+
 This page is for other teams building on the Portaldot V3 testnet. Everything here is open source under the MIT licence (see `LICENSE` at the repo root), so copy what helps.
 
 Each claim below is marked. **Checked live** means we read it from the running chain ourselves. **Not live yet** means the code is written and tested but has not run on the chain.
