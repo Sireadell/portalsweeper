@@ -29,6 +29,7 @@ export function getApi(): Promise<ApiPromise> {
 // pallet-revive maps an 0x (H160) wallet to the native account H160 ++ 0xEE x 12, so a Portal minted
 // to that account is owned by the player's 0x wallet with no extra setup.
 export function mappedAccount(h160: string): string {
+  if (/^0x[0-9a-fA-F]{64}$/.test(h160)) return encodeAddress(h160, 42); // Portaldot Wallet: the account itself
   if (!/^0x[0-9a-fA-F]{40}$/.test(h160)) throw new Error("Not an 0x address.");
   return encodeAddress(hexToU8a(h160.toLowerCase() + "ee".repeat(12)), 42);
 }
@@ -70,6 +71,7 @@ export type MintResult = { txHash: string; block: number; to: string };
 export function recipientAccount(input: string): string {
   const v = input.trim();
   if (/^0x[0-9a-fA-F]{40}$/.test(v)) return mappedAccount(v);
+  if (/^0x[0-9a-fA-F]{64}$/.test(v)) return encodeAddress(v, 42);
   try {
     if (v.startsWith("0x")) throw new Error("hex");
     const raw = decodeAddress(v);

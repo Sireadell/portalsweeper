@@ -10,7 +10,7 @@ export default function SiteFooter() {
           <span>Portalsweeper. A daily minesweeper for the 500 Portals on Portaldot.</span>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link href="/judge?id=7" className="hover:text-white">Judge mode</Link>
+          <Link href="/try?id=7" className="hover:text-white">Try a Portal</Link>
           <Link href="/practice" className="hover:text-white">Practice</Link>
           <Link href="/cotd" className="hover:text-white">Portal of the day</Link>
           <Link href="/wall" className="hover:text-white">Reveal wall</Link>

@@ -11,6 +11,7 @@ const ESCROW_WRITE_ABI = [
 // Sends the stake from the player's own wallet to the escrow wallet, then tells the server the
 // transaction hash so it can check it on chain. Testnet tPOT only.
 export async function sendAndLockStake(opts: { challengeId: string; wallet: string; escrow: string; stakeTpot: string }): Promise<unknown> {
+  if (opts.wallet.length !== 42) throw new Error("Staked matches need an 0x wallet such as MetaMask.");
   const eth = window.ethereum as EIP1193Provider | undefined;
   if (!eth) throw new Error("No wallet found in this browser.");
   const client = createWalletClient({ account: opts.wallet as Hex, chain: portaldot, transport: custom(eth) });
@@ -57,6 +58,7 @@ export async function sendAndLockStake(opts: { challengeId: string; wallet: stri
 // of the transfer (the browser does not carry the chain library), the wallet signs and sends them, then the server
 // looks at the chain before it counts the lock.
 export async function sendAndLockPortal(opts: { challengeId: string; wallet: string; portal: number }): Promise<unknown> {
+  if (opts.wallet.length !== 42) throw new Error("Staked matches need an 0x wallet such as MetaMask.");
   const eth = window.ethereum as EIP1193Provider | undefined;
   if (!eth) throw new Error("No wallet found in this browser.");
   const call = await fetch("/api/stakes", {

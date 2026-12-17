@@ -3,6 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import { createWalletClient, custom, type EIP1193Provider } from "viem";
 import { PORTALDOT_CHAIN_ID } from "@/lib/types";
 import { portaldot } from "@/lib/portaldot";
+import { isAccountKey } from "@/lib/walletId";
+import { hasPotWallet, potAccount } from "./potWallet";
+import { askWalletKind } from "./walletChoice";
 
 declare global {
   interface Window { ethereum?: EIP1193Provider }
@@ -20,9 +23,16 @@ export function useWallet() {
   useEffect(() => {
     let flagged = false;
     try { flagged = sessionStorage.getItem(KEY) === "1"; } catch { /* storage may be blocked */ }
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(KEY); } catch { /* storage may be blocked */ }
+    let live = true;
+    if (saved && isAccountKey(saved)) {
+      // Browser add-ons can arrive a moment after the page.
+      const t = setTimeout(() => { potAccount(saved).then((a) => { if (live && a === saved) setAddress(a); }).catch(() => {}); }, 300);
+      return () => { live = false; clearTimeout(t); };
+    }
     const eth = window.ethereum;
     if (!flagged || !eth) return;
-    let live = true;
     Promise.resolve(eth.request({ method: "eth_accounts" })).then((accts) => {
       const a = (accts as string[] | undefined)?.[0];
       if (live && a) setAddress(a);
@@ -33,11 +43,26 @@ export function useWallet() {
   const connect = useCallback(async () => {
     setError(null);
     const eth = typeof window !== "undefined" ? window.ethereum : undefined;
-    if (!eth) {
-      setError("No wallet found in this browser. Install a wallet like MetaMask, SubWallet or Talisman, or try Judge mode, which needs no wallet.");
+    const pot = hasPotWallet();
+    if (!eth && !pot) {
+      setError("No wallet found in this browser. Install Portaldot Wallet, MetaMask, SubWallet or Talisman, or use Try a Portal, which needs no wallet.");
       return;
     }
+    const kind = eth && pot ? await askWalletKind() : pot ? "pot" : "eth";
+    if (!kind) return;
     setBusy(true);
+    if (kind === "pot" || !eth) {
+      try {
+        const key = await potAccount();
+        setAddress(key);
+        try { sessionStorage.setItem(KEY, key); } catch { /* fine */ }
+      } catch (e) {
+        setError(e instanceof Error && e.message === "NO_ACCOUNT" ? "Portaldot Wallet shared no account. Make one in the wallet, allow this site, then press Connect again." : "Could not connect to Portaldot Wallet. Allow this site in the wallet and try again.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const client = createWalletClient({ chain: portaldot, transport: custom(eth) });
       const [addr] = await client.requestAddresses();

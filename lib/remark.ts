@@ -23,7 +23,7 @@ export const remarkCall = (api: ApiPromise, text: string): SubmittableExtrinsic<
 
 // Reads a note back: the parts if it is one of ours, otherwise null.
 export function parseNote(text: string): { date: string; commit: string; tokenId?: number; winner?: string } | null {
-  const m = text.match(/^portalsweeper\/1 day=(\d{4}-\d{2}-\d{2}) fingerprint=(0x[0-9a-f]{64})(?: portal=(\d+) winner=(0x[0-9a-f]{40}))?$/);
+  const m = text.match(/^portalsweeper\/1 day=(\d{4}-\d{2}-\d{2}) fingerprint=(0x[0-9a-f]{64})(?: portal=(\d+) winner=(0x(?:[0-9a-f]{64}|[0-9a-f]{40})))?$/);
   if (!m) return null;
   return { date: m[1], commit: m[2], ...(m[3] ? { tokenId: Number(m[3]), winner: m[4] } : {}) };
 }

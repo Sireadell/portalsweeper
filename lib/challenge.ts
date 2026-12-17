@@ -5,7 +5,7 @@
 // For the stakes feature: read the result with getChallengeWinner(store, id). It says whether the
 // challenge is settled and, if so, who won (a lowercase 0x wallet) or that nobody did.
 import { randomBytes } from "node:crypto";
-import { keccak256, recoverMessageAddress, toBytes, type Hex } from "viem";
+import { keccak256, toBytes } from "viem";
 import { PORTAL_SUPPLY, type Board } from "./types";
 import { challengeCancelMessage, challengeCreateMessage, challengePlayMessage } from "./challenge-message";
 import { utcToday } from "./salt";
@@ -13,6 +13,7 @@ import { countMoves, parseMove, playMove, replayLog, toLive, type LiveState } fr
 import { createStake, parseTpot, type StakeDeps, type StakeRecord } from "./stakes";
 import { resolveStake } from "./challengeStakes";
 import type { Challenge, ChallengeEntries, ChallengeEntry, ChallengeSlot, RecordStore } from "./records";
+import { isWallet, recoverWallet } from "./walletId";
 
 export const CHALLENGE_LIFE_MS = 24 * 3_600_000; // how long a link stays open for a second player
 export const DUEL_COUNTDOWN_MS = 4_000; // from the second player sitting down to the first move
@@ -29,12 +30,12 @@ export type ChallengeDeps = {
   stakes?: StakeDeps | null; // set only when stakes are switched on; without it challenges ignore stakes
 };
 
-const recoverDefault = (message: string, signature: string) => recoverMessageAddress({ message, signature: signature as Hex });
+const recoverDefault = recoverWallet;
 const ID_RE = /^[0-9a-f]{12}$/;
 export const isChallengeId = (x: unknown): x is string => typeof x === "string" && ID_RE.test(x);
 
 async function whoSigned(deps: ChallengeDeps, address: unknown, signature: unknown, message: string): Promise<string | ChallengeError> {
-  if (typeof address !== "string" || typeof signature !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address))
+  if (typeof address !== "string" || typeof signature !== "string" || !isWallet(address))
     return { ok: false, status: 400, error: "Connect your wallet and sign to play." };
   try {
     const who = await (deps.recover ?? recoverDefault)(message, signature);

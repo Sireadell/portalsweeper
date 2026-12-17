@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useWallet } from "./useWallet";
 import { todayUTC } from "./dailySalt";
+import { PORTALDOT_MAINNET } from "@/lib/types";
 
 const MAIN = [
   { href: "/practice", label: "Play", icon: "M8 5v14l11-7z" },
@@ -16,18 +17,18 @@ const MORE_GROUPS = [
     heading: "Play",
     items: [
       { href: "/play", label: "My Portals", hint: "Your Portals. Pick one to play" },
-      { href: "/cotd", label: "Today's Portal", hint: "Today's board. Fastest three win SHARD" },
+      { href: "/cotd", label: "Today's Portal", hint: "Today's board. Fast clears earn points" },
       { href: "/live", label: "Watch live", hint: "Watch games being played right now" },
       { href: "/hall", label: "Past winners", hint: "Who won each past daily board" },
     ],
   },
-  { heading: "SHARD", items: [{ href: "/shard", label: "SHARD points", hint: "Earn it by winning, spend it on Portals" }] },
+  { heading: "Points", items: [{ href: "/shard", label: "My points", hint: "Earn them by playing, spend them on Portals" }] },
   {
     heading: "Fair and open",
     items: [
       { href: "/verify", label: "Check a board", hint: "Confirm a past board wasn't changed" },
       { href: "/chain", label: "Proof on Portaldot", hint: "Every game action, with checkable links" },
-      { href: "/money", label: "How we earn", hint: "We keep 5% of backing pools" },
+      ...(PORTALDOT_MAINNET ? [] : [{ href: "/money", label: "How we earn", hint: "We keep 5% of backing pools" }]),
     ],
   },
 ];
@@ -119,7 +120,7 @@ const Badge = ({ n }: { n: number }) => (n > 0 ? <span className="nav-badge" ari
 export default function SiteHeader() {
   const path = usePathname() ?? "/";
   const inbox = useInboxCount();
-  const isJudge = path.startsWith("/judge");
+  const isTry = path.startsWith("/try");
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-edge/70 bg-ink/85 backdrop-blur-md">
@@ -134,9 +135,9 @@ export default function SiteHeader() {
             ))}
             <MoreMenu path={path} />
           </nav>
-          <Link href="/judge?id=7" aria-current={isJudge ? "page" : undefined}
-            className={`ml-auto inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[13px] font-bold transition ${isJudge ? "border-mint bg-mint/15 text-mint" : "border-mint/50 text-mint hover:bg-mint/10"}`}>
-            Judge mode
+          <Link href="/try?id=7" aria-current={isTry ? "page" : undefined}
+            className={`ml-auto inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[13px] font-bold transition ${isTry ? "border-mint bg-mint/15 text-mint" : "border-mint/50 text-mint hover:bg-mint/10"}`}>
+            Try a Portal
           </Link>
         </div>
       </header>

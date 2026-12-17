@@ -1,11 +1,11 @@
 // Usernames, friends and challenge invites. A name belongs to one wallet and is picked once. Friends are
 // mutual: one asks, the other accepts. An invite is a challenge link sent to a friend, shown in their inbox.
 // Everything is keyed by lowercase wallet. Writes need a wallet signature (checked by whoIs).
-import { recoverMessageAddress, type Hex } from "viem";
 import { redisUrlCommand } from "./redisUrl";
 import { socialLoginMessage } from "./social-message";
 import { addDays, utcToday } from "./salt";
 import type { RecordStore } from "./records";
+import { isWallet, recoverWallet } from "./walletId";
 
 export const NAME_RE = /^[a-z0-9_]{3,16}$/;
 export type Invite = { challengeId: string; from: string; fromName: string; at: number };
@@ -114,11 +114,11 @@ export type SocialDeps = {
 export type SocialError = { ok: false; status: number; error: string };
 const fail = (status: number, error: string): SocialError => ({ ok: false, status, error });
 
-const recoverDefault = (message: string, signature: string) => recoverMessageAddress({ message, signature: signature as Hex });
+const recoverDefault = recoverWallet;
 
 // Who is calling: the wallet that signed today's (or yesterday's) sign-in text.
 export async function whoIs(deps: SocialDeps, address: unknown, signature: unknown): Promise<string | SocialError> {
-  if (typeof address !== "string" || typeof signature !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address))
+  if (typeof address !== "string" || typeof signature !== "string" || !isWallet(address))
     return fail(400, "Connect your wallet and sign in first.");
   const today = utcToday(new Date((deps.now ?? Date.now)()));
   for (const d of [today, addDays(today, -1)]) {

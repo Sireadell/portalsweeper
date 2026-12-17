@@ -1,6 +1,6 @@
 import { getApi } from "./native";
 import { ledgerAddress, publicClient, readLedgerDay } from "./ledger";
-import { PORTAL_COLLECTION_ID, PORTAL_SUPPLY } from "./types";
+import { PORTAL_COLLECTION_ID, PORTAL_SUPPLY, PORTALDOT_MAINNET } from "./types";
 
 export type Fact = { key: string; label: string; state: "live" | "waiting"; value: string; how: string };
 
@@ -78,5 +78,6 @@ export async function chainFacts(): Promise<{ at: number; head: number | null; f
       how: "Look up the asset in the chain explorer.",
     },
   ];
-  return { at: Date.now(), head, facts };
+  // Points are kept in the game, not on the chain, so the old token card only shows on the testnet.
+  return { at: Date.now(), head, facts: PORTALDOT_MAINNET ? facts.filter((f) => f.key !== "shard") : facts };
 }

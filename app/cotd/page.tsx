@@ -5,21 +5,17 @@ import type { Board, PortalMeta } from "@/lib/types";
 import type { Move } from "@/lib/game";
 import type { LiveState } from "@/lib/live";
 import { useWallet } from "@/components/useWallet";
+import { signText } from "@/components/signing";
 import GameScreen from "@/components/GameScreen";
 import CotdCard from "@/components/CotdCard";
 import { broadcastMessage, cotdMessage } from "@/lib/cotd-message";
 import { todayUTC } from "@/components/dailySalt";
 import { generateBoard, getPortalMeta } from "@/components/deps";
 import { newPracticeSalt } from "@/lib/practice";
+import { shortWallet } from "@/lib/walletId";
 
 type Phase = "ready" | "signing" | "playing";
 type Result = { rank: number | null; won: boolean; top?: number | null; mine?: number } | { error: string };
-type Eth = { request(a: { method: string; params: unknown[] }): Promise<string> };
-
-function toHex(s: string): string {
-  return "0x" + Array.from(new TextEncoder().encode(s), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 export default function CotdPage() {
   const { address, error, busy, connect, disconnect } = useWallet();
   const [phase, setPhase] = useState<Phase>("ready");
@@ -36,8 +32,7 @@ export default function CotdPage() {
     setPhase("signing");
     let sig: string;
     try {
-      const eth = window.ethereum as unknown as Eth;
-      sig = await eth.request({ method: "personal_sign", params: [toHex(cotdMessage(todayUTC())), address] });
+      sig = await signText(cotdMessage(todayUTC()), address);
     } catch {
       setMsg("No signature was given, so no try was started. Press Start to try again.");
       setPhase("ready");
@@ -68,8 +63,7 @@ export default function CotdPage() {
   async function broadcast() {
     setCast(null);
     try {
-      const eth = window.ethereum as unknown as Eth;
-      const bsig = await eth.request({ method: "personal_sign", params: [toHex(broadcastMessage(todayUTC())), address!] });
+      const bsig = await signText(broadcastMessage(todayUTC()), address!);
       const r = await fetch("/api/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "start", address, signature: bsig }) });
       const j = await r.json();
       setCast(r.ok ? { code: j.code } : { error: j.error ?? "Could not start the broadcast." });
@@ -146,7 +140,7 @@ export default function CotdPage() {
     <main className="page">
       {address && (
         <header className="mb-5 flex items-center justify-end gap-3">
-          <button onClick={disconnect} className="btn-ghost">{address.slice(0, 6)}…{address.slice(-4)} · Disconnect</button>
+          <button onClick={disconnect} className="btn-ghost">{shortWallet(address)} · Disconnect</button>
         </header>
       )}
 
@@ -158,7 +152,7 @@ export default function CotdPage() {
           <div className="card mt-4 p-5 text-center sm:p-6">
             {!address ? (
               <>
-                <p className="text-[15px] text-text2">Connect any wallet to take today's ranked try. The fastest three clears earn SHARD.</p>
+                <p className="text-[15px] text-text2">Connect any wallet to take today's ranked try. The 30 fastest clears earn points, and 100 points buy a Portal.</p>
                 <button className="btn-main btn-lg mt-4" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet"}</button>
                 {error && <p className="mt-3 text-[14px] text-boom" role="alert">{error}</p>}
                 <div className="mt-5 border-t border-edge pt-5">
@@ -166,7 +160,7 @@ export default function CotdPage() {
                   <button className="btn-ghost mt-3" onClick={startFree}>Play today's Portal, unranked</button>
                   {msg && <p className="mt-3 text-[14px] text-boom" role="alert">{msg}</p>}
                   <p className="mt-3 text-[14px] text-mute">
-                    Or try <Link href="/judge" className="text-mint underline-offset-2 hover:underline">Judge mode</Link> with any Portal.
+                    Or <Link href="/try" className="text-mint underline-offset-2 hover:underline">try a Portal</Link> with any number.
                   </p>
                 </div>
               </>

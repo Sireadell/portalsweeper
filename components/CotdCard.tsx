@@ -77,7 +77,7 @@ export default function CotdCard({ full = false, hideActions = false }: { full?:
           {!hideActions && (
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/cotd" className="btn-main !px-5 !py-2.5 text-[15px]">Play ranked</Link>
-              <Link href={`/judge?id=${data.meta.id}`} className="btn-ghost">Practice it</Link>
+              <Link href={`/try?id=${data.meta.id}`} className="btn-ghost">Practice it</Link>
             </div>
           )}
         </div>

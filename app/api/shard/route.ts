@@ -5,6 +5,7 @@ import { REDEEMS_PER_DAY, REDEEM_PRICE, redeemLogKey, type RedeemRecord } from "
 import { mintedPortalIds, shardBalanceOf, shardErc20, shardSupply } from "@/lib/shardChain";
 import { shardAssetId } from "@/lib/shardToken";
 import { utcToday } from "@/lib/salt";
+import { isWallet } from "@/lib/walletId";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -21,7 +22,7 @@ async function safe<T>(f: () => Promise<T>, fallback: T): Promise<T> {
 export async function GET(req: Request) {
   const address = new URL(req.url).searchParams.get("address");
   const kv = getKv();
-  const wallet = address && /^0x[0-9a-fA-F]{40}$/.test(address) ? address : null;
+  const wallet = isWallet(address) ? address : null;
   const [balance, supply, minted, awards, burned, today, log] = await Promise.all([
     wallet ? safe(() => shardBalanceOf(wallet), null) : Promise.resolve(null),
     safe(() => shardSupply(), null),

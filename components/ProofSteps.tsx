@@ -4,6 +4,7 @@ import { checkProof, type ProofCheck, type ProofInput, type ProofVerdict } from 
 import { shortFingerprint } from "@/lib/share";
 import type { Board, PortalMeta } from "@/lib/types";
 import { PORTALDOT_RPC, blockLink } from "@/lib/types";
+import { isWallet } from "@/lib/walletId";
 
 type LedgerInfo = { address: string; revealed: boolean; chainRandom: string | null; randomBlock: number | null } | null;
 type RandomInfo = { value: string; block: number; epoch: number; commitBlock: number } | null;
@@ -75,7 +76,7 @@ export default function ProofSteps() {
       const api = await getApi(token.trim(), date);
       const chain = api.chain.txHash ? await readChain(api.chain.txHash, api.chain) : api.chain;
       const w = wallet.trim();
-      if (w && !/^0x[0-9a-fA-F]{40}$/.test(w)) throw new Error("A wallet looks like 0x followed by 40 letters and numbers.");
+      if (w && !isWallet(w)) throw new Error("A wallet looks like 0x followed by 40 letters and numbers (64 for Portaldot Wallet).");
       const full = { ...api, chain, wallet: w || null };
       setOut({ ...checkProof(full), api: full });
     } catch (e) {

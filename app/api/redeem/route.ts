@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { redeem } from "@/lib/redeem";
 import { getKv } from "@/lib/shardKv";
-import { portalOwnerOf, sendRedeem, shardBalanceOf } from "@/lib/shardChain";
+import { portalOwnerOf, sendPortalMint, sendRedeem, shardBalanceOf } from "@/lib/shardChain";
+import { pointsMode, redeemEnabled } from "@/lib/mode";
+import { logRedeem, pointsOf, refundPoints, spendPoints } from "@/lib/points";
+import { utcToday } from "@/lib/salt";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// { address, signature, portal, issuedAt }: the player signed "redeem 100 SHARD for Portal N" (free). One issuer transaction does the rest.
+// { address, signature, portal, issuedAt }: the player signed "redeem 100 points for Portal N" (free). One issuer transaction does the rest.
 export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try {
@@ -14,8 +17,19 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Send JSON." }, { status: 400 });
   }
+  if (!redeemEnabled()) return NextResponse.json({ error: "Swapping points for a Portal opens soon." }, { status: 503 });
+  const kv = getKv();
+  const deps = pointsMode()
+    ? {
+        kv,
+        portalOwner: portalOwnerOf,
+        shardBalance: (w: string) => pointsOf(kv, w),
+        send: sendPortalMint,
+        points: { spend: (w: string, n: number) => spendPoints(kv, w, n), refund: (w: string, n: number) => refundPoints(kv, w, n), onDone: (w: string, portal: number) => logRedeem(kv, w, utcToday(), portal) },
+      }
+    : { kv, portalOwner: portalOwnerOf, shardBalance: shardBalanceOf, send: sendRedeem };
   const out = await redeem(
-    { kv: getKv(), portalOwner: portalOwnerOf, shardBalance: shardBalanceOf, send: sendRedeem },
+    deps,
     { address: b.address, signature: b.signature, portal: b.portal, issuedAt: b.issuedAt },
   );
   if (out.ok) return NextResponse.json(out);

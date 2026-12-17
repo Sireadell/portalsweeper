@@ -2,10 +2,12 @@
 
 // Portaldot V3 testnet. The EVM side (pallet-revive) carries the daily fingerprint posts and the
 // player's wallet; the native side holds the Portal NFT collection (pallet-nfts).
-export const PORTALDOT_CHAIN_ID = 420420777;
-export const PORTALDOT_RPC = "https://test-evm-rpc-v3.portaldot.dev";
 // Set NEXT_PUBLIC_PORTALDOT_WS to the mainnet node (wss://live-v3-node.portaldot.dev) for a mainnet copy of the site.
+// The wallet side (chain id and EVM RPC) follows it.
 export const PORTALDOT_WS = process.env.NEXT_PUBLIC_PORTALDOT_WS ?? "wss://test-node-v3.portaldot.dev";
+export const PORTALDOT_MAINNET = PORTALDOT_WS.includes("live-v3-node");
+export const PORTALDOT_CHAIN_ID = PORTALDOT_MAINNET ? 780780777 : 420420777;
+export const PORTALDOT_RPC = PORTALDOT_MAINNET ? "https://live-evm-rpc-v3.portaldot.dev" : "https://test-evm-rpc-v3.portaldot.dev";
 export const PORTALDOT_CONSOLE = `https://node-console.portaldot.dev/?rpc=${encodeURIComponent(PORTALDOT_WS)}`;
 // Link to a block in the Portaldot Node Console (there is no EVM explorer for V3 yet).
 export const blockLink = (block: number | string) => `${PORTALDOT_CONSOLE}#/explorer/query/${block}`;

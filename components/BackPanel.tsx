@@ -6,6 +6,7 @@ import { blockLink } from "@/lib/types";
 import { eventOpenMessage } from "@/lib/predictMessage";
 import { signText } from "./signing";
 import { useWallet } from "./useWallet";
+import { isAccountKey, shortWallet } from "@/lib/walletId";
 
 export type EventSide = { side: "creator" | "opponent"; wallet: string | null; name: string | null; totalTpot: string; backers: number; payoutPerTpot: number | null };
 export type EventBack = { wallet: string; name: string | null; side: "creator" | "opponent"; amountTpot: string; txHash: string; refundOnly: string | null };
@@ -19,7 +20,7 @@ export type EventData = {
 export type NoEvent = { creator: string; canOpen: boolean };
 
 const CHOICES = ["0.05", "0.1", "0.25", "0.5"];
-const short = (w: string) => `${w.slice(0, 6)}…${w.slice(-4)}`;
+const short = shortWallet;
 const sideName = (s: EventSide, fallback: string) => s.name ?? (s.wallet ? short(s.wallet) : fallback);
 
 // Everything a person does on the event page: the race creator opens backing, a backer picks a side and sends tPOT.
@@ -60,6 +61,7 @@ export default function BackPanel({ id, event, race, escrow, onChange }: { id: s
     setWorking(true);
     setMsg(null);
     try {
+      if (isAccountKey(address)) throw new Error("Backing needs an 0x wallet such as MetaMask.");
       const eth = window.ethereum as EIP1193Provider | undefined;
       if (!eth) throw new Error("No wallet found in this browser.");
       const client = createWalletClient({ account: address as Hex, chain: portaldot, transport: custom(eth) });

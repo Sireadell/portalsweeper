@@ -1,6 +1,7 @@
 // Portalsweeper board engine. Fully deterministic: keccak256 and integer maths only.
 import { encodePacked, keccak256, toBytes } from "viem";
 import type { Board, Cell, PortalMeta, FiredRule } from "./types";
+import { isWallet } from "./walletId";
 
 // ---------------------------------------------------------------------------
 // TRAIT RULE TABLE. The one place that maps Portal trait values to rules.
@@ -109,8 +110,8 @@ export function generateBoard(meta: PortalMeta, date: string, salt: string, chai
   const base = chainRandom
     ? keccak256(encodePacked(["uint256", "string", "string", "bytes32"], [BigInt(meta.id), date, salt, chainRandom as `0x${string}`]))
     : keccak256(encodePacked(["uint256", "string", "string"], [BigInt(meta.id), date, salt]));
-  if (wallet !== undefined && !/^0x[0-9a-fA-F]{40}$/.test(wallet)) throw new Error("wallet must be a 0x address");
-  const seed = wallet ? keccak256(encodePacked(["bytes32", "address"], [base, wallet.toLowerCase() as `0x${string}`])) : base;
+  if (wallet !== undefined && !isWallet(wallet)) throw new Error("wallet must be a 0x address or a Portaldot account key");
+  const seed = wallet ? keccak256(encodePacked(["bytes32", wallet.length === 66 ? "bytes32" : "address"], [base, wallet.toLowerCase() as `0x${string}`])) : base;
   const rand = rngStream(seed);
 
   // Tier sets size and mine count.

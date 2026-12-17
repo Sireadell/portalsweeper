@@ -26,7 +26,7 @@ type Info = { id: number; name: string; image: string };
 type Game = { board: Board; live: LiveState; meta: PortalMeta; sig: string };
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const short = (w: string | null) => (w ? `${w.slice(0, 6)}…${w.slice(-4)}` : "Waiting");
+const short = (w: string | null) => (w ? shortWallet(w) : "Waiting");
 
 type Progress = { creator?: number; opponent?: number };
 
@@ -260,7 +260,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
     <main className="page">
       {address && (
         <header className="mb-5 flex items-center justify-end gap-3">
-          <button onClick={disconnect} className="btn-ghost">{address.slice(0, 6)}…{address.slice(-4)} · Disconnect</button>
+          <button onClick={disconnect} className="btn-ghost">{shortWallet(address)} · Disconnect</button>
         </header>
       )}
 
@@ -386,6 +386,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
 
 import QrCode from "./QrCode";
 import { toRoomCode } from "@/lib/roomCode";
+import { shortWallet } from "@/lib/walletId";
 
 function InviteLink({ id, duel }: { id: string; duel: boolean }) {
   const [note, setNote] = useState("");

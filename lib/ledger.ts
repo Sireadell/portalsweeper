@@ -98,7 +98,8 @@ export async function recordWinnerToLedger(
   pub: PublicClient = publicClient(),
 ): Promise<Hex | null> {
   const address = ledgerAddress();
-  if (!address || !wallet.account || moves.length === 0) return null;
+  // The contract only holds 0x wallets.
+  if (!address || !wallet.account || moves.length === 0 || winnerWallet.length !== 42) return null;
   const day = await readLedgerDay(date, pub);
   if (!day?.commit) return null;
   if (!day.revealed) await revealToLedger(date, wallet, pub);

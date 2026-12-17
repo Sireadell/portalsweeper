@@ -1,10 +1,11 @@
-import { keccak256, recoverMessageAddress, toBytes, type Hex } from "viem";
+import { keccak256, toBytes } from "viem";
 import { PORTAL_SUPPLY } from "./types";
 import { cotdMessage } from "./cotd-message";
 import { addDays, dailyCommit, utcToday } from "./salt";
 import { rankCotd, type CotdEntry, type RecordStore } from "./records";
 import { countMoves, parseMove, playMove, replayLog, toLive, type LiveState } from "./live";
 import type { Board } from "./types";
+import { isWallet, recoverWallet, shortWallet } from "./walletId";
 
 // One unclaimed Portal is featured per UTC day, picked from the date and the public daily commit.
 // Anyone can recompute it once the commit is posted: id = keccak256("portal-of-the-day:DATE:COMMIT") mod 500 + 1,
@@ -37,7 +38,7 @@ export function nextUtcMidnight(now: Date = new Date()): number {
 
 export { cotdMessage };
 
-export const shortWallet = (w: string) => `${w.slice(0, 6)}…${w.slice(-4)}`;
+export { shortWallet };
 
 export type CotdDeps = {
   store: RecordStore;
@@ -49,10 +50,10 @@ export type CotdDeps = {
 
 export type CotdError = { ok: false; status: number; error: string };
 
-const recoverDefault = (message: string, signature: string) => recoverMessageAddress({ message, signature: signature as Hex });
+const recoverDefault = recoverWallet;
 
 async function whoSigned(deps: CotdDeps, address: unknown, signature: unknown, date: string): Promise<string | CotdError> {
-  if (typeof address !== "string" || typeof signature !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address))
+  if (typeof address !== "string" || typeof signature !== "string" || !isWallet(address))
     return { ok: false, status: 400, error: "Connect your wallet and sign to play." };
   try {
     const who = await (deps.recover ?? recoverDefault)(cotdMessage(date), signature);

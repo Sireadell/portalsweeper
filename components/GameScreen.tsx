@@ -150,7 +150,7 @@ export default function GameScreen({
       setShards(r.state);
       setShardNote(`Day stamp earned: ${WEEKDAYS[r.earned]}.`);
     } else if (r.blockedHard) {
-      setShardNote("No Shard for this weekend clear. Weekend Shards need a hard clear: a Rare or bigger Portal, a twist, or a friend win.");
+      setShardNote("No day stamp for this weekend clear. Weekend stamps need a hard clear: a Rare or bigger Portal, a twist, or a friend win.");
     }
   }, [state.status]); // eslint-disable-line react-hooks/exhaustive-deps
 

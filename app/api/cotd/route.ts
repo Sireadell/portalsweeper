@@ -23,7 +23,8 @@ export async function GET(req: Request) {
     const s = await summarize(getStore(), new Date(), address);
     const meta = await getPortalMeta(s.tokenId);
     return NextResponse.json({ ...s, meta: { id: meta.id, name: meta.name, image: meta.image } }, { headers: NO_STORE });
-  } catch {
+  } catch (e) {
+    console.error("cotd summary failed:", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Could not load the Portal of the day." }, { status: 500 });
   }
 }

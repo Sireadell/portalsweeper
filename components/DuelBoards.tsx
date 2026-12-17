@@ -1,5 +1,6 @@
 "use client";
 import type { ChallengeView, ChallengeBoards, SeatBoard } from "@/lib/challenge";
+import { shortWallet } from "@/lib/walletId";
 
 // A small picture of what a player has opened so far. No numbers and no mines, only open, flagged or closed.
 export function MiniBoard({ b, size = 220 }: { b: SeatBoard; size?: number }) {
@@ -19,7 +20,7 @@ export function MiniBoard({ b, size = 220 }: { b: SeatBoard; size?: number }) {
 }
 
 const STATE_TEXT = { waiting: "Ready", playing: "Playing", won: "Cleared it", lost: "Hit a mine" } as const;
-const short = (w: string | null) => (w ? `${w.slice(0, 6)}…${w.slice(-4)}` : "Waiting");
+const short = (w: string | null) => (w ? shortWallet(w) : "Waiting");
 
 // Both players' boards side by side. `me` highlights your own side; leave it null on the watch page.
 export default function DuelBoards({ view, boards, me, progress }: { view: ChallengeView; boards: ChallengeBoards | null; me: string | null; progress?: { creator?: number; opponent?: number } | null }) {

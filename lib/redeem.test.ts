@@ -170,7 +170,7 @@ describe("batch builders", () => {
 describe("message", () => {
   it("names the Portal, the price and the time", () => {
     expect(redeemMessage(7, 123)).toContain("Portal #7");
-    expect(redeemMessage(7, 123)).toContain("100 SHARD");
+    expect(redeemMessage(7, 123)).toContain("100 points");
     expect(redeemMessage(7, 123)).toContain("123");
   });
 });

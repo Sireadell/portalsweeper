@@ -9,6 +9,7 @@ import {
   registerRanked, type LiveDeps,
 } from "@/lib/broadcast";
 import { generateBoard, getPortalMeta } from "../_deps";
+import { isWallet } from "@/lib/walletId";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
     if (b.action === "start") {
       const date = utcToday(new Date(now));
       const { address, signature } = b;
-      if (typeof address !== "string" || typeof signature !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address))
+      if (typeof address !== "string" || typeof signature !== "string" || !isWallet(address))
         return NextResponse.json({ error: "Connect your wallet and sign to broadcast." }, { status: 400, headers: NO_STORE });
       let who: string;
       try {

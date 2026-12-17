@@ -62,6 +62,11 @@ export function redeemCalls(api: ShardBatchApi, o: { assetId: number; price?: bi
   ];
 }
 
+// Points redeems: no token moves. The issuer only mints the chosen Portal to the player and writes one note.
+export function portalOnlyBatch(api: ShardBatchApi, o: { portal: PortalMint; note: string }): unknown {
+  return api.tx.utility.batchAll([...mintCalls(api, o.portal), api.tx.system.remarkWithEvent(o.note)]);
+}
+
 export function redeemBatch(api: ShardBatchApi, o: Parameters<typeof redeemCalls>[1]): unknown {
   return api.tx.utility.batchAll(redeemCalls(api, o));
 }

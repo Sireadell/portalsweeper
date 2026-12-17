@@ -9,13 +9,13 @@
 //   3. Backing closes at the first move of the race. Competitors cannot back.
 //   4. When the race is settled, resolveEvent pays the winners' backers in ONE chain batch with a note, or
 //      refunds everyone on a draw, a cancel, a no show, one side only, or when nothing settles within 24 hours.
-import { recoverMessageAddress, type Hex } from "viem";
 import { challengeOutcome, isChallengeId } from "./challenge";
 import type { RecordStore } from "./records";
 import { eventOpenMessage } from "./predictMessage";
 import { formatTpot, isWallet, parseTpot } from "./stakes";
 import { WEI_PER_NATIVE, poolNote, poolPayNote, type PoolChain, type Payment } from "./poolPayout";
 import { redisUrlCommand } from "./redisUrl";
+import { recoverWallet, shortWallet } from "./walletId";
 
 export const BACK_MAX_WEI = 5n * 10n ** 17n; // 0.5 tPOT per backer
 export const BACK_MIN_WEI = 10n ** 16n; // 0.01 tPOT, so a payout is never rounded to nothing
@@ -108,7 +108,7 @@ export type PoolDeps = {
 
 const HASH = /^0x[0-9a-fA-F]{64}$/;
 const nowOf = (d: PoolDeps) => (d.now ?? Date.now)();
-const recoverDefault = (message: string, signature: string) => recoverMessageAddress({ message, signature: signature as Hex });
+const recoverDefault = recoverWallet;
 
 export class PoolError extends Error {
   constructor(public status: number, message: string) {
@@ -325,7 +325,7 @@ export function eventView(rec: PoolEvent, facts: RaceFacts | null, names: Map<st
   const c = sideTotal(rec, "creator");
   const o = sideTotal(rec, "opponent");
   const pot = c + o;
-  const label = (w: string | null) => (w ? names.get(w) ?? `${w.slice(0, 6)}…${w.slice(-4)}` : null);
+  const label = (w: string | null) => (w ? names.get(w) ?? shortWallet(w) : null);
   const payable = pot - cutOf(pot, rec.cutBps ?? 0);
   const mult = (mine: bigint) => (mine > 0n && pot > 0n ? Number((payable * 100n) / mine) / 100 : null);
   const mk = (side: Side, wallet: string | null, total: bigint) => ({

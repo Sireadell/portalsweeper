@@ -11,6 +11,7 @@ import PortalArt from "@/components/PortalArt";
 import GameScreen from "@/components/GameScreen";
 import BoardSkeleton from "@/components/BoardSkeleton";
 import StreakChip, { rememberWallet } from "@/components/StreakChip";
+import { shortWallet } from "@/lib/walletId";
 
 export default function PlayPage() {
   const { address, error, busy, connect, disconnect } = useWallet();
@@ -61,7 +62,7 @@ export default function PlayPage() {
       {address && (
         <header className="mb-5 flex items-center justify-end gap-3">
           <button onClick={disconnect} className="btn-ghost" title="Disconnect wallet">
-            {address.slice(0, 6)}…{address.slice(-4)} · Disconnect
+            {shortWallet(address)} · Disconnect
           </button>
         </header>
       )}
@@ -85,7 +86,7 @@ export default function PlayPage() {
             <p className="mx-auto mt-2 max-w-[44ch] text-[15px] leading-relaxed text-text2">Connect the wallet that holds your Portals. Each Portal gets one ranked board every day, and your clears go on the reveal wall.</p>
             <button className="btn-main btn-lg mt-6" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet"}</button>
             {error && <p className="mt-3 text-[14px] text-boom" role="alert">{error}</p>}
-            <p className="mt-6 text-[14px] text-mute">No wallet? <Link href="/judge" className="link">Try Judge mode</Link>, it works with any Portal.</p>
+            <p className="mt-6 text-[14px] text-mute">No wallet? <Link href="/try" className="link">Try a Portal</Link>, it works with any Portal.</p>
           </div>
         </section>
       )}
@@ -98,9 +99,9 @@ export default function PlayPage() {
           {loadErr && <p className="mt-6 text-[14px] text-boom" role="alert">Could not read your Portals right now. Refresh to try again.</p>}
           {portals && portals.length === 0 && (
             <div className="mt-6 rounded-2xl border border-edge bg-panel p-5">
-              <p className="text-white">This wallet holds no Portals yet. Earn 100 SHARD from the Portal of the day to redeem your first one.</p>
+              <p className="text-white">This wallet holds no Portals yet. Earn 100 points from the Portal of the day to redeem your first one.</p>
               <p className="mt-1 text-[14px] text-mute">You can still try any Portal in practice, no wallet needed.</p>
-              <Link href="/judge" className="btn-main mt-4 inline-block">Try Judge mode</Link>
+              <Link href="/try" className="btn-main mt-4 inline-block">Try a Portal</Link>
             </div>
           )}
           {portals && portals.length > 0 && (

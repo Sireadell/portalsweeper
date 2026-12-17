@@ -12,6 +12,7 @@ import { useFriends } from "@/components/useFriends";
 import MyChallenges from "@/components/MyChallenges";
 import ExampleDuel from "@/components/ExampleDuel";
 import { rememberChallenge } from "@/lib/myChallenges";
+import { shortWallet } from "@/lib/walletId";
 
 export default function NewChallengePage() {
   const { address, error, busy, connect, disconnect } = useWallet();
@@ -65,7 +66,7 @@ export default function NewChallengePage() {
     <main className="page">
       {address && (
         <header className="mb-5 flex items-center justify-end gap-3">
-          <button onClick={disconnect} className="btn-ghost">{address.slice(0, 6)}…{address.slice(-4)} · Disconnect</button>
+          <button onClick={disconnect} className="btn-ghost">{shortWallet(address)} · Disconnect</button>
         </header>
       )}
       <section className="mx-auto max-w-[720px] pt-2">

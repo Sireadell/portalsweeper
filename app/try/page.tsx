@@ -11,7 +11,7 @@ import BoardSkeleton from "@/components/BoardSkeleton";
 
 const rand = () => 1 + Math.floor(Math.random() * PORTAL_SUPPLY);
 
-export default function JudgePage() {
+export default function PracticePage() {
   const [meta, setMeta] = useState<PortalMeta | null>(null);
   const [salt, setSalt] = useState("");
   const [input, setInput] = useState("");
@@ -30,8 +30,8 @@ export default function JudgePage() {
     }
   }, []);
 
-  // Judges should be playing within seconds: start a random Portal straight away.
-  // A link like /judge?id=420&salt=abc replays the same practice board.
+  // Players should be playing within seconds: start a random Portal straight away.
+  // A link like /practice?id=420&salt=abc replays the same practice board.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const id = portalFromQuery(q, PORTAL_SUPPLY);
@@ -54,7 +54,7 @@ export default function JudgePage() {
       <header className="mx-auto mb-5 flex w-full max-w-[1360px] flex-col gap-4 rounded-[20px] border border-edge bg-panel/70 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[22px] font-extrabold tracking-tight text-white">Judge mode</h1>
+            <h1 className="text-[22px] font-extrabold tracking-tight text-white">Practice</h1>
             <span className="chip !border-mint/40 !text-mint">No wallet · not ranked</span>
           </div>
           <p className="mt-1 max-w-[52ch] text-[14px] leading-snug text-text2">

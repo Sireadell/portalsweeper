@@ -20,12 +20,12 @@ function mosaicSpot(id: number): string {
   return `${x.toFixed(3)}% ${y.toFixed(3)}%`;
 }
 
-// One cell. Every cell links to that Portal in Judge mode, so the wall doubles as a picker.
+// One cell. Every cell links to that Portal on the try page, so the wall doubles as a picker.
 const Cell = memo(function Cell({ id, cleared, owned }: { id: number; cleared: boolean; owned: boolean }) {
   const label = cleared ? `Portal ${id}, cleared` : owned ? `Portal ${id}, not cleared yet` : `Portal ${id}`;
   return (
     <Link
-      href={`/judge?id=${id}`}
+      href={`/try?id=${id}`}
       prefetch={false}
       className={`wall-cell ${cleared ? "wall-cleared" : ""} ${owned ? "wall-owned" : ""}`}
       title={cleared ? `#${id}, cleared` : `#${id}, play it`}

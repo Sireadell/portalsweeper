@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import WalletPicker from "@/components/WalletPicker";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -10,7 +11,7 @@ const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap
 const ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portalsweeper.vercel.app";
 const TITLE = "Portalsweeper: your Portal is the board";
 const DESCRIPTION =
-  "Every one of 500 Portals is its own daily minesweeper board. Its traits change the rules, clearing the board reveals the Portal's art, and the fastest clears of the Portal of the day earn SHARD, which buys a Portal NFT on Portaldot.";
+  "Every one of 500 Portals is its own daily minesweeper board. Its traits change the rules, clearing the board reveals the Portal's art, and the fastest clears of the Portal of the day earn points, and 100 points buy a Portal NFT on Portaldot.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(ORIGIN),
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        <WalletPicker />
       </body>
     </html>
   );

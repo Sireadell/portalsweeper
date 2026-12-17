@@ -7,7 +7,7 @@ import { PORTAL_COLLECTION_ID, PORTAL_SUPPLY } from "./types";
 import { shardAssetId, assetErc20Address } from "./shardToken";
 import { portaldot } from "./portaldot";
 import { attributeDeposit, portalAttributes, type PortalRecord } from "./portalAttributes";
-import { awardBatch, redeemBatch, awardNoteText, type ShardBatchApi } from "./shardBatch";
+import { awardBatch, portalOnlyBatch, redeemBatch, awardNoteText, type ShardBatchApi } from "./shardBatch";
 import { dayNumber, ledgerAddress } from "./ledger";
 import type { AwardRow } from "./shardAward";
 import portals from "../data/portals.json";
@@ -105,6 +105,21 @@ export async function sendRedeem(o: { wallet: string; portal: number; note: stri
     assetId: shardAssetId(),
     player: mappedAccount(o.wallet),
     issuer: issuer.address,
+    portal: { collection: PORTAL_COLLECTION_ID, id: o.portal, recipient: mappedAccount(o.wallet), attributes: attrs },
+    note: o.note,
+  });
+  return sendIssuerTx(tx as never);
+}
+
+// Points redeem: mint the chosen Portal to the player. No token is moved.
+export async function sendPortalMint(o: { wallet: string; portal: number; note: string }) {
+  const api = await getApi();
+  const issuer = await issuerPair();
+  const attrs = attributesFor(o.portal);
+  const need = BigInt(api.consts.nfts.itemDeposit.toString()) + attributeDeposit(attrs, BigInt(api.consts.nfts.attributeDepositBase.toString()), BigInt(api.consts.nfts.depositPerByte.toString()));
+  const free = BigInt(((await api.query.system.account(issuer.address)).toJSON() as { data: { free: number | string } }).data.free.toString());
+  if (free < need * 2n) throw new Error("The game wallet is low on coins, so no more Portals can be redeemed right now.");
+  const tx = portalOnlyBatch(api as unknown as ShardBatchApi, {
     portal: { collection: PORTAL_COLLECTION_ID, id: o.portal, recipient: mappedAccount(o.wallet), attributes: attrs },
     note: o.note,
   });

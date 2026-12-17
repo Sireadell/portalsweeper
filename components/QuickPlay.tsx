@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PORTAL_SUPPLY } from "@/lib/types";
 
-// "Type any Portal number" box on the home page. It opens that Portal in Judge mode, no wallet.
+// "Type any Portal number" box on the home page. It opens that Portal on the try page, no wallet.
 export default function QuickPlay() {
   const router = useRouter();
   const [v, setV] = useState("7");
@@ -12,10 +12,10 @@ export default function QuickPlay() {
     e.preventDefault();
     const n = Number(v);
     if (!Number.isInteger(n) || n < 1 || n > PORTAL_SUPPLY) { setErr(`Type a number from 1 to ${PORTAL_SUPPLY}.`); return; }
-    router.push(`/judge?id=${n}`);
+    router.push(`/try?id=${n}`);
   }
   function random() {
-    router.push(`/judge?id=${1 + Math.floor(Math.random() * PORTAL_SUPPLY)}`);
+    router.push(`/try?id=${1 + Math.floor(Math.random() * PORTAL_SUPPLY)}`);
   }
   return (
     <form onSubmit={go} className="w-full">

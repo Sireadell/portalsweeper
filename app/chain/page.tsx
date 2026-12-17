@@ -1,4 +1,5 @@
 import { chainFacts } from "@/lib/chainFacts";
+import { PORTALDOT_MAINNET } from "@/lib/types";
 import { PORTALDOT_CONSOLE, blockLink } from "@/lib/types";
 import { confirmSteps, stakeSteps } from "@/lib/stakeProof";
 import { STAKE_COPY } from "@/lib/stakeCopy";
@@ -51,14 +52,16 @@ export default async function ChainPage() {
   const confirmed = await confirmSteps(steps);
   return (
     <main className="page">
-      <p className="eyebrow mt-2">Portaldot V3 testnet</p>
+      <p className="eyebrow mt-2">{PORTALDOT_MAINNET ? "Portaldot mainnet" : "Portaldot V3 testnet"}</p>
       <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">What Portalsweeper does on the chain</h1>
       <p className="mt-3 max-w-[820px] text-[15px] leading-relaxed text-text2">
         Each card below is read from Portaldot the moment you open this page{head ? `, at block ${head}` : ""}. A card marked Not yet is built but not running on the chain.
       </p>
+      {!PORTALDOT_MAINNET && (
       <p className="mt-2 max-w-[820px] text-[14px] leading-relaxed text-text2">
         A Portaldot account can pay its chain fee in SHARD. The chain swaps a little SHARD for tPOT through the SHARD pool, and the account never needs tPOT. The last transaction in the table below shows it.
       </p>
+      )}
 
       <div className="mt-6 grid gap-3 lg:grid-cols-2">
         {facts.map((f) => (
@@ -107,7 +110,7 @@ export default async function ChainPage() {
 
       <h2 className="mt-10 text-[22px] font-bold text-white">Proof you can check</h2>
       <p className="mt-2 max-w-[820px] text-[14px] text-text2">
-        Real transactions from the Portaldot V3 testnet. Each link opens the block in the chain explorer. The stake contract lives at <span className="break-all font-mono text-[13px] text-white">{STAKE_CONTRACT}</span>. To open a staked match a wallet needs about 9 tPOT free, and 5 to join one, because the chain keeps a storage fee.
+        Real transactions from our earlier practice runs on the Portaldot V3 testnet. Each link opens the block in the chain explorer. The stake contract lives at <span className="break-all font-mono text-[13px] text-white">{STAKE_CONTRACT}</span>. To open a staked match a wallet needs about 9 tPOT free, and 5 to join one, because the chain keeps a storage fee.
       </p>
       <ProofTable rows={top} />
       <details className="group mt-3">
@@ -117,10 +120,10 @@ export default async function ChainPage() {
         </summary>
         <ProofTable rows={rest} />
       </details>
-      <p className="mt-3 text-[13px] text-mute">Testnet only. tPOT has no value, and the stakes in these runs were test coins.</p>
+      <p className="mt-3 text-[13px] text-mute">These runs used test coins with no value.</p>
 
       <p className="mt-10 text-[13px] text-mute">
-        This is the Portaldot V3 testnet. tPOT is a test coin with no value, so nothing real is at risk. <a className="underline" href={PORTALDOT_CONSOLE} target="_blank" rel="noreferrer">Open the chain explorer</a>.
+        {PORTALDOT_MAINNET ? "The transactions in the table above come from earlier practice runs on the Portaldot V3 testnet, where the test coin tPOT has no value. The cards above are read from mainnet." : "This is the Portaldot V3 testnet. tPOT is a test coin with no value, so nothing real is at risk."} <a className="underline" href={PORTALDOT_CONSOLE} target="_blank" rel="noreferrer">Open the chain explorer</a>.
       </p>
     </main>
   );

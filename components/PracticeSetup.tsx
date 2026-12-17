@@ -25,7 +25,7 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
     <section className="setup-group">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] font-extrabold uppercase tracking-[0.12em] text-white">{title}</h2>
-        {hint && <p className="hidden text-[13px] text-mute sm:block">{hint}</p>}
+        {hint && <p className="hidden text-[13px] text-white/80 sm:block">{hint}</p>}
       </div>
       {children}
     </section>

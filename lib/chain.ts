@@ -1,5 +1,6 @@
 import { PORTAL_SUPPLY, type PortalMeta } from "./types";
 import portalsData from "../data/portals.json";
+import { isWallet } from "./walletId";
 
 // Portal art and traits come from data/portals.json (drawn by scripts/gen-portals.mjs).
 // Who owns which Portal is read from Portaldot's native NFT pallet (lib/native.ts).
@@ -19,7 +20,7 @@ export function isPortalId(n: unknown): n is number {
 // Portal numbers the 0x wallet holds on Portaldot. Loaded lazily so pages that never ask about
 // owners do not open a connection to the chain.
 export async function getOwnedPortals(address: string): Promise<number[]> {
-  if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return [];
+  if (!isWallet(address)) return [];
   const { portalsOfWallet } = await import("./native");
   return portalsOfWallet(address);
 }

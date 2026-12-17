@@ -1,15 +1,15 @@
 import RedeemPanel from "@/components/RedeemPanel";
 
-export const metadata = { title: "SHARD", description: "Win SHARD in the Challenge of the Day. 100 SHARD buys one Portal NFT on the Portaldot testnet." };
+export const metadata = { title: "Points", description: "Earn points by clearing the Portal of the day. 100 points buy one Portal NFT on Portaldot." };
 
-export default function ShardPage() {
+export default function PointsPage() {
   return (
     <main className="page-narrow">
-      <p className="eyebrow mt-2">Portaldot V3 testnet</p>
-      <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">SHARD</h1>
+      <p className="eyebrow mt-2">Portalsweeper</p>
+      <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">Points</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-text2">
-        SHARD is the prize for the Challenge of the Day. The three fastest clears each day win some. Save up 100 and you can swap them for any Portal that is still free.
-        It is a testnet token with no money value.
+        Clear the Portal of the day with a connected wallet and your points arrive after midnight UTC. Up to 30 of the fastest clears earn points. Save up 100 and swap them for any Portal that is still free.
+        Points live in the game, not in your wallet, and have no money value.
       </p>
       <RedeemPanel />
     </main>

@@ -17,7 +17,7 @@ export default function ShardBar({ shards, note }: { shards: ShardState; note?: 
       </div>
       <p className="text-[12px] leading-snug text-mute">
         Clear a ranked board each weekday to collect its stamp. Saturday and Sunday only count for a hard clear: a Rare or bigger Portal, a twist, or a friend win. Missed a day? Make it up next week.
-        {setComplete(shards) ? " Set complete." : ""} Day stamps are kept in this browser for now. They are not the SHARD token.
+        {setComplete(shards) ? " Set complete." : ""} Day stamps are kept in this browser for now. They are not points.
       </p>
       {note && <p className="toast" role="status">{note}</p>}
     </section>

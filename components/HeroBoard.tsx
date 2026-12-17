@@ -92,7 +92,7 @@ export default function HeroBoard() {
           <b className="font-display text-[15px] text-white">Portal #{id}</b>{" "}
           {phase === "won" ? "cleared. The art is out." : "Each cleared tile opens a window onto the art."}
         </span>
-        <Link href={`/judge?id=${id}`} className="link text-[13px]">Play Portal #{id} →</Link>
+        <Link href={`/try?id=${id}`} className="link text-[13px]">Play Portal #{id} →</Link>
       </figcaption>
     </figure>
   );

@@ -2,13 +2,13 @@
 // A viewer never gets a mine or a hidden number while the game runs: the answer is rebuilt from the
 // move log, only up to 15 seconds ago, with every closed tile left blank.
 import { createHash } from "node:crypto";
-import { recoverMessageAddress, type Hex } from "viem";
 import * as G from "./game";
 import { replayLog } from "./live";
 import type { RecordStore, StoredMove } from "./records";
 import type { Board } from "./types";
 import { broadcastMessage } from "./cotd-message";
 import { redisUrlCommand } from "./redisUrl";
+import { recoverWallet } from "./walletId";
 
 export const DELAY_MS = 15_000;
 export const VIEWER_WINDOW_MS = 20_000;
@@ -259,7 +259,7 @@ export async function heartbeat(k: Kv, code: string, viewer: string, tab: string
   return { counted: true, viewers: await viewerCount(k, code, now) };
 }
 
-export const recoverBroadcast = (message: string, signature: string) => recoverMessageAddress({ message, signature: signature as Hex });
+export const recoverBroadcast = recoverWallet;
 
 // ---------------------------------------------------------------------------
 // The answer for GET /api/live?id=CODE

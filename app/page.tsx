@@ -18,10 +18,10 @@ const RULES = [
 ];
 
 const MODES = [
-  { href: "/judge?id=7", title: "Judge mode", tag: "No wallet", text: "Type any Portal from 1 to 500 and play a practice board right away.", art: [7, 9, 26] },
+  { href: "/try?id=7", title: "Try a Portal", tag: "No wallet", text: "Type any Portal from 1 to 500 and play a practice board right away.", art: [7, 9, 26] },
   { href: "/practice", title: "Practice", tag: "No wallet", text: "Endless boards. Clear one and the next Portal is lined up. Build a chain.", art: [34, 69, 333] },
   { href: "/play", title: "My Portals", tag: "Ranked daily", text: "Connect the wallet that holds your Portals. Each one gets one ranked board a day.", art: [420, 209, 2] },
-  { href: "/cotd", title: "Portal of the day", tag: "One shared board", text: "Everyone plays the same unclaimed Portal. One ranked try per wallet. The fastest three clears earn SHARD.", art: [250, 500, 42] },
+  { href: "/cotd", title: "Portal of the day", tag: "One shared board", text: "Everyone plays the same unclaimed Portal. One ranked try per wallet. The 30 fastest clears earn points.", art: [250, 500, 42] },
   { href: "/challenge", title: "Challenge a friend", tag: "Player vs player", text: "Send a link. You and a friend play the same hidden board, one try each, and the faster clear wins.", art: [88, 140, 301] },
   { href: "/wall", title: "Reveal wall", tag: "500 Portals", text: "When anyone clears a Portal on its daily board, it lights up here in full colour.", art: [12, 345, 405] },
   { href: "/verify", title: "Check a board", tag: "Fairness", text: "Rebuild any past board in your browser and match it against the post on Portaldot.", art: [55, 99, 170] },
@@ -34,11 +34,11 @@ const HOW = [
 ];
 
 const ROADMAP = [
-  ["This week", "Watch a friend's race live, tile by tile, and put test tokens on who clears the board first."],
-  ["Month 1", "I'll move Shards, the weekday collection that only lives in your browser today, onto Portaldot so your set follows you across devices."],
-  ["Month 2", "Portals 401 to 500 open up as rewards for collecting Shards."],
-  ["Month 3", "I'll bring more phone players, retune the hard modes from real games and add a bot rival on the same board."],
-  ["Later", "Once Portals are minted as NFTs, you'll be able to stake Shards and Portals on a race."],
+  ["Now", "Clear the Portal of the day and earn points after midnight UTC. Swapping 100 points for a Portal opens once it has been tested."],
+  ["Next", "A Profile tab with your points, streak, Portals and wins in one place. Then mint your Portal straight to your wallet."],
+  ["Then", "Day stamps, the weekday set that only lives in your browser today, move onto Portaldot so it follows you across devices."],
+  ["After that", "More phone players, hard modes retuned from real games and a bot rival on the same board."],
+  ["Later", "A fresh look for the whole site, and swapping Portals with other players."],
 ];
 
 function ArtStack({ ids }: { ids: number[] }) {
@@ -65,10 +65,10 @@ export default function Home() {
             Your Portal is<br /><span className="bg-gradient-to-r from-[#b9abff] via-[#F2C873] to-mint bg-clip-text text-transparent">the board.</span>
           </h1>
           <p className="lead mt-5 max-w-[36ch]">
-            Portalsweeper turns each of 500 Portals into its own minesweeper board, new every day. The Portal&apos;s traits change the rules. Clear the board and its art appears. Place in the top three of the Portal of the day to earn SHARD, and 100 SHARD buys a Portal, minted on Portaldot.
+            Portalsweeper turns each of 500 Portals into its own minesweeper board, new every day. The Portal&apos;s traits change the rules. Clear the board and its art appears. Finish in the top 30 of the Portal of the day to earn points, and 100 points buy a Portal, minted on Portaldot.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="/judge?id=7" className="btn-main btn-lg w-full sm:w-auto">Try Portal #7 now</Link>
+            <Link href="/try?id=7" className="btn-main btn-lg w-full sm:w-auto">Try Portal #7 now</Link>
             <Link href="/play" className="btn-ghost !min-h-[56px] w-full !px-5 !text-[15px] sm:w-auto">Play my own Portals</Link>
           </div>
           <p className="mt-3 text-[13px] text-mute">No wallet, nothing to sign. One board takes about a minute.</p>
@@ -109,7 +109,7 @@ export default function Home() {
           </div>
           <div className="rounded-2xl border border-edge2 bg-ink2 p-4">
             <QuickPlay />
-            <p className="mt-3 text-[12px] text-mute">Opens Judge mode. Practice boards are not ranked.</p>
+            <p className="mt-3 text-[12px] text-mute">Opens the try page. Practice boards are not ranked.</p>
           </div>
         </div>
       </section>
@@ -193,7 +193,7 @@ export default function Home() {
       <section className="mt-16" aria-labelledby="road-h">
         <p className="eyebrow">Roadmap</p>
         <h2 id="road-h" className="mt-2 text-[30px] font-extrabold tracking-[-0.02em] text-white sm:text-[38px]">What I&apos;m building next</h2>
-        <p className="lead mt-2 max-w-[60ch]">Portaldot is a test network today, so every token in the game is tPOT and has no money value.</p>
+        <p className="lead mt-2 max-w-[60ch]">Points have no money value. Portals are real NFTs on Portaldot.</p>
         <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {ROADMAP.map(([when, what]) => (
             <li key={when} className="rule-card flex-col">

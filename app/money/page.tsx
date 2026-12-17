@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PORTALDOT_MAINNET } from "@/lib/types";
 import { moneyFacts } from "@/lib/moneyFacts";
 import { MODEL_INPUTS, modelRows } from "@/lib/moneyModel";
 import { portalSaleOn, saleFacts } from "@/lib/portalSale";
@@ -13,12 +15,11 @@ const NOPE = "could not read just now";
 const short = (w: string) => `${w.slice(0, 6)}…${w.slice(-4)}`;
 
 export default async function MoneyPage() {
+  if (PORTALDOT_MAINNET) redirect("/"); // backing and stakes are off on mainnet, so there is nothing to explain here
   const f = await moneyFacts();
   const num = (n: number | null) => (n === null ? null : n.toLocaleString("en-US"));
   const real: { label: string; value: string | null; unit?: string; note?: string }[] = [
     { label: "Portals minted", value: f.portalsMinted === null ? null : `${f.portalsMinted} of ${f.portalSupply}`, note: "Counted from the Portal collection on Portaldot." },
-    { label: "SHARD issued", value: num(f.shardIssued), unit: "SHARD", note: "Everything ever created: what exists now plus what was burned." },
-    { label: "SHARD burned", value: num(f.shardBurned), unit: "SHARD", note: "Destroyed when someone swaps 100 SHARD for a Portal." },
     {
       label: "tPOT that went through backing pools",
       value: f.tpotThroughPools,
@@ -44,7 +45,7 @@ export default async function MoneyPage() {
   const sale = portalSaleOn() ? await saleFacts() : null;
   return (
     <main className="page-narrow">
-      <p className="eyebrow mt-2">Portaldot V3 testnet</p>
+      <p className="eyebrow mt-2">{PORTALDOT_MAINNET ? "Portaldot mainnet" : "Portaldot V3 testnet"}</p>
       <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">How Portalsweeper could earn</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-text2">
         I get asked how this makes money, so here it is in one page. First the numbers that are real today, read straight from the chain and our records. Then a made-up example of how three money lines would work. Everything here runs on testnet coins with no value, so nothing on this page is income.
@@ -85,7 +86,7 @@ export default async function MoneyPage() {
           <p className="text-[12px] font-bold uppercase tracking-wider text-mint">Real, on the testnet</p>
           <h2 id="sale-title" className="mt-1 text-[20px] font-bold text-white">Buy a Portal</h2>
           <p className="mt-2 text-[14px] leading-relaxed text-text2">
-            A Portal can be bought straight from the chain with its built-in shop, from a normal 0x wallet, in one action. The price is what 100 SHARD cost at the SHARD pool price right now, rounded up to the next 0.01 tPOT. These are testnet coins with no value.
+            A Portal can be bought straight from the chain with its built-in shop, from a normal 0x wallet, in one action. The price is shown in the shop, in the chain's own coin.
           </p>
           {sale === null ? (
             <p className="mt-2 text-[15px] text-text2">{NOPE}</p>
@@ -125,12 +126,12 @@ export default async function MoneyPage() {
 
       <h2 className="mt-10 text-[22px] font-bold text-white">The honest part</h2>
       <p className="mt-2 text-[14px] leading-relaxed text-text2">
-        Putting real money on a game with any luck in it is regulated in many places, and Minesweeper sometimes forces a guess. So today everything is testnet coins. Before any real money touches it I would start with free-entry sponsored days, take legal advice country by country, and only allow real stakes where it is clearly legal. I only pay the top 3 of a one-try ranked day, so there is nothing to farm just for turning up.
+        Putting real money on a game with any luck in it is regulated in many places, and Minesweeper sometimes forces a guess. So today everything is testnet coins. Before any real money touches it I would start with free-entry sponsored days, take legal advice country by country, and only allow real stakes where it is clearly legal. Points go only to the 30 fastest clears of a one-try ranked day, a speed check holds back impossible times, and 100 points buy a Portal, so there is little to farm.
       </p>
       <p className="mt-4 text-[14px]">
         <Link href="/chain" className="text-mint underline-offset-2 hover:underline">See what runs on the chain</Link>
         {" · "}
-        <Link href="/shard" className="text-mint underline-offset-2 hover:underline">SHARD</Link>
+        <Link href="/shard" className="text-mint underline-offset-2 hover:underline">Points</Link>
       </p>
     </main>
   );

@@ -5,6 +5,7 @@ import { useWallet } from "./useWallet";
 import { useFriends } from "./useFriends";
 import { toRoomCode } from "@/lib/roomCode";
 import ExampleDuel from "./ExampleDuel";
+import { shortWallet } from "@/lib/walletId";
 
 // Username, friends, requests and challenge invites. Needs a wallet only to prove who you are (free, no transaction).
 export default function FriendsPanel() {
@@ -44,7 +45,7 @@ export default function FriendsPanel() {
         <p className="text-[14px] text-text2">
           {me.username ? <>You are <b className="text-white">@{me.username}</b></> : "Pick a username so friends can find you."}
         </p>
-        <button onClick={disconnect} className="btn-ghost">{address.slice(0, 6)}…{address.slice(-4)} · Disconnect</button>
+        <button onClick={disconnect} className="btn-ghost">{shortWallet(address)} · Disconnect</button>
       </div>
       {error && <p className="text-[14px] text-boom" role="alert">{error}</p>}
 

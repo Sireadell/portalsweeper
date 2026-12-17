@@ -4,32 +4,27 @@ import { useWallet } from "./useWallet";
 import { signText } from "./signing";
 import { redeemMessage } from "@/lib/redeemMessage";
 import { blockLink } from "@/lib/types";
+import { shortWallet } from "@/lib/walletId";
 
-type Award = {
-  date: string;
-  txHash?: string;
-  block?: number;
-  rows: { place: number; wallet: string; amount: number; portal?: number }[];
-  held: { wallet: string; reason: string; detail: string }[];
-  portalSkipped?: string;
-};
+type DayRow = { place: number; wallet: string; amount: number; bonus: number };
 type Info = {
-  assetId: number;
-  erc20: string;
   price: number;
-  prizes: number[];
-  supplyCap: number;
-  supply: number | null;
-  burned: number;
+  ladder: number[];
+  maxPerDay: number;
+  streakEvery: number;
+  streakBonus: number;
+  startsOn: string;
+  earlierTryNeededFrom: string;
   balance: number | null;
+  redeemOpen: boolean;
+  log: ({ date: string; place: number; amount: number; bonus: number } | { date: string; redeemed: number; spent: number })[];
   redeemsToday: number;
   redeemsPerDay: number;
   minted: number[] | null;
-  awards: Award[];
-  redeems: { portal: number; wallet: string; txHash: string; block: number }[];
+  days: { date: string; rows: DayRow[] }[];
 };
 
-const short = (w: string) => `${w.slice(0, 6)}…${w.slice(-4)}`;
+const short = shortWallet;
 
 export default function RedeemPanel() {
   const { address, error: walletError, busy: connecting, connect } = useWallet();
@@ -41,7 +36,7 @@ export default function RedeemPanel() {
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch(`/api/shard${address ? `?address=${address}` : ""}`, { cache: "no-store" });
+      const r = await fetch(`/api/points${address ? `?address=${address}` : ""}`, { cache: "no-store" });
       if (!r.ok) throw new Error("load");
       setInfo(await r.json());
       setLoadFailed(false);
@@ -61,6 +56,7 @@ export default function RedeemPanel() {
   const price = info?.price ?? 100;
   const enough = have >= price;
   const full = !!info && info.redeemsToday >= info.redeemsPerDay;
+  const closed = !!info && !info.redeemOpen;
 
   const freePick = () => {
     const free: number[] = [];
@@ -76,13 +72,14 @@ export default function RedeemPanel() {
       const issuedAt = Date.now();
       const signature = await signText(redeemMessage(n, issuedAt), address);
       const r = await fetch("/api/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address, signature, portal: n, issuedAt }) });
-      const body = await r.json();
-      if (!r.ok) setMsg({ ok: false, text: body.error ?? "Could not redeem." });
-      else setMsg({ ok: true, text: `Portal #${body.portal} is now yours. ${price} SHARD were burned.`, block: body.block });
+      const body = await r.json().catch(() => null);
+      if (!body) setMsg({ ok: false, text: "No answer yet. Check your points and wallet in a minute before trying again." });
+      else if (!r.ok) setMsg({ ok: false, text: body.error ?? "Could not redeem." });
+      else setMsg({ ok: true, text: `Portal #${body.portal} is now yours. ${price} points were spent.`, block: body.block });
       await load();
     } catch (e) {
       const t = e instanceof Error ? e.message : "";
-      setMsg({ ok: false, text: /reject|denied/i.test(t) ? "You closed the wallet request. Nothing was spent." : "Could not redeem. Nothing was spent." });
+      setMsg({ ok: false, text: /reject|denied/i.test(t) ? "You closed the wallet request. Nothing was spent." : "No answer yet. Check your points and wallet in a minute before trying again." });
     } finally {
       setWorking(false);
     }
@@ -96,18 +93,22 @@ export default function RedeemPanel() {
         ? `Portal #${n} is already taken. Pick another.`
         : !enough
           ? info?.balance === null
-            ? "Could not read your SHARD balance just now. Try again in a moment."
-            : `You have ${have} SHARD. You need ${price}.`
+            ? "Could not read your points just now. Try again in a moment."
+            : `You have ${have} points. You need ${price}.`
+          : closed
+            ? "Swapping opens soon. Keep earning points."
           : full
-            ? `The testnet limit of ${info?.redeemsPerDay} redeems a day is used up. Try after midnight UTC.`
+            ? `Today's limit of ${info?.redeemsPerDay} redeems is used up. Try after midnight UTC.`
             : valid
               ? `Portal #${n} is free.`
               : "";
+  const ladder = info?.ladder ?? [];
+  const tier = (from: number, to: number) => (ladder[from] === ladder[to] ? `${ladder[from]}` : `${ladder[from]} to ${ladder[to]}`);
 
   return (
     <div className="mt-6 grid gap-4">
-      <section className="card p-4" aria-label="Your SHARD">
-        <h2 className="text-[16px] font-bold text-white">Your SHARD</h2>
+      <section className="card p-4" aria-label="Your points">
+        <h2 className="text-[16px] font-bold text-white">Your points</h2>
         {!address ? (
           <div className="mt-3">
             <button className="btn-main" onClick={connect} disabled={connecting}>
@@ -123,17 +124,24 @@ export default function RedeemPanel() {
             <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-ink2" role="progressbar" aria-valuemin={0} aria-valuemax={price} aria-valuenow={Math.min(have, price)}>
               <div className="h-full rounded-full bg-portal" style={{ width: `${Math.min(100, (have / price) * 100)}%` }} />
             </div>
-            <p className="mt-2 break-all text-[12px] text-mute">
-              Wallet {short(address)}. In your wallet SHARD is a normal token at {info?.erc20 ?? "…"} (no decimals).
-            </p>
+            <p className="mt-2 break-all text-[12px] text-mute">Wallet {short(address)}. Points are kept by the game and are added after midnight UTC.</p>
+            {info && info.log.length > 0 && (
+              <ul className="mt-3 space-y-1 text-[13px] text-text2">
+                {info.log.map((l, i) => (
+                  <li key={i}>
+                    {l.date}: {"place" in l ? `place ${l.place}, +${l.amount}${l.bonus ? ` and +${l.bonus} streak bonus` : ""}` : `redeemed Portal #${l.redeemed}, -${l.spent}`}
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
         )}
       </section>
 
       <section className="card p-4" aria-label="Redeem a Portal">
-        <h2 className="text-[16px] font-bold text-white">Swap {price} SHARD for a Portal</h2>
+        <h2 className="text-[16px] font-bold text-white">Swap {price} points for a Portal</h2>
         <p className="mt-1 text-[14px] text-text2">
-          Pick a number from 1 to 500 that nobody owns yet. You sign one message in your wallet, which is free. We then take the {price} SHARD, burn them, and mint that Portal to your wallet in a single chain transaction.
+          Pick a number from 1 to 500 that nobody owns yet. You sign one message in your wallet, which is free. We then take the {price} points and mint that Portal to your wallet.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="portal-pick">
@@ -150,8 +158,8 @@ export default function RedeemPanel() {
           <button className="btn-ghost" onClick={freePick} disabled={!info?.minted}>
             Pick a free one
           </button>
-          <button className="btn-main" onClick={redeem} disabled={!address || !valid || isTaken || !enough || full || working}>
-            {working ? "Working…" : `Redeem ${price} SHARD`}
+          <button className="btn-main" onClick={redeem} disabled={!address || !valid || isTaken || !enough || full || closed || working}>
+            {working ? "Working…" : `Redeem ${price} points`}
           </button>
         </div>
         <p className="mt-2 text-[13px] text-text2" role="status">
@@ -167,62 +175,40 @@ export default function RedeemPanel() {
             ) : null}
           </p>
         )}
-        <p className="mt-2 text-[12px] text-mute">
-          Testnet only. Each Portal takes about 11 test coins from the game wallet, so redeems are limited to {info?.redeemsPerDay ?? 3} a day.
-        </p>
+        <p className="mt-2 text-[12px] text-mute">Redeems are limited to {info?.redeemsPerDay ?? 3} a day for now.</p>
       </section>
 
-      <section className="card p-4" aria-label="Daily awards">
-        <h2 className="text-[16px] font-bold text-white">How SHARD is won</h2>
-        <p className="mt-1 text-[14px] text-text2">
-          Challenge of the Day only. Fastest clear {info?.prizes?.[0] ?? 10} SHARD, second {info?.prizes?.[1] ?? 4}, third {info?.prizes?.[2] ?? 2}. Friend races, practice and the daily Portal board pay nothing, because two wallets could farm them. You need a finished ranked try on an earlier day, and a clear faster than 0.3 seconds per safe tile is held back for a look.
-        </p>
-        {loadFailed && <p className="mt-2 text-[13px] text-text2">Could not load the latest awards just now.</p>}
-        {info && info.awards.length === 0 && (
-          <p className="mt-3 rounded-xl border border-dashed border-edge2 px-3 py-3 text-[14px] text-text2">No award has been paid yet. The first one is paid just after midnight UTC.</p>
+      <section className="card p-4" aria-label="How points are won">
+        <h2 className="text-[16px] font-bold text-white">How points are won</h2>
+        {ladder.length > 0 && (
+          <p className="mt-1 text-[14px] text-text2">
+            Portal of the day only, one ranked try per wallet. Fastest clear {ladder[0]}, second {ladder[1]}, third {ladder[2]}, places 4 to 10 get {tier(3, 9)}, places 11 to 30 get {tier(10, 29)}. Place on {info?.streakEvery} days in a row for {info?.streakBonus} more.
+            A clear faster than 0.3 seconds per safe tile is held back for a look. From {info?.earlierTryNeededFrom} you also need a ranked day you cleared earlier.
+          </p>
         )}
-        {info?.awards.map((a) => (
-          <div key={a.date} className="mt-3 overflow-x-auto rounded-xl border border-edge bg-ink2">
-            <div className="flex items-center justify-between gap-2 px-3 py-2 text-[13px] text-mute">
-              <span>{a.date}</span>
-              {a.block ? (
-                <a className="underline" href={blockLink(a.block)} target="_blank" rel="noreferrer">
-                  block {a.block}
-                </a>
-              ) : (
-                <span>nothing paid</span>
-              )}
-            </div>
+        {loadFailed && <p className="mt-2 text-[13px] text-text2">Could not load the latest results just now.</p>}
+        {info && info.days.length === 0 && (
+          <p className="mt-3 rounded-xl border border-dashed border-edge2 px-3 py-3 text-[14px] text-text2">No points have been paid yet. The first are paid just after midnight UTC.</p>
+        )}
+        {info?.days.map((d) => (
+          <div key={d.date} className="mt-3 overflow-x-auto rounded-xl border border-edge bg-ink2">
+            <div className="px-3 py-2 text-[13px] text-mute">{d.date}</div>
             <table className="w-full border-collapse text-[14px] tabular-nums">
               <tbody>
-                {a.rows.map((r) => (
+                {d.rows.map((r) => (
                   <tr key={r.place} className="border-t border-edge">
                     <td className="px-3 py-1.5 text-mute">#{r.place}</td>
                     <td className="px-3 py-1.5 text-white">{short(r.wallet)}</td>
                     <td className="px-3 py-1.5 text-right text-white">
-                      {r.amount} SHARD{r.portal ? ` + Portal #${r.portal}` : ""}
+                      +{r.amount}
+                      {r.bonus ? ` +${r.bonus} streak` : ""}
                     </td>
-                  </tr>
-                ))}
-                {a.held.map((h, i) => (
-                  <tr key={`h${i}`} className="border-t border-edge text-mute">
-                    <td className="px-3 py-1.5">held</td>
-                    <td className="px-3 py-1.5">{short(h.wallet)}</td>
-                    <td className="px-3 py-1.5 text-right">{h.detail}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ))}
-      </section>
-
-      <section className="card p-4" aria-label="Supply">
-        <h2 className="text-[16px] font-bold text-white">Supply</h2>
-        <p className="mt-1 text-[14px] text-text2">
-          {info ? `${info.supply ?? "?"} SHARD exist now. ${info.burned} have been burned by redeems. ` : ""}
-          Never more than {info?.supplyCap ?? 50000} will be made in total (500 Portals at {price} each). Redeemed SHARD are burned, so a Portal cannot be bought twice with the same coins.
-        </p>
       </section>
     </div>
   );

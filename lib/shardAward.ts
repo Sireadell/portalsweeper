@@ -1,5 +1,6 @@
-// Daily SHARD awards. Only the Challenge of the Day ranked board pays: 1st 10, 2nd 4, 3rd 2 SHARD (16 a day at most).
-// Everything else (friend races, practice, the daily Portal board, streaks) pays nothing because two wallets could farm it.
+// Daily SHARD awards. Only the Challenge of the Day ranked board pays, by place: 1st 10, 2nd 6, 3rd 4, 4th to 10th 2,
+// 11th to 30th 1 (54 a day at most). A 7 day streak of ranked clears adds 5 on the 7th day.
+// Everything else (friend races, practice, the daily Portal board) pays nothing because two wallets could farm it.
 //   - a wallet earns only if it finished a ranked try on an earlier day (waived on the founding day, when nobody has history)
 //   - a clear faster than 0.3 seconds per safe tile is held back, listed, and not paid
 //   - 1st place is only paid when the ledger contract holds the same wallet as that day's winner
@@ -10,8 +11,11 @@ import { moveLogHash } from "./winProof";
 import { awardNoteText } from "./shardBatch";
 import type { Kv } from "./shardKv";
 
-export const SHARD_PRIZES = [10, 4, 2] as const;
-export const MAX_SHARD_PER_DAY = 16;
+// One fixed ladder by place: nobody ranked lower ever earns more than someone faster. 54 SHARD a day at most.
+export const SHARD_PRIZES = [10, 6, 4, ...Array(7).fill(2), ...Array(20).fill(1)] as readonly number[];
+export const MAX_SHARD_PER_DAY = 54; // not counting streak bonuses
+export const STREAK_EVERY = 7; // a ranked clear on 7 days in a row pays a bonus on the 7th day, 14th day and so on
+export const STREAK_BONUS = 5;
 export const MIN_SECONDS_PER_SAFE_TILE = 0.3;
 export const SHARD_SUPPLY_CAP = 50_000; // 500 Portals x 100 SHARD
 export const FOUNDING_DAY = "2026-11-05"; // the first Portal goes to this day's winner, with SHARD
@@ -55,13 +59,16 @@ export async function planPlaces(
       continue;
     }
     if (!opts.waiveHistory && !(await look.hasHistory(e.wallet))) {
-      held.push({ ...base, reason: "no-history", detail: "no finished ranked try on an earlier day" });
+      held.push({ ...base, reason: "no-history", detail: "no cleared ranked day earlier" });
       continue;
     }
     paid.push({ place: paid.length + 1, entry: e, amount: SHARD_PRIZES[paid.length] });
   }
   return { paid, held };
 }
+
+// Streak bonus for a wallet that clears today: `before` is how many days in a row it finished just before today.
+export const streakBonus = (before: number) => ((before + 1) % STREAK_EVERY === 0 ? STREAK_BONUS : 0);
 
 export type AwardShardDeps = {
   store: RecordStore;
@@ -70,6 +77,7 @@ export type AwardShardDeps = {
   safeTiles: (e: CotdEntry) => Promise<number>;
   moves: (e: CotdEntry) => Promise<StoredMove[]>;
   playedBefore: (wallet: string, date: string) => Promise<boolean>;
+  streakBefore?: (wallet: string, date: string) => Promise<number>; // finished ranked days in a row just before `date`
   portalOwner: (id: number) => Promise<string | null>;
   shardSupply: () => Promise<number>; // SHARD that exists right now on the chain
   // Settles the day in one transaction. `portal` is set on the founding day only.
@@ -128,6 +136,12 @@ export async function awardShardDay(deps: AwardShardDeps, date: string, opts: { 
         held.push({ date, wallet: first.entry.wallet, boardRank: ranked.indexOf(first.entry) + 1, seconds: first.entry.seconds!, reason: "ledger-mismatch", detail: onLedger ? `the ledger holds ${onLedger}` : "the ledger has no winner recorded for this day" });
         paid = paid.slice(1); // the held 1st place is not paid; lower places keep their own prize
       }
+    }
+
+    // A 7 day streak adds a bonus to anyone who is paid.
+    if (deps.streakBefore) {
+      const before = deps.streakBefore;
+      paid = await Promise.all(paid.map(async (p) => ({ ...p, amount: p.amount + streakBonus(await before(p.entry.wallet, date)) })));
     }
 
     // Never let SHARD ever issued pass the cap (what exists now plus what redeems already burned).
