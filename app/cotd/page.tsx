@@ -187,7 +187,7 @@ export default function CotdPage() {
         <>
           <GameScreen key={free.round} meta={free.meta} board={free.board} mode="cotd-free" onAgain={startFree} />
           <p className="mt-4 text-center text-[13px] text-mute">
-            Unranked try. Connect a wallet for the ranked try that can win this Portal.{" "}
+            Unranked try. Connect a wallet for the ranked try that can earn points.{" "}
             <button className="text-mint underline-offset-2 hover:underline" onClick={() => setFree(null)}>Back</button>
           </p>
         </>

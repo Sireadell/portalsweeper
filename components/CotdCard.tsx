@@ -71,7 +71,7 @@ export default function CotdCard({ full = false, hideActions = false }: { full?:
           <p className="eyebrow">Portal of the day</p>
           <h2 className="mt-0.5 truncate text-[26px] font-extrabold leading-tight tracking-tight text-white">{portalLabel(data.meta.id)}</h2>
           <p className="mt-1 text-[13px] leading-snug text-text2">
-            One shared board. One ranked try per wallet; the fastest clear wins this Portal. New Portal in{" "}
+            One shared board. One ranked try per wallet; the 30 fastest clears earn points. New Portal in{" "}
             <b className="tabular-nums text-white">{clock || "--:--:--"}</b>
           </p>
           {!hideActions && (
