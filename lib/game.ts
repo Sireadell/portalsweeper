@@ -126,17 +126,22 @@ function checkWin(s: GameState): void {
 }
 
 function begin(s: GameState, idx: number): void {
-  s.board = applyFirstClick(s.board, idx);
+  // A fair board is already checked from its marked start, so nothing on it may move.
+  if (s.board.start === undefined) s.board = applyFirstClick(s.board, idx);
   s.started = true;
   s.status = "playing";
 }
 
 // Reveal a hidden, unflagged cell. The first reveal is always safe.
 export function reveal(state: GameState, idx: number): GameState {
-  if (over(state) || !inRange(state, idx) || state.revealed[idx] || state.flagged[idx]) return state;
+  if (over(state) || !inRange(state, idx)) return state;
+  // On a fair board the first tap always opens the marked tile, so everyone starts from the same place.
+  if (!state.started && state.board.start !== undefined) idx = state.board.start;
+  else if (state.revealed[idx] || state.flagged[idx]) return state;
   const s = clone(state);
   if (!s.started) {
     begin(s, idx);
+    if (s.board.start !== undefined) s.flagged = newGame(s.board).flagged; // flags put down before the start could block the opening
     openCell(s, idx);
     // The free peek is revealed together with the first click.
     if (s.board.freePeek !== undefined) openCell(s, s.board.freePeek);

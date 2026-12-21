@@ -3,7 +3,7 @@ import { PORTAL_SUPPLY } from "./types";
 import { cotdMessage } from "./cotd-message";
 import { addDays, dailyCommit, utcToday } from "./salt";
 import { rankCotd, type CotdEntry, type RecordStore } from "./records";
-import { countMoves, parseMove, playMove, replayLog, toLive, type LiveState } from "./live";
+import { countMoves, parseMove, playMove, replayLog, sealLoss, toLive, type LiveState } from "./live";
 import type { Board } from "./types";
 import { isWallet, recoverWallet, shortWallet } from "./walletId";
 
@@ -65,7 +65,8 @@ async function whoSigned(deps: CotdDeps, address: unknown, signature: unknown, d
 }
 
 // Builds the real board for a Portal on a day (server only: it needs the daily salt).
-// The wallet is the player's own: each wallet's ranked try is a different layout, so a board cannot be scouted.
+// On fair days (lib/fairBoard.ts) every wallet gets the same board, turned over one of four ways. Before that each
+// wallet got a layout of its own.
 export type BoardFor = (tokenId: number, date: string, wallet?: string) => Promise<Board>;
 
 const gameKey = (date: string, wallet: string) => `cotd:${date}:${wallet}`;
@@ -111,7 +112,7 @@ export async function moveRanked(
   const key = gameKey(date, who);
   const played = playMove(board, await deps.store.movesGet(key), move, now);
   if (played.stored && !cur.finishedAt) await deps.store.movesAdd(key, played.stored);
-  const live = toLive(played.g, played.log, now);
+  const live = sealLoss(toLive(played.g, played.log, now));
   if (!played.justEnded || cur.finishedAt) return { ok: true, live };
   const out = await deps.store.cotdFinish(date, who, { won: played.g.status === "won", seconds: live.elapsed, moves: countMoves(played.g), at: now });
   if (!out.ok) return { ok: true, live };

@@ -58,6 +58,13 @@ export function toLive(g: G.GameState, log: StoredMove[], now: number): LiveStat
   };
 }
 
+// A lost ranked game on a fair board shows only the mine that was hit. The full board would hand today's layout to
+// anyone willing to lose one try on a spare wallet.
+export function sealLoss(live: LiveState): LiveState {
+  if (live.status !== "lost" || live.board.start === undefined) return live;
+  return { ...live, board: { ...maskBoard(live.board, live.revealed), sealed: true } };
+}
+
 export function parseMove(x: unknown): G.Move | null {
   if (!x || typeof x !== "object") return null;
   const { action, idx } = x as Record<string, unknown>;

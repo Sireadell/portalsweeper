@@ -2,6 +2,8 @@
 import { encodePacked, keccak256, toBytes } from "viem";
 import type { Board, Cell, PortalMeta, FiredRule } from "./types";
 import { isWallet } from "./walletId";
+import { neighbors } from "./grid";
+import { FAIR_TIERS, fewestTaps, flipIndex, isFairDay, openingFrom, solvesWithoutGuess } from "./fairBoard";
 
 // ---------------------------------------------------------------------------
 // TRAIT RULE TABLE. The one place that maps Portal trait values to rules.
@@ -46,21 +48,7 @@ export function saltCommit(salt: string): string {
   return keccak256(toBytes(salt));
 }
 
-export function neighbors(idx: number, cols: number, rows: number): number[] {
-  const x = idx % cols;
-  const y = Math.floor(idx / cols);
-  const out: number[] = [];
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if (dx === 0 && dy === 0) continue;
-      const nx = x + dx;
-      const ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
-      out.push(ny * cols + nx);
-    }
-  }
-  return out;
-}
+export { neighbors };
 
 export function computeCells(mine: boolean[], cols: number, rows: number): Cell[] {
   return mine.map((m, i) => {
@@ -111,6 +99,7 @@ export function generateBoard(meta: PortalMeta, date: string, salt: string, chai
     ? keccak256(encodePacked(["uint256", "string", "string", "bytes32"], [BigInt(meta.id), date, salt, chainRandom as `0x${string}`]))
     : keccak256(encodePacked(["uint256", "string", "string"], [BigInt(meta.id), date, salt]));
   if (wallet !== undefined && !isWallet(wallet)) throw new Error("wallet must be a 0x address or a Portaldot account key");
+  if (isFairDay(date)) return generateFairBoard(meta, date, salt, base, wallet);
   const seed = wallet ? keccak256(encodePacked(["bytes32", wallet.length === 66 ? "bytes32" : "address"], [base, wallet.toLowerCase() as `0x${string}`])) : base;
   const rand = rngStream(seed);
 
@@ -204,5 +193,90 @@ export function generateBoard(meta: PortalMeta, date: string, salt: string, chai
   };
   if (freePeek !== undefined) board.freePeek = freePeek;
   if (freeFlag !== undefined) board.freeFlag = freeFlag;
+  return board;
+}
+
+// ---------------------------------------------------------------------------
+// Fair boards (days from NEXT_PUBLIC_FAIR_FROM on, see lib/fairBoard.ts)
+// ---------------------------------------------------------------------------
+// Boards that are over in a few taps are skipped: at least one tap for every six tiles.
+export const MIN_TAPS_PER_TILE = 1 / 6;
+const MAX_LAYOUTS = 5000;
+
+function generateFairBoard(meta: PortalMeta, date: string, salt: string, base: `0x${string}`, wallet?: string): Board {
+  // The ranked board has a seed of its own. The Portal's everyday board is open to anyone, so if the two were the
+  // same board it could be practised before the one ranked try.
+  const seed = wallet ? keccak256(encodePacked(["string", "bytes32"], ["ranked", base])) : base;
+  const rand = rngStream(seed);
+
+  const tierRaw = traitValue(meta, "Tier");
+  const known = !!tierRaw && !!FAIR_TIERS[tierRaw];
+  const { cols, rows, mines } = FAIR_TIERS[known ? tierRaw : DEFAULT_TIER];
+  const total = cols * rows;
+  const rules: FiredRule[] = [{
+    id: "tier-size",
+    trait: "Tier",
+    value: tierRaw ?? "none",
+    why: known
+      ? `${tierRaw} Portals get a ${cols} by ${rows} board with ${mines} mines.`
+      : `This Portal has no known Tier, so it gets the standard ${cols} by ${rows} board with ${mines} mines.`,
+  }];
+
+  // The starting tile is never on the edge, and it always opens a patch.
+  const start = (1 + rand(rows - 2)) * cols + 1 + rand(cols - 2);
+  const patch = new Set([start, ...neighbors(start, cols, rows)]);
+  const spots = Array.from({ length: total }, (_, i) => i).filter((i) => !patch.has(i));
+  let cells: Cell[] | null = null;
+  for (let n = 0; n < MAX_LAYOUTS && !cells; n++) {
+    const mine = new Array<boolean>(total).fill(false);
+    for (const i of pickDistinct(spots, mines, rand)) mine[i] = true;
+    const c = computeCells(mine, cols, rows);
+    if (fewestTaps(c, cols, rows) >= total * MIN_TAPS_PER_TILE && solvesWithoutGuess(c, start, cols, rows, mines)) cells = c;
+  }
+  if (!cells) throw new Error("no fair layout found");
+
+  // Powers. They only ever help: the board above is already clearable without them.
+  const opening = openingFrom(cells, start, cols, rows);
+  let freePeek: number | undefined;
+  const core = traitValue(meta, "Core");
+  const strength = core ? coreStrength(core) : "none";
+  if (core && strength !== "none") {
+    const safe = cells.flatMap((c, i) => (!c.mine && !opening[i] ? [i] : []));
+    const patches = safe.filter((i) => cells![i].adj === 0);
+    const wide = strength === "wide" && patches.length > 0;
+    const pool = wide ? patches : safe;
+    freePeek = pool[rand(pool.length)];
+    rules.push({
+      id: "core-peek",
+      trait: "Core",
+      value: core,
+      why: wide ? `The ${core} core lights up the board: a second patch opens with your first tap.` : `The ${core} core opens one extra safe tile with your first tap.`,
+    });
+  }
+  let freeFlag: number | undefined;
+  const sigil = traitValue(meta, "Sigil");
+  if (sigil && sigil.toLowerCase() !== "none") {
+    const mineIdx = cells.flatMap((c, i) => (c.mine ? [i] : []));
+    freeFlag = mineIdx[rand(mineIdx.length)];
+    rules.push({ id: "sigil-flag", trait: "Sigil", value: sigil, why: `The ${sigil} sigil senses one mine and flags it for you.` });
+  }
+  let shields = 0;
+  const frame = traitValue(meta, "Frame");
+  if (frame && frameGivesShield(frame)) {
+    shields = 1;
+    rules.push({ id: "frame-shield", trait: "Frame", value: frame, why: `The ${frame} is solid: it protects you from one mine.` });
+  }
+
+  const way = wallet ? Number(BigInt(keccak256(encodePacked(["bytes32", "string"], [seed, wallet.toLowerCase()]))) % BigInt(4)) : 0;
+  const flip = (i: number) => flipIndex(i, way, cols, rows);
+  const board: Board = {
+    tokenId: meta.id, date, cols, rows, mines,
+    cells: cells.map((_, i) => cells![flip(i)]),
+    rules, shields,
+    commit: saltCommit(salt),
+    start: flip(start),
+  };
+  if (freePeek !== undefined) board.freePeek = flip(freePeek);
+  if (freeFlag !== undefined) board.freeFlag = flip(freeFlag);
   return board;
 }

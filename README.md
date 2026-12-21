@@ -100,7 +100,9 @@ Full hashes are in `lib/chainProof.ts`, and raw records of the runs are in `proo
 
 ## How a board works
 
-You open a Portal's board for today. It changes at midnight UTC. For the Challenge of the Day each wallet gets its own board, so watching someone else play tells you nothing about yours.
+You open a Portal's board for today. It changes at midnight UTC. Every board can be cleared by thinking alone. One tile is marked, your first tap opens it, and from there you never have to guess.
+
+For the Challenge of the Day everyone gets the same board. Yours may be flipped left to right or top to bottom, so a picture of someone else's board won't line up with it. If you hit a mine, the rest of the mines stay hidden until the day is over.
 
 Under the tiles sits the Portal's own artwork. Each tile you clear opens a little window onto it. Clear them all and you see the whole Portal.
 
@@ -112,12 +114,12 @@ Every Portal has eight traits (Tier, Gate, Rift, Core, Frame, Sigil, Pattern, Re
 
 | Trait | What it does | Portals it applies to |
 |---|---|---|
-| Tier | Sets the board size. Common 8 by 8 with 10 mines, up to Legendary 14 by 14 with 30 | All 500 |
-| Core | A bright core lights one safe tile before you start. Prism, Starlight and Solar also keep the tiles around it clear | 268 of 500 |
+| Tier | Sets the board size. Common 8 by 10 with 12 mines, up to Legendary 10 by 16 with 25 | All 500 |
+| Core | A bright core opens one extra safe tile with your first tap. Prism, Starlight and Solar open a whole patch | 268 of 500 |
 | Frame | A solid frame (stone, iron, brass, obsidian) takes one hit for you | 267 of 500 |
 | Sigil | Any sigil flags one real mine for you | 56 of 500 |
 
-Board sizes: 307 Portals play 8 by 8, 147 play 9 by 9, 25 play 10 by 10, 15 play 12 by 12 and 6 play 14 by 14.
+Board sizes: 307 Portals play 8 by 10, 147 play 9 by 11, 25 play 10 by 12, 15 play 10 by 14 and 6 play 10 by 16.
 
 The seeded script rebuilds the same Portal traits and artisan assignments. Portraits are generated and layered from the source pictures in `public/artisans`, so those files are needed to reproduce the artwork. The current set has one source picture for each of ten trades. The patterns include Adire and Kente.
 
@@ -238,6 +240,7 @@ npx tsx scripts/post-commit.ts --dry-run
 | `SHARD_ASSET_ID` | The SHARD asset id (5555) |
 | `ESCROW_CONTRACT_ADDRESS`, `ESCROW_PRIVATE_KEY`, `NEXT_PUBLIC_STAKES` | The stake escrow contract, the referee and custody wallet's key, and `1` to switch stakes on |
 | `RANDOM_FROM` | First day that mixes in the chain random number |
+| `NEXT_PUBLIC_FAIR_FROM` | First day that uses the no-guess boards, the same ranked board for everyone. Pick a day that has not started |
 | `CRON_SECRET` | Protects the daily timers |
 | `REDIS_URL` (Vercel Redis), or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Records store. One of the two is required on a hosted site |
 

@@ -11,6 +11,7 @@ import CotdCard from "@/components/CotdCard";
 import { broadcastMessage, cotdMessage } from "@/lib/cotd-message";
 import { todayUTC } from "@/components/dailySalt";
 import { generateBoard, getPortalMeta } from "@/components/deps";
+import { isFairDay } from "@/lib/fairBoard";
 import { newPracticeSalt } from "@/lib/practice";
 import { shortWallet } from "@/lib/walletId";
 
@@ -169,10 +170,10 @@ export default function CotdPage() {
                 <p className="text-[14px] text-mute">
                   You get one ranked try. Your wallet signs a short message (free, no transaction). The mines stay on the server and its clock times you from your first tap. If you leave, press Start again to pick the try back up, but the clock keeps running.
                 </p>
-                <label className="mt-4 flex items-start justify-center gap-2 text-left text-[14px] text-text2">
+                {!isFairDay(todayUTC()) && <label className="mt-4 flex items-start justify-center gap-2 text-left text-[14px] text-text2">
                   <input type="checkbox" className="mt-1" checked={wantCast} onChange={(e) => setWantCast(e.target.checked)} />
                   <span>Broadcast my game. Anyone can watch from /live, 15 seconds late, with no sign-in. One more signature, no fee. They never see a mine.</span>
-                </label>
+                </label>}
                 <button className="btn-main btn-lg mt-4" onClick={start} disabled={phase === "signing"}>
                   {phase === "signing" ? "Check your wallet…" : "Start my ranked try"}
                 </button>

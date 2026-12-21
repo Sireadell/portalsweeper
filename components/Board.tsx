@@ -88,17 +88,18 @@ export default function Board({ board, meta, state, flagMode, onReveal, onFlag: 
           const c = state.cells[i];
           const rev = state.revealed[i];
           const fl = state.flagged[i];
-          const showMine = lost && c.mine && !fl;
-          const wrongFlag = lost && fl && !c.mine;
+          const showMine = lost && c.mine && !fl; // a sealed board only knows the mine that was hit
+          const wrongFlag = lost && !board.sealed && fl && !c.mine;
           const cls = ["tile"];
           if (rev) cls.push("tile-open");
           if (fl) cls.push("tile-flag");
           if (showMine) cls.push(state.hit === i ? "tile-hit" : "tile-mine");
+          if (i === board.start && state.status === "idle") cls.push("tile-start");
           if (i === board.freePeek) cls.push("tile-peek");
           if (i === board.freeFlag) cls.push("tile-gift");
           if (state.shieldedAt.includes(i)) cls.push("tile-shield");
           if (hint === i && !rev && !fl) cls.push("tile-hint");
-          const label = rev ? (c.adj ? `${c.adj} nearby` : "clear") : fl ? "flagged" : "hidden";
+          const label = rev ? (c.adj ? `${c.adj} nearby` : "clear") : fl ? "flagged" : i === board.start && state.status === "idle" ? "start here" : "hidden";
           return (
             <button
               key={i}
