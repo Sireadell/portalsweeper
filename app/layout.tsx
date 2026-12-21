@@ -4,6 +4,10 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import WalletPicker from "@/components/WalletPicker";
 import "./globals.css";
+import "./maker-game.css";
+import "./maker-home.css";
+import "./maker-result.css";
+import "./maker-pages.css";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
