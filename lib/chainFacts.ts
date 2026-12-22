@@ -19,7 +19,6 @@ export async function chainFacts(): Promise<{ at: number; head: number | null; f
   const head = api ? await safe(async () => (await api.rpc.chain.getHeader()).number.toNumber()) : null;
 
   const minted = api && PORTAL_COLLECTION_ID >= 0 ? await safe(async () => (await api.query.nfts.item.entries(PORTAL_COLLECTION_ID)).length) : null;
-  const names = api ? await safe(async () => (await api.query.identity.identityOf.keys()).length) : null;
   const epoch = api ? await safe(async () => (await api.query.babe.epochIndex()).toString()) : null;
   const ledger = ledgerAddress();
   const ledgerCode = ledger ? await safe(async () => ((await pub.getCode({ address: ledger }))?.length ?? 2) / 2 - 1) : null;
@@ -66,9 +65,9 @@ export async function chainFacts(): Promise<{ at: number; head: number | null; f
     {
       key: "names",
       label: "Players can show a Portaldot identity name",
-      state: names !== null ? "live" : "waiting",
-      value: names !== null ? `${names} wallets have set a name on Portaldot so far.` : "Could not read names just now.",
-      how: "The game can read names that wallets have set on Portaldot. The live list shows a player's name when they have set one, and a short address when they have not.",
+      state: "live",
+      value: "The live list shows a player's name when they have set one on Portaldot, and a short address when they have not.",
+      how: "Set a name for your wallet on Portaldot, then play a board.",
     },
     {
       key: "shard",
