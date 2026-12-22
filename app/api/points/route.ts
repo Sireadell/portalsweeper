@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getKv } from "@/lib/shardKv";
 import { SHARD_PRIZES, STREAK_BONUS, STREAK_EVERY, MAX_SHARD_PER_DAY } from "@/lib/shardAward";
-import { POINTS_START, WAIVER_DAYS, pointsLog, pointsOf, recentPointsDays } from "@/lib/points";
+import { POINTS_START, pointsLog, pointsOf, recentPointsDays } from "@/lib/points";
 import { REDEEMS_PER_DAY, REDEEM_PRICE } from "@/lib/redeem";
 import { mintedPortalIds } from "@/lib/shardChain";
 import { redeemEnabled } from "@/lib/mode";
@@ -54,7 +54,6 @@ export async function GET(req: Request) {
       streakEvery: STREAK_EVERY,
       streakBonus: STREAK_BONUS,
       startsOn: POINTS_START,
-      earlierTryNeededFrom: addDays(POINTS_START, WAIVER_DAYS),
       balance,
       log: log.slice(-10).reverse(),
       redeemOpen: redeemEnabled(),

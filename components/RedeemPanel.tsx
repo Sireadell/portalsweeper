@@ -14,7 +14,6 @@ type Info = {
   streakEvery: number;
   streakBonus: number;
   startsOn: string;
-  earlierTryNeededFrom: string;
   balance: number | null;
   redeemOpen: boolean;
   log: ({ date: string; place: number; amount: number; bonus: number } | { date: string; redeemed: number; spent: number })[];
@@ -175,7 +174,7 @@ export default function RedeemPanel() {
               <li><span>11th to 30th</span><b>{each(10, 29)}</b></li>
               <li><span>Every {info?.streakEvery} days in a row</span><b>+{info?.streakBonus}</b></li>
             </ul>
-            <p className="mkp-sm mt-3">Daily Board only, one ranked try per wallet. A clear faster than 0.3 seconds per safe tile is held back for a look. For the days-in-a-row bonus, clear the ranked board every day and earn points on the last of those days. From {info ? new Date(`${info.earlierTryNeededFrom}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) : "23 December"} you also need to have cleared a ranked board on an earlier day.</p>
+            <p className="mkp-sm mt-3">Daily Board only, one ranked try per wallet. A clear faster than 0.3 seconds per safe tile is held back for a look. For the days-in-a-row bonus, clear the ranked board every day and earn points on the last of those days.</p>
           </>
         )}
         {loadFailed && <p className="mkp-sm mt-3">Could not load the latest results just now.</p>}

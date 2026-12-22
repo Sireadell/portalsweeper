@@ -5,7 +5,7 @@ import StreakChip from "@/components/StreakChip";
 import { computeCells } from "@/lib/engine";
 import { MAKERS, makerArt, makerTile, type Maker } from "@/lib/makers";
 import { redeemEnabled } from "@/lib/mode";
-import { POINTS_START, WAIVER_DAYS } from "@/lib/points";
+import { POINTS_START } from "@/lib/points";
 import { REDEEM_PRICE } from "@/lib/redeemMessage";
 import { addDays } from "@/lib/salt";
 import { SHARD_PRIZES, STREAK_BONUS, STREAK_EVERY } from "@/lib/shardAward";
@@ -42,7 +42,6 @@ const STEPS = [
 const LADDER: [string, number][] = [
   ["Fastest", SHARD_PRIZES[0]], ["2nd", SHARD_PRIZES[1]], ["3rd", SHARD_PRIZES[2]], ["4th to 10th", SHARD_PRIZES[3]], ["11th to 30th", SHARD_PRIZES[10]],
 ];
-const HISTORY_FROM = new Date(`${addDays(POINTS_START, WAIVER_DAYS)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 
 const WAYS = [
   { href: "/practice", title: "Quick Play", text: "One board after another. No wallet." },
@@ -101,7 +100,7 @@ export default function Home() {
           </p>
           <p className="mkh-small">
             Clear it {STREAK_EVERY} days in a row and finish in the points on the last day for {STREAK_BONUS} more. Clears that are too fast to be real aren&apos;t paid.
-            From {HISTORY_FROM} your first ranked clear doesn&apos;t earn: clear another day to start earning points. Points have no money value.
+            Points have no money value.
           </p>
           <StreakChip className="mkh-streak" />
           <Link href="/shard" className="mkh-btn mkh-btn-q">See my points</Link>

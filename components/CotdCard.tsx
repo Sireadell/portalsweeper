@@ -77,35 +77,16 @@ export function useTimeLeft(target: number | undefined): string {
 // Midnight UTC on the player's own clock, for example "1:00 AM". Only used once data has arrived, so never on the server.
 export const localTime = (at: number) => new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "\u00a0");
 
-// What /api/points says about earning. `known` is true when this wallet has been paid for a place before.
-export function usePointsRule(address: string | null | undefined, on: boolean) {
-  const [rule, setRule] = useState<{ earlierFrom: string; known: boolean } | null>(null);
-  useEffect(() => {
-    if (!on) return;
-    let live = true;
-    fetch(`/api/points${address ? `?address=${address}` : ""}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (live && d) setRule({ earlierFrom: d.earlierTryNeededFrom, known: (d.log ?? []).some((l: object) => "place" in l) }); })
-      .catch(() => { /* the page still works without this line */ });
-    return () => { live = false; };
-  }, [address, on]);
-  return rule;
-}
-
 // The lines under a finished try. A place is never final before midnight UTC, and points come after that.
 export function AfterTry({ data, address }: { data: CotdView; address: string | null }) {
   const mine = data.mine;
   const inPoints = !!mine?.won && !!mine.rank && mine.rank <= 30;
-  const rule = usePointsRule(address, inPoints);
   if (!mine?.finished) return null;
   const at = localTime(data.nextUtc);
   return (
     <>
       <p className="mkh-line">The next Portal opens at {at}, your time.</p>
       {inPoints && <p className="mkh-small">Places can change until then. Points are added after that.</p>}
-      {inPoints && rule && data.date >= rule.earlierFrom && !rule.known && (
-        <p className="mkh-small">First ranked clear? It doesn&apos;t earn yet. Clear another day to start earning points.</p>
-      )}
     </>
   );
 }

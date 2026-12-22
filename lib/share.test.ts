@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { goodSalt } from "./practice";
 import { cardCache, cardPath, darePath, dayIsOver, formatTime, pagePath, parseShareParams, pointsLine, previewPath, shareText, shortFingerprint, xPostUrl } from "./share";
 import { addDays } from "./salt";
-import { POINTS_START, waiverActive } from "./points";
 
 describe("share urls", () => {
   const p = { token: 7, date: "2026-10-20", time: 95 };
@@ -64,12 +63,6 @@ describe("share urls", () => {
   it("carries everything the same board needs in a dare", () => {
     const u = new URL("http://x" + darePath(404, { salt: "practice-1-0.5&x", date: "2026-12-21" }, 41.4));
     expect(Object.fromEntries(u.searchParams)).toEqual({ id: "404", salt: "practice-1-0.5&x", date: "2026-12-21", beat: "41" });
-  });
-  it("says when points need an earlier clear, on the same days as the points rule", () => {
-    for (let i = 0; i < 20; i++) {
-      const d = addDays(POINTS_START, i);
-      expect(pointsLine(d).includes("earlier day")).toBe(!waiverActive(d));
-    }
   });
 });
 

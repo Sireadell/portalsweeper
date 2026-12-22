@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { FileRecordStore } from "./records";
 import { MemoryKv } from "./shardKv";
-import { streakBefore, awardPointsDay, pointsOf, pointsLog, recentPointsDays, refundPoints, spendPoints, waiverActive, POINTS_START, type PointsDeps } from "./points";
+import { streakBefore, awardPointsDay, pointsOf, pointsLog, recentPointsDays, refundPoints, spendPoints, POINTS_START, type PointsDeps } from "./points";
 import { redeem, reconcileRedeems, pendingKey, REDEEM_PRICE, type RedeemDeps } from "./redeem";
 import { streakBonus } from "./shardAward";
 import { addDays } from "./salt";
@@ -13,7 +13,7 @@ const D = "2026-12-17";
 const w = (c: string) => "0x" + c.repeat(40);
 const [A, B, C] = [w("a"), w("b"), w("c")];
 
-function setup(o: { history?: boolean; streak?: (wallet: string) => number; tiles?: number } = {}) {
+function setup(o: { streak?: (wallet: string) => number; tiles?: number } = {}) {
   const store = new FileRecordStore(path.join(mkdtempSync(path.join(tmpdir(), "points-")), "r.json"));
   const kv = new MemoryKv();
   const deps: PointsDeps = {
@@ -21,7 +21,6 @@ function setup(o: { history?: boolean; streak?: (wallet: string) => number; tile
     kv,
     now: () => 5,
     safeTiles: async () => o.tiles ?? 50,
-    playedBefore: async () => o.history ?? true,
     streakBefore: async (wallet) => o.streak?.(wallet) ?? 0,
   };
   return { store, kv, deps };
@@ -65,19 +64,11 @@ describe("points", () => {
     expect(await pointsOf(t.kv, A)).toBe(0);
   });
 
-  it("needs no earlier try in the first 7 days, then needs one", async () => {
-    expect(waiverActive(POINTS_START)).toBe(true);
-    expect(waiverActive("2026-12-22")).toBe(true);
-    expect(waiverActive("2026-12-23")).toBe(false);
-    expect(waiverActive("2026-12-15")).toBe(false);
-    const early = setup({ history: false });
-    await clear(early.store, A, 30, "2026-12-17");
-    await awardPointsDay(early.deps, "2026-12-17");
-    expect(await pointsOf(early.kv, A)).toBe(100);
-    const late = setup({ history: false });
-    await clear(late.store, A, 30, "2026-12-30");
-    await awardPointsDay(late.deps, "2026-12-30");
-    expect(await pointsOf(late.kv, A)).toBe(0);
+  it("pays a first ranked win, with no earlier day needed", async () => {
+    const t = setup();
+    await clear(t.store, A, 30, "2026-12-30");
+    await awardPointsDay(t.deps, "2026-12-30");
+    expect(await pointsOf(t.kv, A)).toBe(100);
   });
 
   it("pays nothing for days before the start", async () => {

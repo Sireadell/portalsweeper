@@ -22,7 +22,7 @@ Connect Portaldot Wallet, MetaMask, SubWallet or Talisman for a ranked try. Quic
 
 The Challenge of the Day is one shared Portal. Each wallet gets one ranked try a day, timed by the server.
 
-The 30 fastest clears earn points: 100, 60, 40, then 20 for 4th to 10th and 10 for 11th to 30th. Clearing seven days in a row adds 50. Points are kept by the site. They are not a token and nothing is sent to the chain for them. From 23 December you also need a cleared board on an earlier day before you can earn.
+The 30 fastest clears earn points: 100, 60, 40, then 20 for 4th to 10th and 10 for 11th to 30th. Clearing seven days in a row adds 50. Points are kept by the site. They are not a token and nothing is sent to the chain for them.
 
 1,000 points will redeem a Portal as a native NFT. Redeeming is switched off for now.
 

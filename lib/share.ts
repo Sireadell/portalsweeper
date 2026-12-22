@@ -92,15 +92,10 @@ export function dareText(token: number, seconds: number): string {
   return `I cleared this Portal #${token} board in ${formatTime(Math.round(seconds))}. Can you beat that?`;
 }
 
-// From this day, points also need a cleared ranked board on an earlier day (waiverActive in lib/points.ts, which the
-// browser cannot load; a test keeps the two in step).
-const EARLIER_CLEAR_FROM = "2026-12-23";
-
 // Said after a ranked clear. Midnight UTC in the player's own time, and no promise that this clear will pay.
 export function pointsLine(date: string): string {
   const at = new Date(Date.parse(`${date}T24:00:00Z`)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  const need = date >= EARLIER_CLEAR_FROM ? " You also need a ranked clear from an earlier day." : "";
-  return `The 30 fastest today earn points, added after midnight UTC (${at} your time).${need}`;
+  return `The 30 fastest today earn points, added after midnight UTC (${at} your time).`;
 }
 
 export function shortFingerprint(commit: string): string {

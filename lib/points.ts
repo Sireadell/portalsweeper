@@ -8,7 +8,6 @@ import { REDEEM_PRICE } from "./redeemMessage";
 import type { Kv } from "./shardKv";
 
 export const POINTS_START = "2026-12-16"; // first day that earns points
-export const WAIVER_DAYS = 7; // for these first days nobody needs an earlier ranked try, then the rule switches on
 export const LOG_KEEP = 30;
 
 export const balanceKey = (wallet: string) => `points:bal:${wallet.toLowerCase()}`;
@@ -22,7 +21,6 @@ export type PointsRow = { place: number; wallet: string; amount: number; bonus: 
 export type PointsDay = { date: string; rows: PointsRow[]; held: Held[]; at: number };
 export type PointsLogEntry = { date: string; place: number; amount: number; bonus: number } | { date: string; redeemed: number; spent: number };
 
-export const waiverActive = (date: string) => date >= POINTS_START && date < addDays(POINTS_START, WAIVER_DAYS);
 
 export async function pointsOf(kv: Kv, wallet: string): Promise<number> {
   return Math.max(0, Number((await kv.get(balanceKey(wallet))) ?? 0) || 0);
@@ -74,7 +72,6 @@ export type PointsDeps = {
   kv: Kv;
   now?: () => number;
   safeTiles: (e: CotdEntry) => Promise<number>;
-  playedBefore: (wallet: string, date: string) => Promise<boolean>;
   streakBefore: (wallet: string, date: string) => Promise<number>;
 };
 export type PointsOutcome = { status: "no-winner"; date: string } | { status: "paid"; day: PointsDay } | { status: "failed"; date: string; error: string };
@@ -84,7 +81,7 @@ export async function awardPointsDay(deps: PointsDeps, date: string): Promise<Po
   const ranked = rankCotd(await deps.store.cotdEntries(date));
   if (ranked.length === 0) return { status: "no-winner", date };
   try {
-    const plan = await planPlaces(ranked, date, { safeTiles: deps.safeTiles, hasHistory: (w) => deps.playedBefore(w, date) }, { waiveHistory: waiverActive(date) });
+    const plan = await planPlaces(ranked, date, { safeTiles: deps.safeTiles, hasHistory: async () => true }, { waiveHistory: true });
     const rows: PointsRow[] = [];
     for (const p of plan.paid) {
       const bonus = streakBonus(await deps.streakBefore(p.entry.wallet, date));

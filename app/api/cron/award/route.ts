@@ -54,16 +54,10 @@ export async function GET(req: Request) {
       const b = await generateBoard(await getPortalMeta(e.tokenId), e.date, getDailySalt(e.date), random, e.wallet);
       return b.cols * b.rows - b.mines;
     };
-    // The "earlier try" rule needs an earlier day this wallet actually cleared, not just a lost try.
-    const cleared = async (wallet: string, d: string, back: number) => (await store.cotdEntry(addDays(d, -back), wallet).catch(() => null))?.won === true;
     const pointsDeps = {
       store,
       kv: getKv(),
       safeTiles,
-      playedBefore: async (wallet: string, d: string) => {
-        for (let i = 1; i <= 30; i++) if (await cleared(wallet, d, i)) return true;
-        return false;
-      },
       streakBefore: (wallet: string, d: string) => streakOf(store, wallet, d),
     };
     try {
