@@ -1,5 +1,5 @@
-// Daily SHARD awards. Only the Challenge of the Day ranked board pays, by place: 1st 10, 2nd 6, 3rd 4, 4th to 10th 2,
-// 11th to 30th 1 (54 a day at most). A 7 day streak of ranked clears adds 5 on the 7th day.
+// Daily SHARD awards. Only the Challenge of the Day ranked board pays, by place: 1st 100, 2nd 60, 3rd 40, 4th to 10th 20,
+// 11th to 30th 10 (540 a day at most). A 7 day streak of ranked clears adds 50 on the 7th day.
 // Everything else (friend races, practice, the daily Portal board) pays nothing because two wallets could farm it.
 //   - a wallet earns only if it finished a ranked try on an earlier day (waived on the founding day, when nobody has history)
 //   - a clear faster than 0.3 seconds per safe tile is held back, listed, and not paid
@@ -11,13 +11,13 @@ import { moveLogHash } from "./winProof";
 import { awardNoteText } from "./shardBatch";
 import type { Kv } from "./shardKv";
 
-// One fixed ladder by place: nobody ranked lower ever earns more than someone faster. 54 SHARD a day at most.
-export const SHARD_PRIZES = [10, 6, 4, ...Array(7).fill(2), ...Array(20).fill(1)] as readonly number[];
-export const MAX_SHARD_PER_DAY = 54; // not counting streak bonuses
+// One fixed ladder by place: nobody ranked lower ever earns more than someone faster. 540 SHARD a day at most.
+export const SHARD_PRIZES = [100, 60, 40, ...Array(7).fill(20), ...Array(20).fill(10)] as readonly number[];
+export const MAX_SHARD_PER_DAY = 540; // not counting streak bonuses
 export const STREAK_EVERY = 7; // a ranked clear on 7 days in a row pays a bonus on the 7th day, 14th day and so on
-export const STREAK_BONUS = 5;
+export const STREAK_BONUS = 50;
 export const MIN_SECONDS_PER_SAFE_TILE = 0.3;
-export const SHARD_SUPPLY_CAP = 50_000; // 500 Portals x 100 SHARD
+export const SHARD_SUPPLY_CAP = 500_000; // 500 Portals x 1,000 SHARD
 export const FOUNDING_DAY = "2026-11-05"; // the first Portal goes to this day's winner, with SHARD
 
 export type HeldReason = "too-fast" | "no-history" | "ledger-mismatch" | "supply-cap";
@@ -172,7 +172,7 @@ export async function awardShardDay(deps: AwardShardDeps, date: string, opts: { 
     // Founding day: the winner also gets that day's Portal, unless someone already owns that number.
     let portal: number | null = null;
     let portalSkipped: string | undefined;
-    // Off unless FOUNDING_PORTAL=1: a Portal is bought with 100 SHARD, never handed out for a win.
+    // Off unless FOUNDING_PORTAL=1: a Portal is bought with 1,000 SHARD, never handed out for a win.
     if (founding && process.env.FOUNDING_PORTAL === "1" && rows[0].place === 1) {
       if (await deps.portalOwner(tokenId)) portalSkipped = `Portal #${tokenId} is already owned, so only SHARD was paid`;
       else {

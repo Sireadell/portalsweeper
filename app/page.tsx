@@ -97,7 +97,7 @@ export default function Home() {
           <h2 id="points-h">Be quick, earn points</h2>
           <p className="mkh-lead">
             The 30 fastest ranked clears of the day can earn points, added after midnight UTC.
-            {redeemEnabled() ? ` ${REDEEM_PRICE} points buy a Portal that nobody owns yet, on Portaldot.` : " Swapping points for a Portal isn't open yet."}
+            {redeemEnabled() ? ` ${REDEEM_PRICE.toLocaleString("en-US")} points buy a Portal that nobody owns yet, on Portaldot.` : " Swapping points for a Portal isn't open yet."}
           </p>
           <p className="mkh-small">
             Clear it {STREAK_EVERY} days in a row and finish in the points on the last day for {STREAK_BONUS} more. Clears that are too fast to be real aren&apos;t paid.

@@ -1,6 +1,6 @@
 // Points: the game's reward, kept in the app (no token, nothing sent to the chain, no POT spent).
 // After midnight UTC the day's Challenge of the Day board is paid by place (see SHARD_PRIZES) plus a 7 day streak bonus.
-// 100 points redeem one Portal (lib/redeem.ts). Every credit is guarded per wallet and day, so a day can never pay twice.
+// 1,000 points redeem one Portal (lib/redeem.ts). Every credit is guarded per wallet and day, so a day can never pay twice.
 import { rankCotd, type CotdEntry, type RecordStore } from "./records";
 import { addDays } from "./salt";
 import { planPlaces, streakBonus, type Held } from "./shardAward";

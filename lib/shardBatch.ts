@@ -3,7 +3,7 @@
 //   redeem: take 100 SHARD from the player, burn it, mint the chosen Portal to the player, write its traits, note
 import type { PortalAttribute } from "./portalAttributes";
 
-export const PORTAL_PRICE_SHARD = 100n;
+export const PORTAL_PRICE_SHARD = 1000n;
 
 export type ShardBatchApi = {
   tx: {

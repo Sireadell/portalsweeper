@@ -9,7 +9,7 @@ import { utcToday } from "@/lib/salt";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// { address, signature, portal, issuedAt }: the player signed "redeem 100 points for Portal N" (free). One issuer transaction does the rest.
+// { address, signature, portal, issuedAt }: the player signed "redeem 1,000 points for Portal N" (free). One issuer transaction does the rest.
 export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try {

@@ -162,7 +162,7 @@ export default function SiteHeader() {
             <MoreMenu path={path} inbox={inbox} />
           </nav>
           {points !== null
-            ? <Link href="/shard" className="mkh-top-act">{points} {points === 1 ? "point" : "points"}</Link>
+            ? <Link href="/shard" className="mkh-top-act">{points.toLocaleString("en-US")} {points === 1 ? "point" : "points"}</Link>
             : <Link href="/try?id=7" className="mkh-top-act" aria-current={path.startsWith("/try") ? "page" : undefined}>Pick a Portal</Link>}
         </div>
       </header>

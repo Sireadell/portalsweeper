@@ -4,7 +4,7 @@ import type { ApiPromise } from "@polkadot/api";
 import type { SubmittableExtrinsic } from "@polkadot/api/types";
 import { PORTAL_COLLECTION_ID, PORTAL_SUPPLY } from "./types";
 
-export const PORTAL_PRICE_SHARD = 100n; // the same 100 SHARD a redeem costs
+export const PORTAL_PRICE_SHARD = 1000n; // the same 1,000 SHARD a redeem costs
 export const PRICE_STEP = 10n ** 12n; // 0.01 tPOT on this chain (14 decimals), so the shown price is a round number
 
 export const portalSaleOn = (): boolean => process.env.PORTAL_SALE === "1";

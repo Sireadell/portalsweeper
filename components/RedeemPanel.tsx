@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWallet } from "./useWallet";
 import { signText } from "./signing";
-import { redeemMessage } from "@/lib/redeemMessage";
+import { REDEEM_PRICE, redeemMessage } from "@/lib/redeemMessage";
 import { blockLink } from "@/lib/types";
 import { shortWallet } from "@/lib/walletId";
 
@@ -52,8 +52,9 @@ export default function RedeemPanel() {
   const n = Number(pick);
   const valid = Number.isInteger(n) && n >= 1 && n <= 500;
   const isTaken = valid && taken.has(n);
+  const fmt = (v: number) => v.toLocaleString("en-US");
   const have = info?.balance ?? 0;
-  const price = info?.price ?? 100;
+  const price = info?.price ?? REDEEM_PRICE;
   const enough = have >= price;
   const full = !!info && info.redeemsToday >= info.redeemsPerDay;
   const closed = !!info && !info.redeemOpen;
@@ -75,7 +76,7 @@ export default function RedeemPanel() {
       const body = await r.json().catch(() => null);
       if (!body) setMsg({ ok: false, text: "No answer yet. Check your points and wallet in a minute before trying again." });
       else if (!r.ok) setMsg({ ok: false, text: body.error ?? "Could not redeem." });
-      else setMsg({ ok: true, text: `Portal #${body.portal} is now yours. ${price} points were spent.`, block: body.block });
+      else setMsg({ ok: true, text: `Portal #${body.portal} is now yours. ${fmt(price)} points were spent.`, block: body.block });
       await load();
     } catch (e) {
       const t = e instanceof Error ? e.message : "";
@@ -94,7 +95,7 @@ export default function RedeemPanel() {
         : !enough
           ? info?.balance === null
             ? "Could not read your points just now. Try again in a moment."
-            : `You have ${have} points. You need ${price}.`
+            : `You have ${fmt(have)} points. You need ${fmt(price)}.`
           : closed
             ? "Swapping points for a Portal isn't open yet."
           : full
@@ -115,8 +116,8 @@ export default function RedeemPanel() {
           </>
         ) : (
           <>
-            <div className="mkp-count"><b>{info?.balance ?? "…"}</b><span>{info?.redeemOpen ? `of the ${price} a Portal costs` : have === 1 ? "point" : "points"}</span></div>
-            <div className="mkp-bar mt-4" role="progressbar" aria-label={`Points towards ${price}`} aria-valuemin={0} aria-valuemax={price} aria-valuenow={Math.min(have, price)}>
+            <div className="mkp-count"><b>{info?.balance == null ? "…" : fmt(info.balance)}</b><span>{info?.redeemOpen ? `of the ${fmt(price)} a Portal costs` : have === 1 ? "point" : "points"}</span></div>
+            <div className="mkp-bar mt-4" role="progressbar" aria-label={`Points towards ${fmt(price)}`} aria-valuemin={0} aria-valuemax={price} aria-valuenow={Math.min(have, price)}>
               <i data-me="true" style={{ width: `${Math.min(100, (have / price) * 100)}%` }} />
             </div>
             <p className="mkp-sm mt-3">Wallet {short(address)}</p>
@@ -136,19 +137,19 @@ export default function RedeemPanel() {
       </section>
 
       <section className="mkp-sec" aria-label="Swap points for a Portal">
-        <h2 className="mkp-h2">Swap {price} points for a Portal</h2>
+        <h2 className="mkp-h2">Swap {fmt(price)} points for a Portal</h2>
         {closed ? (
           <p className="mkp-none">Swapping points for a Portal isn&apos;t open yet.</p>
         ) : !info ? (
           <p className="mkp-none" role="status">{loadFailed ? "Could not check this just now. Refresh to try again." : "Checking…"}</p>
         ) : (
           <>
-            <p className="mkp-p mt-2">Pick a number from 1 to 500 that nobody owns yet. You sign one message in your wallet, which is free. We then take the {price} points and mint that Portal to your wallet.</p>
+            <p className="mkp-p mt-2">Pick a number from 1 to 500 that nobody owns yet. You sign one message in your wallet, which is free. We then take the {fmt(price)} points and mint that Portal to your wallet.</p>
             <div className="mkp-acts mt-4">
               <label className="sr-only" htmlFor="portal-pick">Portal number</label>
               <input id="portal-pick" inputMode="numeric" className="mkp-field !w-32" placeholder="1 to 500" value={pick} onChange={(e) => setPick(e.target.value.replace(/\D/g, "").slice(0, 3))} />
               <button type="button" className="mkp-btn2" onClick={freePick} disabled={!info.minted}>Pick a free one</button>
-              <button type="button" className="mkp-btn" onClick={redeem} disabled={!address || !valid || isTaken || !enough || full || closed || working}>{working ? "Working…" : `Swap ${price} points`}</button>
+              <button type="button" className="mkp-btn" onClick={redeem} disabled={!address || !valid || isTaken || !enough || full || closed || working}>{working ? "Working…" : `Swap ${fmt(price)} points`}</button>
             </div>
             <p className="mkp-p mt-3" role="status">{status}</p>
             <p className="mkp-sm mt-2">Up to {info.redeemsPerDay} swaps a day for now, across all players.</p>

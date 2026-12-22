@@ -16,7 +16,7 @@ function setup(o: { balance?: number; taken?: number[]; sendFails?: string } = {
     now: () => NOW,
     recover: async (message, signature) => (signature.startsWith("sig-") ? signature.slice(4, 4 + 42) : "0xbad"),
     portalOwner: async (id) => (taken.has(id) ? "owner" : null),
-    shardBalance: async () => o.balance ?? 100,
+    shardBalance: async () => o.balance ?? 1000,
     send: async (x) => {
       if (o.sendFails) throw new Error(o.sendFails);
       sent.push(x);
@@ -34,7 +34,7 @@ const req = (portal: number, extra: Partial<{ address: string; signature: string
 });
 
 describe("redeem", () => {
-  it("mints the chosen Portal for 100 SHARD in one send", async () => {
+  it("mints the chosen Portal for 1,000 SHARD in one send", async () => {
     const t = setup();
     const out = await redeem(t.deps, req(7));
     expect(out).toMatchObject({ ok: true, portal: 7, txHash: "0xredeem1", block: 77 });
@@ -44,7 +44,7 @@ describe("redeem", () => {
     expect(await t.kv.get(burnedKey)).toBe(String(REDEEM_PRICE));
   });
 
-  it("refuses a wallet with less than 100 SHARD and sends nothing", async () => {
+  it("refuses a wallet with less than 1,000 SHARD and sends nothing", async () => {
     const t = setup({ balance: 99 });
     const out = await redeem(t.deps, req(7));
     expect(out).toMatchObject({ ok: false, status: 402 });
@@ -117,7 +117,7 @@ describe("redeem", () => {
     expect(await redeem(t.deps, r)).toMatchObject({ ok: false });
     const t2 = { ...t.deps, send: async (x: { wallet: string; portal: number; note: string }) => ({ txHash: "0xok", block: 1 }) };
     expect(await redeem(t2, r)).toMatchObject({ ok: true, txHash: "0xok" });
-    expect(await t.kv.get(burnedKey)).toBe("100");
+    expect(await t.kv.get(burnedKey)).toBe("1000");
   });
 
   it("keeps the locks after a timeout so nothing is sent twice", async () => {
@@ -147,7 +147,7 @@ describe("batch builders", () => {
   it("redeem takes, burns, mints, writes traits, notes - in that order", () => {
     log.length = 0;
     redeemCalls(api, { assetId: 5555, player: "p", issuer: "i", portal, note: "n" });
-    expect(log).toEqual(["take:p>i:100", "burn:i:100", "mint:5", "attr:name", "note:n"]);
+    expect(log).toEqual(["take:p>i:1000", "burn:i:1000", "mint:5", "attr:name", "note:n"]);
   });
   it("redeem is a single batch", () => {
     expect((redeemBatch(api, { assetId: 5555, player: "p", issuer: "i", portal, note: "n" }) as { calls: unknown[] }).calls).toHaveLength(5);
@@ -170,7 +170,7 @@ describe("batch builders", () => {
 describe("message", () => {
   it("names the Portal, the price and the time", () => {
     expect(redeemMessage(7, 123)).toContain("Portal #7");
-    expect(redeemMessage(7, 123)).toContain("100 points");
+    expect(redeemMessage(7, 123)).toContain("1000 points");
     expect(redeemMessage(7, 123)).toContain("123");
   });
 });

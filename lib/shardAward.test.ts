@@ -53,14 +53,14 @@ beforeAll(() => {
 });
 
 describe("prize maths", () => {
-  it("pays by place on one ladder that never goes up, 54 a day at most", () => {
-    expect(SHARD_PRIZES.slice(0, 4)).toEqual([10, 6, 4, 2]);
+  it("pays by place on one ladder that never goes up, 540 a day at most", () => {
+    expect(SHARD_PRIZES.slice(0, 4)).toEqual([100, 60, 40, 20]);
     expect(SHARD_PRIZES).toHaveLength(30);
     expect(SHARD_PRIZES.reduce((a, b) => a + b, 0)).toBe(MAX_SHARD_PER_DAY);
     for (let i = 1; i < SHARD_PRIZES.length; i++) expect(SHARD_PRIZES[i]).toBeLessThanOrEqual(SHARD_PRIZES[i - 1]);
   });
   it("adds 5 on the 7th day in a row", () => {
-    expect([0, 5, 6, 7, 12, 13].map(streakBonus)).toEqual([0, 0, 5, 0, 0, 5]);
+    expect([0, 5, 6, 7, 12, 13].map(streakBonus)).toEqual([0, 0, 50, 0, 0, 50]);
   });
 });
 
@@ -70,7 +70,7 @@ describe("planPlaces", () => {
     const ranked = [e(A, 5), e(B, 20), e(C, 30)]; // 5 s on 50 tiles is 0.1 s a tile
     const p = await planPlaces(ranked, D, { safeTiles: async () => 50, hasHistory: async () => true }, { waiveHistory: false });
     expect(p.held.map((h) => [h.wallet, h.reason])).toEqual([[A, "too-fast"]]);
-    expect(p.paid.map((x) => [x.entry.wallet, x.place, x.amount])).toEqual([[B, 1, 10], [C, 2, 6]]);
+    expect(p.paid.map((x) => [x.entry.wallet, x.place, x.amount])).toEqual([[B, 1, 100], [C, 2, 60]]);
   });
   it("pays a clear exactly at the limit", async () => {
     const p = await planPlaces([e(A, 50 * MIN_SECONDS_PER_SAFE_TILE)], D, { safeTiles: async () => 50, hasHistory: async () => true }, { waiveHistory: false });
@@ -90,7 +90,7 @@ describe("planPlaces", () => {
     const ranked = [e(A, 20), e(B, 21), e(C, 22), e(E, 23), e(F, 24)];
     const look = { safeTiles: async () => 50, hasHistory: async () => true };
     const p = await planPlaces(ranked, D, look, { waiveHistory: false });
-    expect(p.paid.map((x) => x.amount)).toEqual([10, 6, 4, 2, 2]);
+    expect(p.paid.map((x) => x.amount)).toEqual([100, 60, 40, 20, 20]);
     const many = Array.from({ length: 40 }, (_, i) => e("0x" + String(i + 1).padStart(40, "0"), 20 + i));
     expect((await planPlaces(many, D, look, { waiveHistory: false })).paid).toHaveLength(30);
   });
@@ -103,7 +103,7 @@ describe("awardShardDay", () => {
     const out = await awardShardDay(t.deps, D);
     expect(out.status).toBe("paid");
     expect(t.sent).toHaveLength(1);
-    expect(t.sent[0].rows.map((r) => [r.wallet, r.place, r.amount])).toEqual([[B, 1, 10], [C, 2, 6], [A, 3, 4], [E, 4, 2]]);
+    expect(t.sent[0].rows.map((r) => [r.wallet, r.place, r.amount])).toEqual([[B, 1, 100], [C, 2, 60], [A, 3, 40], [E, 4, 20]]);
     expect(t.sent[0].rows.every((r) => /^0x[0-9a-f]{64}$/.test(r.fingerprint))).toBe(true);
     expect(t.sent[0].portal).toBeNull();
     expect((await readDayState(t.kv, D))?.status).toBe("done");
@@ -115,7 +115,7 @@ describe("awardShardDay", () => {
     for (const [x, sec] of [[A, 30], [B, 20]] as const) await clear(t.store, x, sec);
     t.deps.streakBefore = async (wallet) => (wallet === A ? 6 : 0);
     await awardShardDay(t.deps, D);
-    expect(t.sent[0].rows.map((r) => [r.wallet, r.amount])).toEqual([[B, 10], [A, 6 + 5]]);
+    expect(t.sent[0].rows.map((r) => [r.wallet, r.amount])).toEqual([[B, 100], [A, 60 + 50]]);
   });
 
   it("never pays the same day twice", async () => {
@@ -168,7 +168,7 @@ describe("awardShardDay", () => {
     await clear(t.store, B, 30);
     const out = await awardShardDay(t.deps, D);
     expect(out.status).toBe("paid");
-    expect(t.sent[0].rows.map((r) => [r.wallet, r.place, r.amount])).toEqual([[B, 2, 6]]);
+    expect(t.sent[0].rows.map((r) => [r.wallet, r.place, r.amount])).toEqual([[B, 2, 60]]);
     const st = await readDayState(t.kv, D);
     expect(st?.held.map((h) => [h.wallet, h.reason])).toEqual([[A, "ledger-mismatch"]]);
   });
@@ -194,7 +194,7 @@ describe("awardShardDay", () => {
     await clear(t.store, A, 20, true, d);
     await awardShardDay(t.deps, d);
     expect(t.sent[0].portal).toBeNull();
-    expect(t.sent[0].rows[0]).toMatchObject({ wallet: A, amount: 10 });
+    expect(t.sent[0].rows[0]).toMatchObject({ wallet: A, amount: 100 });
   });
 
   it("founding day waives history and sends the Portal with the winner", async () => {
@@ -206,7 +206,7 @@ describe("awardShardDay", () => {
     expect(out.status).toBe("paid");
     const id = await portalOfDay(t.store, d);
     expect(t.sent[0].portal).toBe(id);
-    expect(t.sent[0].rows[0]).toMatchObject({ wallet: A, amount: 10, portal: id });
+    expect(t.sent[0].rows[0]).toMatchObject({ wallet: A, amount: 100, portal: id });
     expect((await t.store.claimGet(id))?.wallet).toBe(A);
     delete process.env.FOUNDING_PORTAL;
   });
@@ -231,11 +231,11 @@ describe("awardShardDay", () => {
     expect(t.sent).toHaveLength(0);
   });
 
-  it("holds awards that would pass the 50,000 cap, and everything below them", async () => {
-    const t = setup({ supply: SHARD_SUPPLY_CAP - 12 });
+  it("holds awards that would pass the 500,000 cap, and everything below them", async () => {
+    const t = setup({ supply: SHARD_SUPPLY_CAP - 120 });
     for (const [x, s] of [[A, 20], [B, 30], [C, 40]] as const) await clear(t.store, x, s);
     await awardShardDay(t.deps, D);
-    expect(t.sent[0].rows.map((r) => r.amount)).toEqual([10]);
+    expect(t.sent[0].rows.map((r) => r.amount)).toEqual([100]);
     expect((await readDayState(t.kv, D))?.held.map((h) => h.reason)).toEqual(["supply-cap", "supply-cap"]);
   });
 

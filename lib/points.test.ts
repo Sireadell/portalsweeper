@@ -37,8 +37,8 @@ describe("points", () => {
     for (const [x, s] of [[A, 30], [B, 20], [C, 25]] as const) await clear(t.store, x, s);
     const out = await awardPointsDay(t.deps, D);
     expect(out.status).toBe("paid");
-    expect([await pointsOf(t.kv, B), await pointsOf(t.kv, C), await pointsOf(t.kv, A)]).toEqual([10, 6, 4]);
-    expect(await pointsLog(t.kv, B)).toEqual([{ date: D, place: 1, amount: 10, bonus: 0 }]);
+    expect([await pointsOf(t.kv, B), await pointsOf(t.kv, C), await pointsOf(t.kv, A)]).toEqual([100, 60, 40]);
+    expect(await pointsLog(t.kv, B)).toEqual([{ date: D, place: 1, amount: 100, bonus: 0 }]);
     expect((await recentPointsDays(t.kv))[0].rows.map((r) => r.place)).toEqual([1, 2, 3]);
   });
 
@@ -48,14 +48,14 @@ describe("points", () => {
     await awardPointsDay(t.deps, D);
     await awardPointsDay(t.deps, D);
     await Promise.all([awardPointsDay(t.deps, D), awardPointsDay(t.deps, D)]);
-    expect(await pointsOf(t.kv, A)).toBe(10);
+    expect(await pointsOf(t.kv, A)).toBe(100);
   });
 
   it("adds 5 on the 7th day in a row", async () => {
     const t = setup({ streak: (x) => (x === A ? 6 : 0) });
     await clear(t.store, A, 30);
     await awardPointsDay(t.deps, D);
-    expect(await pointsOf(t.kv, A)).toBe(15);
+    expect(await pointsOf(t.kv, A)).toBe(150);
   });
 
   it("holds back a clear that is too fast", async () => {
@@ -73,7 +73,7 @@ describe("points", () => {
     const early = setup({ history: false });
     await clear(early.store, A, 30, "2026-12-17");
     await awardPointsDay(early.deps, "2026-12-17");
-    expect(await pointsOf(early.kv, A)).toBe(10);
+    expect(await pointsOf(early.kv, A)).toBe(100);
     const late = setup({ history: false });
     await clear(late.store, A, 30, "2026-12-30");
     await awardPointsDay(late.deps, "2026-12-30");
@@ -120,28 +120,28 @@ describe("redeem with points", () => {
   }
   const req = (portal: number) => ({ address: A, signature: `sig-${A}-${Math.random()}`, portal, issuedAt: NOW });
 
-  it("takes 100 points and mints the Portal", async () => {
-    const t = rsetup(130);
+  it("takes 1000 points and mints the Portal", async () => {
+    const t = rsetup(1300);
     await t.ready();
     expect(await redeem(t.deps, req(7))).toMatchObject({ ok: true, portal: 7 });
-    expect(await pointsOf(t.kv, A)).toBe(130 - REDEEM_PRICE);
+    expect(await pointsOf(t.kv, A)).toBe(1300 - REDEEM_PRICE);
     expect(t.sent).toHaveLength(1);
   });
-  it("refuses with under 100 points and mints nothing", async () => {
-    const t = rsetup(99);
+  it("refuses with under 1000 points and mints nothing", async () => {
+    const t = rsetup(990);
     await t.ready();
     expect(await redeem(t.deps, req(7))).toMatchObject({ ok: false, status: 402 });
     expect(t.sent).toHaveLength(0);
-    expect(await pointsOf(t.kv, A)).toBe(99);
+    expect(await pointsOf(t.kv, A)).toBe(990);
   });
   it("gives the points back when the mint fails", async () => {
-    const t = rsetup(100, "assets.boom");
+    const t = rsetup(1000, "assets.boom");
     await t.ready();
     expect(await redeem(t.deps, req(7))).toMatchObject({ ok: false });
-    expect(await pointsOf(t.kv, A)).toBe(100);
+    expect(await pointsOf(t.kv, A)).toBe(1000);
   });
-  it("two redeems at once cannot spend the same 100 points", async () => {
-    const t = rsetup(100);
+  it("two redeems at once cannot spend the same 1000 points", async () => {
+    const t = rsetup(1000);
     await t.ready();
     const [x, y] = await Promise.all([redeem(t.deps, req(7)), redeem(t.deps, req(8))]);
     expect([x.ok, y.ok].filter(Boolean)).toHaveLength(1);
@@ -159,11 +159,11 @@ describe("streak over real days", () => {
       await t.store.cotdFinish(d, A, { won: i !== lossOn, seconds: 30, moves: 10, at: 30000 });
     }
   }
-  it("pays +5 only on the 7th day, then again on the 14th, never on days 8 to 13", async () => {
+  it("pays +50 only on the 7th day, then again on the 14th, never on days 8 to 13", async () => {
     const t = setup();
     await play(t, 14);
     const bonusOn = async (n: number) => streakBonus(await streakBefore(t.store, A, addDays(first, n - 1)));
-    expect(await Promise.all([1, 6, 7, 8, 9, 13, 14].map(bonusOn))).toEqual([0, 0, 5, 0, 0, 0, 5]);
+    expect(await Promise.all([1, 6, 7, 8, 9, 13, 14].map(bonusOn))).toEqual([0, 0, 50, 0, 0, 0, 50]);
   });
   it("a lost day breaks the streak", async () => {
     const t = setup();
@@ -192,7 +192,7 @@ describe("payout safety", () => {
     await awardPointsDay(t.deps, D);
     t.kv.set = real;
     await awardPointsDay(t.deps, D);
-    expect(await pointsOf(t.kv, A)).toBe(10);
+    expect(await pointsOf(t.kv, A)).toBe(100);
   });
 });
 
@@ -219,7 +219,7 @@ describe("redeem safety", () => {
   }
   it("a storage failure after the Portal is minted keeps the points spent and the answer ok", async () => {
     const t = make();
-    await t.kv.incrby(`points:bal:${A}`, 100);
+    await t.kv.incrby(`points:bal:${A}`, 1000);
     const realGet = t.kv.get.bind(t.kv);
     t.kv.get = async (k: string) => {
       if (k === "redeem:log") throw new Error("redis blip");
@@ -231,7 +231,7 @@ describe("redeem safety", () => {
   });
   it("a timeout keeps the points spent and a pending record, and reconcile refunds when no Portal was minted", async () => {
     const t = make({ fail: "The chain timed out." });
-    await t.kv.incrby(`points:bal:${A}`, 100);
+    await t.kv.incrby(`points:bal:${A}`, 1000);
     expect(await redeem(t.deps, req(7))).toMatchObject({ ok: false, status: 504 });
     expect(await pointsOf(t.kv, A)).toBe(0);
     expect(JSON.parse((await t.kv.get(pendingKey))!)).toHaveLength(1);
@@ -239,12 +239,12 @@ describe("redeem safety", () => {
     expect(early).toEqual({ done: 0, refunded: 0, waiting: 1 });
     const late = await reconcileRedeems({ kv: t.kv, now: () => NOW + 11 * 60_000, portalOwner: async () => null, refund: (w, n) => refundPoints(t.kv, w, n) });
     expect(late).toEqual({ done: 0, refunded: 1, waiting: 0 });
-    expect(await pointsOf(t.kv, A)).toBe(100);
+    expect(await pointsOf(t.kv, A)).toBe(1000);
     expect(JSON.parse((await t.kv.get(pendingKey))!)).toHaveLength(0);
   });
   it("reconcile keeps the points spent when the wallet did get the Portal", async () => {
     const t = make({ fail: "The chain timed out." });
-    await t.kv.incrby(`points:bal:${A}`, 100);
+    await t.kv.incrby(`points:bal:${A}`, 1000);
     await redeem(t.deps, req(7));
     const out = await reconcileRedeems({ kv: t.kv, now: () => NOW + 11 * 60_000, portalOwner: async () => A, refund: (w, n) => refundPoints(t.kv, w, n) });
     expect(out.done).toBe(1);
@@ -252,27 +252,27 @@ describe("redeem safety", () => {
   });
   it("an unknown chain error is treated like a timeout: points stay, pending is kept", async () => {
     const t = make({ fail: "connection reset" });
-    await t.kv.incrby(`points:bal:${A}`, 100);
+    await t.kv.incrby(`points:bal:${A}`, 1000);
     expect(await redeem(t.deps, req(7))).toMatchObject({ ok: false, status: 504 });
     expect(await pointsOf(t.kv, A)).toBe(0);
     expect(JSON.parse((await t.kv.get(pendingKey))!)).toHaveLength(1);
   });
   it("reconcile matches the owner in the chain's address format and never refunds twice", async () => {
     const t = make({ fail: "The chain timed out." });
-    await t.kv.incrby(`points:bal:${A}`, 100);
+    await t.kv.incrby(`points:bal:${A}`, 1000);
     await redeem(t.deps, req(7));
     const args = { kv: t.kv, now: () => NOW + 11 * 60_000, refund: (w: string, n: number) => refundPoints(t.kv, w, n), ownerIs: (o: string, w: string) => o === `ss58:${w}` };
     expect((await reconcileRedeems({ ...args, portalOwner: async () => `ss58:${A}` })).done).toBe(1);
     expect(await pointsOf(t.kv, A)).toBe(0);
     // a second entry for the same redeem (as if two runs overlapped) must not refund twice
     const t2 = make({ fail: "The chain timed out." });
-    await t2.kv.incrby(`points:bal:${A}`, 100);
+    await t2.kv.incrby(`points:bal:${A}`, 1000);
     await redeem(t2.deps, req(8));
     const pend = await t2.kv.get(pendingKey);
     const a2 = { ...args, kv: t2.kv, refund: (w: string, n: number) => refundPoints(t2.kv, w, n), portalOwner: async () => null };
     await reconcileRedeems(a2);
     await t2.kv.set(pendingKey, pend!);
     await reconcileRedeems(a2);
-    expect(await pointsOf(t2.kv, A)).toBe(100);
+    expect(await pointsOf(t2.kv, A)).toBe(1000);
   });
 });

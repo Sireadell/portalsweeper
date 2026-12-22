@@ -1,6 +1,6 @@
-// Redeem 100 SHARD for one Portal. The player signs a free message (no gas). The server checks it, then the
-// issuer sends ONE transaction: take the 100 SHARD, burn it, mint the chosen Portal to the player, write its traits, write a note.
-// If the player no longer holds 100 SHARD the take step fails and nothing else in the transaction happens.
+// Redeem 1,000 SHARD for one Portal. The player signs a free message (no gas). The server checks it, then the
+// issuer sends ONE transaction: take the 1,000 SHARD, burn it, mint the chosen Portal to the player, write its traits, write a note.
+// If the player no longer holds 1,000 SHARD the take step fails and nothing else in the transaction happens.
 import { keccak256, toBytes } from "viem";
 import { PORTAL_SUPPLY } from "./types";
 import { utcToday } from "./salt";
@@ -135,7 +135,7 @@ export async function redeem(deps: RedeemDeps, input: { address: unknown; signat
     if ((await deps.shardBalance(who)) < REDEEM_PRICE) return await fail(402, `You need ${REDEEM_PRICE} ${unit} to redeem a Portal.`);
     if (deps.points) {
       const pts = deps.points;
-      if (!(await pts.spend(who, REDEEM_PRICE))) return await fail(402, `You need ${REDEEM_PRICE} points to redeem a Portal.`);
+      if (!(await pts.spend(who, REDEEM_PRICE))) return await fail(402, `You need ${REDEEM_PRICE.toLocaleString("en-US")} points to redeem a Portal.`);
       undo.push(() => pts.refund(who, REDEEM_PRICE));
     }
 
