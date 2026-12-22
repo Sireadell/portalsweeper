@@ -32,6 +32,36 @@ describe("fair days", () => {
   });
 });
 
+describe("powers on fair boards", () => {
+  const powers = (b: Board) => b.rules.filter((r) => r.id !== "tier-size");
+  it("give every Portal at least one, and each one does what it says", () => {
+    const count = { "core-peek": 0, "sigil-flag": 0, "frame-shield": 0 };
+    let fromRealm = 0;
+    for (const m of portals) {
+      const b = generateBoard(m, DAY, "secret");
+      const got = powers(b);
+      expect(got.length).toBeGreaterThan(0);
+      for (const r of got) {
+        count[r.id as keyof typeof count]++;
+        expect(m.traits).toContainEqual({ trait_type: r.trait, value: r.value });
+        expect(r.why).toContain(r.value);
+        if (r.trait !== "Realm") continue;
+        fromRealm++;
+        expect(got).toHaveLength(1); // only a Portal with nothing else gets its power from the Realm
+      }
+      const has = (id: string) => got.some((r) => r.id === id);
+      expect([b.freePeek !== undefined, b.freeFlag !== undefined, b.shields === 1]).toEqual([has("core-peek"), has("sigil-flag"), has("frame-shield")]);
+      if (b.freePeek !== undefined) expect(reveal(newGame(b), 0).revealed[b.freePeek]).toBe(true);
+    }
+    expect(fromRealm).toBe(98);
+    expect(count).toEqual({ "core-peek": 303, "sigil-flag": 90, "frame-shield": 296 }); // the README table
+  });
+
+  it("leave a Portal without one on the days before, as it was", () => {
+    expect(portals.filter((m) => powers(generateBoard(m, "2026-12-20", "s")).length === 0)).toHaveLength(98);
+  });
+});
+
 describe("the no-guess check", () => {
   it("finds exactly the tiles that trying every mine layout finds", () => {
     const cols = 4, rows = 4, mines = 4, total = 16;

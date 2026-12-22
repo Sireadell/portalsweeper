@@ -7,7 +7,7 @@ import { createWalletClient, http, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { portaldot as chain } from "@/lib/portaldot";
 import { ledgerAddress, recordWinnerToLedger } from "@/lib/ledger";
-import { cotdGameKey } from "@/lib/cotd";
+import { cotdGameKey, triesClosed } from "@/lib/cotd";
 import { awardShardDay, type AwardShardDeps } from "@/lib/shardAward";
 import { getKv } from "@/lib/shardKv";
 import { awardMode } from "@/lib/mode";
@@ -32,6 +32,7 @@ export async function GET(req: Request) {
   const asked = new URL(req.url).searchParams.get("date");
   const date = asked ?? addDays(utcToday(), -1);
   if (!isValidDate(date) || date >= utcToday()) return NextResponse.json({ error: "Pick a finished day." }, { status: 400 });
+  if (!triesClosed(date, Date.now())) return NextResponse.json({ error: "The last tries of that day are still open. Run this after 00:10 UTC." }, { status: 400 });
   const store = getStore();
   const deps: AwardDeps = {
     store,

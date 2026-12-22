@@ -41,6 +41,20 @@ export function frameGivesShield(value: string): boolean {
   return FRAME_SOLID.test(value);
 }
 
+// Realm: only used on fair boards, and only for a Portal whose Core, Sigil and Frame all give nothing, so every
+// Portal has a power. Bright realms open a tile, dark ones sense a mine, sheltering ones take a hit.
+export const REALM_POWER: Record<string, { id: "core-peek" | "sigil-flag" | "frame-shield"; why: string }> = {
+  Dawn: { id: "core-peek", why: "Dawn light opens one extra safe tile with your first tap." },
+  Ember: { id: "core-peek", why: "Ember light opens one extra safe tile with your first tap." },
+  Desert: { id: "core-peek", why: "The Desert sun opens one extra safe tile with your first tap." },
+  Dusk: { id: "sigil-flag", why: "The Dusk realm senses one mine and flags it for you." },
+  Night: { id: "sigil-flag", why: "The Night realm senses one mine and flags it for you." },
+  Nebula: { id: "sigil-flag", why: "The Nebula realm senses one mine and flags it for you." },
+  Forest: { id: "frame-shield", why: "The Forest realm gives you cover: it protects you from one mine." },
+  Glacier: { id: "frame-shield", why: "The Glacier realm is thick ice: it protects you from one mine." },
+  Ocean: { id: "frame-shield", why: "The Ocean realm is deep water: it protects you from one mine." },
+};
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -265,6 +279,17 @@ function generateFairBoard(meta: PortalMeta, date: string, salt: string, base: `
   if (frame && frameGivesShield(frame)) {
     shields = 1;
     rules.push({ id: "frame-shield", trait: "Frame", value: frame, why: `The ${frame} is solid: it protects you from one mine.` });
+  }
+
+  // Nothing from the Core, Sigil or Frame: the Realm gives the power instead.
+  const realm = traitValue(meta, "Realm");
+  const gift = rules.length === 1 && realm ? REALM_POWER[realm] : undefined;
+  if (realm && gift) {
+    const pool = cells.flatMap((c, i) => ((gift.id === "core-peek" ? !c.mine && !opening[i] : c.mine) ? [i] : []));
+    if (gift.id === "core-peek") freePeek = pool[rand(pool.length)];
+    else if (gift.id === "sigil-flag") freeFlag = pool[rand(pool.length)];
+    else shields = 1;
+    rules.push({ id: gift.id, trait: "Realm", value: realm, why: gift.why });
   }
 
   const way = wallet ? Number(BigInt(keccak256(encodePacked(["bytes32", "string"], [seed, wallet.toLowerCase()]))) % BigInt(4)) : 0;

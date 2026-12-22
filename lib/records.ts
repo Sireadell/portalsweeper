@@ -37,8 +37,9 @@ export type CotdFinish =
   | { ok: false; reason: "not-started" | "already-finished"; entry?: CotdEntry };
 export type CotdResult = { won: boolean; seconds: number; moves: number; at: number };
 
-// One move of a live game, as the server saw it: t is the server clock in ms.
-export type StoredMove = { action: "reveal" | "flag" | "chord"; idx: number; t: number };
+// One move of a live game, as the server saw it: t is the server clock in ms. seq is how many moves the browser had
+// seen when it sent this one, so a move that was sent twice counts once (see isRepeat in lib/live.ts).
+export type StoredMove = { action: "reveal" | "flag" | "chord"; idx: number; t: number; seq?: number };
 
 // Wins only, fastest first. Ties go to whoever finished first.
 export function rankCotd(entries: CotdEntry[]): CotdEntry[] {
@@ -95,8 +96,9 @@ export interface RecordStore {
   // during the day can never change which Portal is up for grabs.
   featuredGet(date: string): Promise<number | null>;
   featuredSet(date: string, tokenId: number): Promise<number>; // returns the stored value
-  // The move log of a live game (a ranked try or a Portal's daily board), append only.
-  movesAdd(game: string, move: StoredMove): Promise<void>;
+  // The move log of a live game (a ranked try or a Portal's daily board), append only. movesAdd returns how many
+  // moves the log holds afterwards, which is how a caller learns that someone else added a move in between.
+  movesAdd(game: string, move: StoredMove): Promise<number>;
   movesGet(game: string): Promise<StoredMove[]>;
   // Friend challenges. challengeCreate is false when the id is taken. challengeSeat takes a seat once
   // (a second caller gets the entry already there). challengeFinish fills in a seat's result once.
@@ -294,11 +296,12 @@ export class FileRecordStore implements RecordStore {
     });
   }
 
-  movesAdd(game: string, move: StoredMove): Promise<void> {
+  movesAdd(game: string, move: StoredMove): Promise<number> {
     return this.serial(async () => {
       const db = await this.load();
-      ((db.moves ??= {})[game] ??= []).push(move);
+      const n = ((db.moves ??= {})[game] ??= []).push(move);
       await this.save(db);
+      return n;
     });
   }
 
@@ -408,15 +411,19 @@ export class UpstashRecordStore implements RecordStore {
 
   async submit(result: DayResult): Promise<SubmitOutcome> {
     const id = result.tokenId;
-    const cur = await this.getRecord(id);
     // SET NX is the one-result-per-day lock, so two quick requests cannot both count.
-    const first = await this.cmd("SET", `portal:day:${id}:${result.date}`, JSON.stringify(result), "NX");
+    const [cur, first, lastWin] = await Promise.all([
+      this.getRecord(id),
+      this.cmd("SET", `portal:day:${id}:${result.date}`, JSON.stringify(result), "NX"),
+      this.cmd<string | null>("GET", `portal:lastwin:${id}`),
+    ]);
     if (first !== "OK") return { ok: false, reason: "already-played", record: cur };
-    const lastWin = await this.cmd<string | null>("GET", `portal:lastwin:${id}`);
     const { rec, lastWinDate } = applyResult(cur, result, lastWin);
-    await this.cmd("SET", `portal:rec:${id}`, JSON.stringify(rec));
-    if (lastWinDate) await this.cmd("SET", `portal:lastwin:${id}`, lastWinDate);
-    await this.cmd("SADD", "portal:ids", id);
+    await Promise.all([
+      this.cmd("SET", `portal:rec:${id}`, JSON.stringify(rec)),
+      lastWinDate ? this.cmd("SET", `portal:lastwin:${id}`, lastWinDate) : null,
+      this.cmd("SADD", "portal:ids", id),
+    ]);
     return { ok: true, record: rec };
   }
 
@@ -483,9 +490,11 @@ export class UpstashRecordStore implements RecordStore {
   }
 
   // RPUSH keeps the order moves arrived in. Logs are only needed while a day is live, so they expire.
+  // Every game is over well inside three days of its first move, so the expiry is set once, not on every tap.
   async movesAdd(game: string, move: StoredMove) {
-    await this.cmd("RPUSH", `portal:moves:${game}`, JSON.stringify(move));
-    await this.cmd("EXPIRE", `portal:moves:${game}`, 3 * 86_400);
+    const n = await this.cmd<number>("RPUSH", `portal:moves:${game}`, JSON.stringify(move));
+    if (n === 1) await this.cmd("EXPIRE", `portal:moves:${game}`, 3 * 86_400);
+    return n;
   }
 
   async movesGet(game: string) {

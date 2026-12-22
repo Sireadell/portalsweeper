@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getApi } from "@/lib/native";
-import { findCommit } from "@/lib/commits";
-import { addDays, utcToday } from "@/lib/salt";
-import { readDayRandom, readStoredRandom, saveStoredRandom, usesChainRandom } from "@/lib/chainRandom";
+import { getApi } from "../../../../lib/native";
+import { findCommit } from "../../../../lib/commits";
+import { addDays, utcToday } from "../../../../lib/salt";
+import { readDayRandom, readStoredRandom, saveStoredRandom, usesChainRandom } from "../../../../lib/chainRandom";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -10,6 +10,8 @@ export const maxDuration = 60;
 async function one(date: string) {
   if (!usesChainRandom(date)) return { date, skipped: "Chain random is not switched on for that day." };
   if (await readStoredRandom(date)) return { date, already: true };
+  // A board may never change while people play it, so a number that comes too late is not used at all.
+  if (date <= utcToday()) return { date, skipped: "That day has started without a chain number, so its boards stay as they are." };
   const post = await findCommit(date);
   if (!post?.txHash || !post.block) return { date, waiting: "No posted fingerprint yet." };
   try {

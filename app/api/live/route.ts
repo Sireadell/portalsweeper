@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { getStore } from "@/lib/records";
-import { getDailySalt, utcToday } from "@/lib/salt";
-import { readStoredRandom, usesChainRandom } from "@/lib/chainRandom";
+import { utcToday } from "@/lib/salt";
 import { hallNames } from "@/lib/hallNames";
 import { shortWallet } from "@/lib/cotd";
 import {
   broadcastMessage, cleanTab, getBroadcast, getKv, hashViewer, heartbeat, isCode, isLive, listBroadcasts, liveAnswer, recoverBroadcast,
   registerRanked, type LiveDeps,
 } from "@/lib/broadcast";
-import { generateBoard, getPortalMeta } from "../_deps";
+import { getPortalMeta } from "../_deps";
+import { boardFor, raceBoardFor } from "../_boards";
 import { isWallet } from "@/lib/walletId";
 import { isFairDay } from "@/lib/fairBoard";
 
@@ -24,13 +24,10 @@ function deps(): LiveDeps {
   return {
     store,
     kv: getKv(),
-    rankedBoard: async (tokenId, date, wallet) => {
-      const random = usesChainRandom(date) ? (await readStoredRandom(date))?.value : undefined;
-      return generateBoard(await getPortalMeta(tokenId), date, getDailySalt(date), random, wallet);
-    },
+    rankedBoard: boardFor,
     raceBoard: async (id) => {
       const c = await store.challengeGet(id);
-      return c ? generateBoard(await getPortalMeta(c.tokenId), c.date, c.seed) : null;
+      return c ? raceBoardFor(c) : null;
     },
   };
 }

@@ -27,6 +27,8 @@ export type PortalMeta = {
 
 export type Cell = { mine: boolean; adj: number };
 
+// The id says what the power does. On fair boards a Portal with no Core, Sigil or Frame power gets one of the same three
+// from its Realm, so always show `trait` and `value` instead of assuming them from the id.
 export type RuleId = "tier-size" | "core-peek" | "sigil-flag" | "frame-shield";
 
 // A trait rule that fired for this Portal (shown on screen with `why`)
@@ -40,9 +42,9 @@ export type Board = {
   mines: number;
   cells: Cell[];         // row-major, length cols*rows
   rules: FiredRule[];
-  freePeek?: number;     // cell index revealed safe by Core rule
-  freeFlag?: number;     // cell index of a mine pre-flagged by Sigil rule
-  shields: number;       // lives from Frame rule (0 or 1)
+  freePeek?: number;     // cell index revealed safe by the peek rule
+  freeFlag?: number;     // cell index of a mine pre-flagged by the flag rule
+  shields: number;       // lives from the shield rule (0 or 1)
   commit: string;        // 0x keccak of the salt used (the public fingerprint)
   start?: number;        // fair boards: the marked tile the first tap opens, wherever the player taps
   sealed?: boolean;      // a lost ranked board: the other mines stay hidden, because everyone plays it that day

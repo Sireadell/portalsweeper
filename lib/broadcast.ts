@@ -9,6 +9,8 @@ import type { Board } from "./types";
 import { broadcastMessage } from "./cotd-message";
 import { redisUrlCommand } from "./redisUrl";
 import { recoverWallet } from "./walletId";
+import { isFairDay } from "./fairBoard";
+import { triesClosed } from "./cotd";
 
 export const DELAY_MS = 15_000;
 export const VIEWER_WINDOW_MS = 20_000;
@@ -302,6 +304,8 @@ export async function liveAnswer(d: LiveDeps, b: Broadcast, now: number): Promis
   };
   let allOver = false;
   if (b.kind === "ranked" && b.wallet) {
+    // Everyone plays the same ranked board on a fair day, so nobody may watch one until the last tries are closed.
+    if (isFairDay(b.date) && !triesClosed(b.date, now)) return null;
     board = await d.rankedBoard(b.tokenId, b.date, b.wallet);
     allOver = await take("player", b.wallet, `cotd:${b.date}:${b.wallet}`);
   } else {
@@ -314,6 +318,8 @@ export async function liveAnswer(d: LiveDeps, b: Broadcast, now: number): Promis
       if (e) ends.push(await take(r, e.wallet, `challenge:${b.code}:${e.wallet}`));
     }
     allOver = ends.length === 2 && ends.every(Boolean);
+    // Both players are on the same board, so a player who is out must not show its mines while the other plays on.
+    if (!allOver) for (const s of seats) { delete s.view.mines; delete s.view.hit; }
   }
   let endedAt = b.endedAt ?? null;
   if (!endedAt && allOver && lastT) {

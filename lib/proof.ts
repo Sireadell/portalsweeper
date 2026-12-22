@@ -32,7 +32,7 @@ export function checkProof(i: ProofInput): { verdict: ProofVerdict; headline: st
       note: ok
         ? "Portaldot holds the same fingerprint our server shows now."
         : chain.found
-          ? "The fingerprint on Portaldot is different from the one our server shows."
+          ? "The fingerprint on Portaldot is different from the one this site shows."
           : "No post found for this day yet.",
     });
     const bad = checks.some((c) => c.state === "fail");
@@ -40,7 +40,7 @@ export function checkProof(i: ProofInput): { verdict: ProofVerdict; headline: st
       verdict: bad ? "fail" : "wait",
       headline: bad
         ? "The fingerprint on Portaldot does not match."
-        : "This day is still live. Its secret is shown after the day ends, then you can recompute the board here.",
+        : "This day is still live. Its secret opens 10 minutes after the day ends, at 00:10 UTC, and then you can rebuild the board here.",
       checks,
     };
   }

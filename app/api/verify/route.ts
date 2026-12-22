@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { PORTAL_SUPPLY, PORTALDOT_RPC } from "@/lib/types";
-import { dailyCommit, getDailySalt, isRevealable, isValidDate, utcToday } from "@/lib/salt";
-import { findCommit } from "@/lib/commits";
-import { fingerprintOfTx, readLedgerDay } from "@/lib/ledger";
-import { readStoredRandom, usesChainRandom } from "@/lib/chainRandom";
-import { getStore } from "@/lib/records";
+import { PORTAL_SUPPLY, PORTALDOT_RPC } from "../../../lib/types";
+import { dailyCommit, getDailySalt, isValidDate, utcToday } from "../../../lib/salt";
+import { triesClosed } from "../../../lib/cotd";
+import { findCommit } from "../../../lib/commits";
+import { fingerprintOfTx, readLedgerDay } from "../../../lib/ledger";
+import { readStoredRandom, usesChainRandom } from "../../../lib/chainRandom";
+import { getStore } from "../../../lib/records";
 import { getPortalMeta } from "../_deps";
 
 export const dynamic = "force-dynamic";
@@ -32,14 +33,14 @@ export async function GET(req: Request) {
   if (!isValidDate(date)) return NextResponse.json({ error: "Use a date like 2026-10-20." }, { status: 400 });
   if (date > utcToday()) return NextResponse.json({ error: "That day has not started yet." }, { status: 400 });
 
-  const revealed = isRevealable(date);
+  const revealed = triesClosed(date, Date.now());
   const post = await findCommit(date);
   let chain: Chain = { found: false };
   if (post?.kind === "remark" && post.blockHash && post.index !== undefined) {
     // Posted as a built-in Portaldot remark: read the note straight from its block.
     try {
-      const { getApi } = await import("@/lib/native");
-      const { readNativeNote } = await import("@/lib/nativeNote");
+      const { getApi } = await import("../../../lib/native");
+      const { readNativeNote } = await import("../../../lib/nativeNote");
       const api = await getApi();
       const note = await readNativeNote(api, post.blockHash, post.index);
       if (note) {

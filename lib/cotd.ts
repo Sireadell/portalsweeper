@@ -2,10 +2,12 @@ import { keccak256, toBytes } from "viem";
 import { PORTAL_SUPPLY } from "./types";
 import { cotdMessage } from "./cotd-message";
 import { addDays, dailyCommit, utcToday } from "./salt";
-import { rankCotd, type CotdEntry, type RecordStore } from "./records";
-import { countMoves, parseMove, playMove, replayLog, sealLoss, toLive, type LiveState } from "./live";
+import { rankCotd, type CotdEntry, type RecordStore, type StoredMove } from "./records";
+import { countMoves, endedAt, isRepeat, loadLog, parseMove, playStored, replayLog, sealLoss, toLive, type LiveState } from "./live";
+import { perStore, recoverOnce } from "./cache";
+import type { GameState } from "./game";
 import type { Board } from "./types";
-import { isWallet, recoverWallet, shortWallet } from "./walletId";
+import { isWallet, shortWallet } from "./walletId";
 
 // One unclaimed Portal is featured per UTC day, picked from the date and the public daily commit.
 // Anyone can recompute it once the commit is posted: id = keccak256("portal-of-the-day:DATE:COMMIT") mod 500 + 1,
@@ -23,9 +25,15 @@ export function pickPortalOfDay(date: string, commit: string, takenIn: ReadonlyS
   return id;
 }
 
+// Once a day's Portal is stored it never changes, so it only has to be read once.
+const picked = perStore<number>(16);
+
 export async function portalOfDay(store: RecordStore, date: string): Promise<number> {
-  const fixed = await store.featuredGet(date);
-  if (fixed) return fixed;
+  const known = picked(store).get(date) ?? (await store.featuredGet(date));
+  if (known) {
+    picked(store).set(date, known);
+    return known;
+  }
   const taken = new Set((await store.claimList()).filter((c) => c.date < date).map((c) => c.tokenId));
   const prev = await store.featuredGet(addDays(date, -1));
   if (prev) taken.add(prev);
@@ -50,7 +58,12 @@ export type CotdDeps = {
 
 export type CotdError = { ok: false; status: number; error: string };
 
-const recoverDefault = recoverWallet;
+const recoverDefault = (message: string, signature: string) => recoverOnce(message, signature);
+
+// A try started before midnight may finish just after it, but the day's secret gives every mine away. So the last
+// tries get ten minutes, and the secret comes out when they close, never before.
+export const LAST_TRIES_MS = 10 * 60_000;
+export const triesClosed = (date: string, now: number) => now >= Date.parse(`${addDays(date, 1)}T00:00:00Z`) + LAST_TRIES_MS;
 
 async function whoSigned(deps: CotdDeps, address: unknown, signature: unknown, date: string): Promise<string | CotdError> {
   if (typeof address !== "string" || typeof signature !== "string" || !isWallet(address))
@@ -73,21 +86,55 @@ const gameKey = (date: string, wallet: string) => `cotd:${date}:${wallet}`;
 // The key a ranked try's move log is stored under, so the award job can fingerprint the winner's own moves.
 export const cotdGameKey = gameKey;
 
+// Ranked tries being played right now, so a tap does not read the same entry again. Only unfinished ones are kept,
+// and only to save a read: whether a try is over always comes from its move log.
+const running = perStore<CotdEntry>(500);
+
+const isOver = (g: GameState) => g.status === "won" || g.status === "lost";
+
+// Writes down a finished try. Everything in it comes from the stored moves, so if two requests do this at the same
+// moment they write the same thing, and a try whose last write failed can be written later with the right time.
+async function recordTry(deps: CotdDeps, entry: CotdEntry, g: GameState, log: StoredMove[]) {
+  const at = endedAt(g, log);
+  const { elapsed } = toLive(g, log, at);
+  running(deps.store).delete(gameKey(entry.date, entry.wallet));
+  return deps.store.cotdFinish(entry.date, entry.wallet, { won: g.status === "won", seconds: elapsed, moves: countMoves(g), at });
+}
+
+async function rankOf(store: RecordStore, date: string, wallet: string): Promise<number | null> {
+  const idx = rankCotd(await store.cotdEntries(date)).findIndex((e) => e.wallet === wallet);
+  return idx >= 0 ? idx + 1 : null;
+}
+
 // Start (or pick back up) the one ranked try. A try that is still running comes back as it was,
-// so a refresh does not cost the try. A finished try cannot start again.
+// so a refresh does not cost the try. A finished try cannot start again. `date` is only needed to pick up yesterday's
+// try in the minutes after midnight: the signature is for that day, and no new try can be made for it.
 export async function startRanked(
   deps: CotdDeps & { board: BoardFor },
-  input: { address: unknown; signature: unknown },
+  input: { address: unknown; signature: unknown; date?: unknown },
 ): Promise<{ ok: true; entry: CotdEntry; live: LiveState } | CotdError | { ok: false; status: 409; error: string; entry: CotdEntry }> {
   const now = (deps.now ?? Date.now)();
-  const date = utcToday(new Date(now));
+  const today = utcToday(new Date(now));
+  const yesterday = addDays(today, -1);
+  const late = input.date === yesterday && !triesClosed(yesterday, now);
+  const date = late ? yesterday : today;
   const who = await whoSigned(deps, input.address, input.signature, date);
   if (typeof who !== "string") return who;
-  const out = await deps.store.cotdStart({ date, wallet: who, tokenId: await portalOfDay(deps.store, date), startedAt: now });
-  if (!out.ok && out.entry.finishedAt) return { ok: false, status: 409, error: "You already took today's ranked try.", entry: out.entry };
-  const log = await deps.store.movesGet(gameKey(date, who));
-  const board = await deps.board(out.entry.tokenId, date, who);
-  return { ok: true, entry: out.entry, live: toLive(replayLog(board, log), log, now) };
+  const key = gameKey(date, who);
+  const begin = async (): Promise<{ ok: boolean; entry: CotdEntry | null }> =>
+    late
+      ? { ok: false, entry: await deps.store.cotdEntry(date, who) }
+      : deps.store.cotdStart({ date, wallet: who, tokenId: await portalOfDay(deps.store, date), startedAt: now });
+  const [out, log] = await Promise.all([begin(), loadLog(deps.store, key)]);
+  const entry = out.entry;
+  if (!entry) return { ok: false, status: 400, error: "That ranked day is closed." };
+  const used = (e: CotdEntry) => ({ ok: false as const, status: 409 as const, error: "You already took today's ranked try.", entry: e });
+  if (!out.ok && entry.finishedAt) return used(entry);
+  const g = replayLog(await deps.board(entry.tokenId, date, who), log);
+  // The last move was kept but its result was not (the connection to the database dropped in between): write it now.
+  if (isOver(g)) return used((await recordTry(deps, entry, g, log)).entry ?? entry);
+  running(deps.store).set(key, entry);
+  return { ok: true, entry, live: toLive(g, log, now) };
 }
 
 // One move of a ranked try. The server keeps the mines, checks the move and keeps the clock.
@@ -100,26 +147,31 @@ export async function moveRanked(
   const today = utcToday(new Date(now));
   const date = input.date;
   // A try started just before midnight may finish just after it.
-  if (typeof date !== "string" || (date !== today && date !== addDays(today, -1)))
+  if (typeof date !== "string" || (date !== today && (date !== addDays(today, -1) || triesClosed(date, now))))
     return { ok: false, status: 400, error: "That ranked day is closed." };
   const move = parseMove(input.move);
   if (!move) return { ok: false, status: 400, error: "That move is not valid." };
   const who = await whoSigned(deps, input.address, input.signature, date);
   if (typeof who !== "string") return who;
-  const cur = await deps.store.cotdEntry(date, who);
-  if (!cur) return { ok: false, status: 400, error: "Press Start before playing a ranked try." };
-  const board = await deps.board(cur.tokenId, date, who);
   const key = gameKey(date, who);
-  const played = playMove(board, await deps.store.movesGet(key), move, now);
-  if (played.stored && !cur.finishedAt) await deps.store.movesAdd(key, played.stored);
-  const live = sealLoss(toLive(played.g, played.log, now));
-  if (!played.justEnded || cur.finishedAt) return { ok: true, live };
-  const out = await deps.store.cotdFinish(date, who, { won: played.g.status === "won", seconds: live.elapsed, moves: countMoves(played.g), at: now });
-  if (!out.ok) return { ok: true, live };
-  try { await deps.onEnd?.(date, who, now); } catch { /* a broadcast problem never costs the result */ }
-  const ranked = rankCotd(await deps.store.cotdEntries(date));
-  const idx = ranked.findIndex((e) => e.wallet === who);
-  return { ok: true, live, rank: idx >= 0 ? idx + 1 : null };
+  let cur = running(deps.store).get(key) ?? null;
+  if (!cur) {
+    [cur] = await Promise.all([deps.store.cotdEntry(date, who), loadLog(deps.store, key)]);
+    if (!cur) return { ok: false, status: 400, error: "Press Start before playing a ranked try." };
+    if (!cur.finishedAt) running(deps.store).set(key, cur);
+  }
+  const board = await deps.board(cur.tokenId, date, who);
+  const { g, log } = await playStored(deps.store, key, board, move, now);
+  const live = sealLoss(toLive(g, log, now));
+  if (!isOver(g)) return { ok: true, live };
+  const out = cur.finishedAt ? null : await recordTry(deps, cur, g, log);
+  if (!out?.ok) {
+    // The try was already written down. The same last tap sent again (its first answer got lost) still gets the rank.
+    return isRepeat(g, move) ? { ok: true, live, rank: await rankOf(deps.store, date, who) } : { ok: true, live };
+  }
+  const ended = async () => { try { await deps.onEnd?.(date, who, now); } catch { /* a broadcast problem never costs the result */ } };
+  const [rank] = await Promise.all([rankOf(deps.store, date, who), ended()]);
+  return { ok: true, live, rank };
 }
 
 export type CotdSummary = {

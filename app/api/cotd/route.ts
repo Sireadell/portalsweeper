@@ -1,19 +1,13 @@
 import { NextResponse } from "next/server";
 import { getStore } from "@/lib/records";
-import { getDailySalt } from "@/lib/salt";
-import { readStoredRandom, usesChainRandom } from "@/lib/chainRandom";
 import { moveRanked, startRanked, summarize, type BoardFor, type CotdDeps } from "@/lib/cotd";
 import { endRankedBroadcast, getKv } from "@/lib/broadcast";
-import { generateBoard, getPortalMeta } from "../_deps";
+import { getPortalMeta } from "../_deps";
+import { boardFor } from "../_boards";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
-// Days from RANDOM_FROM also mix in the chain number saved for that day, the same as the shared daily board.
-const boardFor: BoardFor = async (tokenId, date, wallet) => {
-  const random = usesChainRandom(date) ? (await readStoredRandom(date))?.value : undefined;
-  return generateBoard(await getPortalMeta(tokenId), date, getDailySalt(date), random, wallet);
-};
 const deps = (): CotdDeps & { board: BoardFor } => ({ store: getStore(), board: boardFor, onEnd: (date, wallet, at) => endRankedBroadcast(getKv(), date, wallet, at) });
 
 // Today's featured Portal, the leaderboard, yesterday's winner. ?address=0x.. adds that wallet's own status.
@@ -30,7 +24,8 @@ export async function GET(req: Request) {
 }
 
 // { action: "start", address, signature } claims (or resumes) the one ranked try. The board comes back
-// with its mines hidden. { action: "move", address, signature, date, move } plays one move on the server.
+// with its mines hidden. Add the game's own date to pick up a try in the minutes after midnight.
+// { action: "move", address, signature, date, move: { action, idx, seq? } } plays one move on the server.
 export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try {
@@ -40,7 +35,7 @@ export async function POST(req: Request) {
   }
   try {
     if (b.action === "start") {
-      const out = await startRanked(deps(), { address: b.address, signature: b.signature });
+      const out = await startRanked(deps(), { address: b.address, signature: b.signature, date: b.date });
       if (!out.ok) return NextResponse.json({ error: out.error }, { status: out.status });
       const meta = await getPortalMeta(out.entry.tokenId);
       return NextResponse.json({ board: out.live.board, live: out.live, meta, startedAt: out.entry.startedAt }, { headers: NO_STORE });

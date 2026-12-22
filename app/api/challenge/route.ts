@@ -4,14 +4,15 @@ import { cancelChallenge, challengeBoards, challengeProgress, createChallenge, g
 import { getStakeStore, stakesEnabled } from "@/lib/stakes";
 import { stakeChainFromEnv } from "@/lib/stakeChain";
 import { escrowFor, stakeView } from "@/lib/challengeStakes";
-import { generateBoard, getPortalMeta } from "../_deps";
+import { getPortalMeta } from "../_deps";
+import { raceBoardFor } from "../_boards";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 const deps = (): ChallengeDeps => ({
   store: getStore(),
-  board: async (c) => generateBoard(await getPortalMeta(c.tokenId), c.date, c.seed),
+  board: raceBoardFor,
   stakes: stakesEnabled() ? { store: getStakeStore(), chain: stakeChainFromEnv() } : null,
 });
 
@@ -54,7 +55,7 @@ export async function GET(req: Request) {
 
 // { action: "create", address, signature } makes a challenge and returns its id.
 // { action: "start", id, address, signature } takes a seat (or picks a running try back up); the board
-// comes back with its mines hidden. { action: "move", id, address, signature, move } plays one move.
+// comes back with its mines hidden. { action: "move", id, address, signature, move: { action, idx, seq? } } plays one move.
 export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try {

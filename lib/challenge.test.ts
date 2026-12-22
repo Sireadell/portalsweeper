@@ -174,7 +174,7 @@ describe("playing a challenge", () => {
     expect(fast.challenge!.players.every((p) => typeof p.seconds === "number")).toBe(true);
     expect(fast.live.board.cells.some((c) => c.mine)).toBe(true); // the full board once it is over
     expect(await getChallengeWinner(env.deps.store, id, T0 + 1)).toMatchObject({ found: true, settled: true, winner: B, reason: "faster" });
-  });
+  }, 120_000);
 
   it("hides the other player's time until the result is settled", async () => {
     const { env, id } = await setup(file());

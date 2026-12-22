@@ -5,6 +5,7 @@ import { portaldot as chain } from "@/lib/portaldot";
 import { addDays, dailyCommit, utcToday } from "@/lib/salt";
 import { commitToLedger, ledgerAddress, readLedgerDay, revealToLedger } from "@/lib/ledger";
 import { findCommit, saveStoredPost } from "@/lib/commits";
+import { triesClosed } from "@/lib/cotd";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -70,13 +71,14 @@ export async function GET(req: Request) {
     }
     const block = Number((await pub.getTransactionReceipt({ hash })).blockNumber);
     const saved = await saveStoredPost({ date, commit, txHash: hash, block, kind });
-    // Reveal yesterday's secret to the contract, which checks it against yesterday's fingerprint. Never blocks the post.
+    // Reveal the last finished day's secret to the contract, which checks it against that day's fingerprint. A day whose
+    // tries can still be played is never revealed (with ?ahead=1 the day before `date` is today). Never blocks the post.
     let revealed: Hex | null = null;
     if (kind === "ledger") {
       try {
-        const yesterday = addDays(date, -1);
-        const day = await readLedgerDay(yesterday, pub);
-        if (day?.commit && !day.revealed) revealed = await revealToLedger(yesterday, wallet, pub);
+        const last = [addDays(date, -1), addDays(date, -2)].find((d) => triesClosed(d, Date.now()));
+        const day = last ? await readLedgerDay(last, pub) : null;
+        if (last && day?.commit && !day.revealed) revealed = await revealToLedger(last, wallet, pub);
       } catch {}
     }
     return NextResponse.json({ ok: true, date, kind, txHash: hash, block, saved, revealed });

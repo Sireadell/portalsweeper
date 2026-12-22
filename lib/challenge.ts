@@ -9,11 +9,12 @@ import { keccak256, toBytes } from "viem";
 import { PORTAL_SUPPLY, type Board } from "./types";
 import { challengeCancelMessage, challengeCreateMessage, challengePlayMessage } from "./challenge-message";
 import { utcToday } from "./salt";
-import { countMoves, parseMove, playMove, replayLog, toLive, type LiveState } from "./live";
+import { countMoves, endedAt, isRepeat, loadLog, parseMove, playStored, replayLog, sealLoss, toLive, type LiveState } from "./live";
+import { perStore, recoverOnce } from "./cache";
 import { createStake, parseTpot, type StakeDeps, type StakeRecord } from "./stakes";
 import { resolveStake } from "./challengeStakes";
 import type { Challenge, ChallengeEntries, ChallengeEntry, ChallengeSlot, RecordStore } from "./records";
-import { isWallet, recoverWallet } from "./walletId";
+import { isWallet } from "./walletId";
 
 export const CHALLENGE_LIFE_MS = 24 * 3_600_000; // how long a link stays open for a second player
 export const DUEL_COUNTDOWN_MS = 4_000; // from the second player sitting down to the first move
@@ -30,7 +31,7 @@ export type ChallengeDeps = {
   stakes?: StakeDeps | null; // set only when stakes are switched on; without it challenges ignore stakes
 };
 
-const recoverDefault = recoverWallet;
+const recoverDefault = (message: string, signature: string) => recoverOnce(message, signature);
 const ID_RE = /^[0-9a-f]{12}$/;
 export const isChallengeId = (x: unknown): x is string => typeof x === "string" && ID_RE.test(x);
 
@@ -104,9 +105,9 @@ export type ChallengeWinner =
 //   settled false:         still open or being played, do not pay out
 //   settled true, winner:  lowercase 0x wallet of the winner, null when nobody won (draw or expired)
 export async function getChallengeWinner(store: RecordStore, id: string, now: number = Date.now()): Promise<ChallengeWinner> {
-  const ch = await store.challengeGet(id);
+  const [ch, entries] = await Promise.all([store.challengeGet(id), store.challengeEntries(id)]);
   if (!ch) return { found: false };
-  const out = challengeOutcome(ch, await store.challengeEntries(id), now);
+  const out = challengeOutcome(ch, entries, now);
   if (!out.settled) return { found: true, settled: false, winner: null };
   return { found: true, settled: true, winner: out.winner, reason: out.reason! };
 }
@@ -162,8 +163,8 @@ export async function resolveChallengeStake(deps: ChallengeDeps, id: string, now
 }
 
 export async function getChallengeView(store: RecordStore, id: string, now: number = Date.now()): Promise<ChallengeView | null> {
-  const ch = await store.challengeGet(id);
-  return ch ? challengeView(ch, await store.challengeEntries(id), now) : null;
+  const [ch, entries] = await Promise.all([store.challengeGet(id), store.challengeEntries(id)]);
+  return ch ? challengeView(ch, entries, now) : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -238,6 +239,17 @@ export async function createChallenge(
 const gameKey = (id: string, wallet: string) => `challenge:${id}:${wallet}`;
 const NOT_FOUND: ChallengeError = { ok: false, status: 404, error: "That challenge link does not exist." };
 
+// Tries being played right now, so a tap does not read the same challenge and seat again. Kept only once nothing a
+// move depends on can still change: the seat is taken, the try is not finished, and a duel's start time is set.
+type Playing = { ch: Challenge; slot: ChallengeSlot; entry: ChallengeEntry };
+const playing = perStore<Playing>(500);
+function keepPlaying(store: RecordStore, key: string, p: Playing) {
+  if (!p.entry.finishedAt && (!p.ch.duel || p.ch.goAt)) playing(store).set(key, p);
+}
+
+// Both players have the same board. Until the result is settled, a player who is out sees only the mine they hit.
+const sealed = (live: LiveState, view: ChallengeView | null) => (view?.settled ? live : sealLoss(live));
+
 // Take a seat (the creator's, or the second one for anyone else) or pick a running try back up.
 // A refresh does not cost the try. A finished try cannot start again.
 export async function startChallenge(
@@ -246,12 +258,15 @@ export async function startChallenge(
 ): Promise<{ ok: true; slot: ChallengeSlot; live: LiveState; challenge: ChallengeView } | ChallengeError> {
   if (!isChallengeId(input.id)) return NOT_FOUND;
   const now = (deps.now ?? Date.now)();
-  const ch = await deps.store.challengeGet(input.id);
+  const [ch, seated, who] = await Promise.all([
+    deps.store.challengeGet(input.id),
+    deps.store.challengeEntries(input.id),
+    whoSigned(deps, input.address, input.signature, challengePlayMessage(input.id)),
+  ]);
   if (!ch) return NOT_FOUND;
-  const who = await whoSigned(deps, input.address, input.signature, challengePlayMessage(ch.id));
   if (typeof who !== "string") return who;
   const slot: ChallengeSlot = who === ch.creator ? "creator" : "opponent";
-  const mine = (await deps.store.challengeEntries(ch.id))[slot];
+  const mine = seated[slot];
   let entry = mine;
   if (entry && entry.wallet !== who) return { ok: false, status: 409, error: "This challenge already has two players." };
   if (!entry) {
@@ -279,10 +294,9 @@ export async function startChallenge(
     const seats = await deps.store.challengeEntries(ch.id);
     if (seats.creator && seats.opponent) await deps.store.challengeUpdate(ch.id, { goAt: now + DUEL_COUNTDOWN_MS });
   }
-  const board = await deps.board(ch);
-  const log = await deps.store.movesGet(gameKey(ch.id, who));
+  const [board, log, view] = await Promise.all([deps.board(ch), loadLog(deps.store, gameKey(ch.id, who)), getChallengeView(deps.store, ch.id, now)]);
   const live = toLive(replayLog(board, log), log, now);
-  return { ok: true, slot, live, challenge: (await getChallengeView(deps.store, ch.id, now))! };
+  return { ok: true, slot, live: sealed(live, view), challenge: view! };
 }
 
 // One move of a challenge try. The server keeps the mines, checks the move and keeps the clock. When
@@ -295,26 +309,44 @@ export async function moveChallenge(
   const now = (deps.now ?? Date.now)();
   const move = parseMove(input.move);
   if (!move) return { ok: false, status: 400, error: "That move is not valid." };
-  const ch = await deps.store.challengeGet(input.id);
-  if (!ch) return NOT_FOUND;
-  const who = await whoSigned(deps, input.address, input.signature, challengePlayMessage(ch.id));
-  if (typeof who !== "string") return who;
-  const slot: ChallengeSlot = who === ch.creator ? "creator" : "opponent";
-  const cur = (await deps.store.challengeEntries(ch.id))[slot];
-  if (!cur || cur.wallet !== who) return { ok: false, status: 400, error: "Press Start before playing." };
+  const who = await whoSigned(deps, input.address, input.signature, challengePlayMessage(input.id));
+  const key = gameKey(input.id, typeof who === "string" ? who : "");
+  let p = typeof who === "string" ? playing(deps.store).get(key) : undefined;
+  if (!p) {
+    const [found, seats] = await Promise.all([
+      deps.store.challengeGet(input.id),
+      deps.store.challengeEntries(input.id),
+      typeof who === "string" ? loadLog(deps.store, key) : null,
+    ]);
+    if (!found) return NOT_FOUND;
+    if (typeof who !== "string") return who;
+    const seat: ChallengeSlot = who === found.creator ? "creator" : "opponent";
+    const entry = seats[seat];
+    if (!entry || entry.wallet !== who) return { ok: false, status: 400, error: "Press Start before playing." };
+    p = { ch: found, slot: seat, entry };
+    keepPlaying(deps.store, key, p);
+  }
+  const { ch, slot, entry: cur } = p;
   if (ch.duel && (!ch.goAt || now < ch.goAt)) return { ok: false, status: 425, error: "Wait for the countdown, both players start together." };
   const board = await deps.board(ch);
-  const key = gameKey(ch.id, who);
   if (!cur.finishedAt && now > cur.startedAt + RUN_LIMIT_MS)
     return { ok: false, status: 410, error: "Your hour is up, so this try counts as a loss." };
-  const played = playMove(board, await deps.store.movesGet(key), move, now);
-  if (played.stored && !cur.finishedAt) await deps.store.movesAdd(key, played.stored);
-  const live = toLive(played.g, played.log, now);
-  if (!played.justEnded || cur.finishedAt) return { ok: true, live };
-  await deps.store.challengeFinish(ch.id, slot, { won: played.g.status === "won", seconds: live.elapsed, moves: countMoves(played.g), at: now });
+  const { g, log } = await playStored(deps.store, key, board, move, now);
+  const live = toLive(g, log, now);
+  if (g.status !== "won" && g.status !== "lost") return { ok: true, live };
+  playing(deps.store).delete(key);
+  // Everything recorded comes from the stored moves, so two requests that end the game together write the same result.
+  const out = cur.finishedAt
+    ? null
+    : await deps.store.challengeFinish(ch.id, slot, { won: g.status === "won", seconds: live.elapsed, moves: countMoves(g), at: endedAt(g, log) });
+  if (!out?.ok) {
+    const view = await getChallengeView(deps.store, ch.id, now);
+    return { ok: true, live: sealed(live, view), ...(isRepeat(g, move) && view ? { challenge: view } : {}) };
+  }
   // The pot is paid by whoever sees the result first; if that fails the page or the timer tries again.
   try { await resolveChallengeStake(deps, ch.id, now); } catch (e) { console.error("stake payout failed", ch.id, e instanceof Error ? e.message : e); }
-  return { ok: true, live, challenge: (await getChallengeView(deps.store, ch.id, now)) ?? undefined };
+  const view = await getChallengeView(deps.store, ch.id, now);
+  return { ok: true, live: sealed(live, view), challenge: view ?? undefined };
 }
 
 // The creator closes a link nobody has joined. The link stops taking new players at once, and any stake is
