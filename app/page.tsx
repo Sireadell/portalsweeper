@@ -50,7 +50,7 @@ const WAYS = [
   { href: "/friends", title: "Friends", text: "Add people and send them a race." },
   { href: "/live", title: "Watch live", text: "See games being played right now." },
   { href: "/wall", title: "Collection", text: "All 500 Portals, and which ones have been cleared." },
-  { href: "/hall", title: "Past winners", text: "The fastest clears and longest streaks." },
+  { href: "/hall", title: "Winners", text: "The fastest clears and longest streaks." },
 ];
 
 export default function Home() {

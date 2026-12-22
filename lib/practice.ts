@@ -72,3 +72,6 @@ export function readStats(): PracticeStats {
 export function writeStats(s: PracticeStats): void {
   try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(s)); } catch { /* storage may be blocked, play still works */ }
 }
+
+// The salt in a link, if it is one we could have made.
+export const goodSalt = (s: unknown): string | null => (typeof s === "string" && /^[A-Za-z0-9._-]{1,80}$/.test(s) ? s : null);

@@ -361,6 +361,20 @@ describe("live duel", () => {
     boards.opponent!.revealed.forEach((r, i) => { if (r) expect(real.cells[i].mine).toBe(false); });
   });
 
+  it("runs one clock for both players, so waiting before the first tap gains nothing", async () => {
+    const env = make(file());
+    const made = await createChallenge(env.deps, { ...env.as(A), duel: true });
+    if (!made.ok) throw new Error("create");
+    const id = made.challenge.id;
+    await startChallenge(env.deps, { id, ...env.as(A) });
+    await startChallenge(env.deps, { id, ...env.as(B) });
+    env.advance(DUEL_COUNTDOWN_MS / 1000 + 20);
+    const back = await startChallenge(env.deps, { id, ...env.as(A) });
+    expect(back.ok && back.live).toMatchObject({ started: false, elapsed: 20 });
+    const first = await moveChallenge(env.deps, { id, ...env.as(B), move: { action: "reveal", idx: 0 } });
+    expect(first.ok && first.live.elapsed).toBe(20);
+  });
+
   it("does not need a countdown when it is not a duel", async () => {
     const { env, id } = await setup(file());
     expect((await startChallenge(env.deps, { id, ...env.as(A) })).ok).toBe(true);

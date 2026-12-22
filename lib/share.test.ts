@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { goodSalt } from "./practice";
 import { cardCache, cardPath, darePath, dayIsOver, formatTime, pagePath, parseShareParams, pointsLine, previewPath, shareText, shortFingerprint, xPostUrl } from "./share";
 import { addDays } from "./salt";
 import { POINTS_START, waiverActive } from "./points";
@@ -69,5 +70,21 @@ describe("share urls", () => {
       const d = addDays(POINTS_START, i);
       expect(pointsLine(d).includes("earlier day")).toBe(!waiverActive(d));
     }
+  });
+});
+
+describe("a shared unranked board", () => {
+  const p = { token: 7, date: "2026-10-20", time: 95 };
+  it("carries its salt, so the page can open that same board", () => {
+    const q = new URL("https://x.test" + pagePath(p, { salt: "abc-1", date: p.date })).searchParams;
+    expect(goodSalt(q.get("salt"))).toBe("abc-1");
+    expect(parseShareParams({ token: q.get("token"), date: q.get("date"), time: q.get("time") })).toEqual(p);
+  });
+  it("adds nothing for a ranked board or a board from another day", () => {
+    expect(pagePath(p, null)).toBe(pagePath(p));
+    expect(pagePath(p, { salt: "abc-1", date: "2026-10-19" })).toBe(pagePath(p));
+  });
+  it("turns away a salt we could not have made", () => {
+    for (const bad of [undefined, null, "", "a b", "a/b", ["a"], "x".repeat(81)]) expect(goodSalt(bad)).toBeNull();
   });
 });

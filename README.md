@@ -1,6 +1,6 @@
 # Portalsweeper: a daily Minesweeper for 500 Portal NFTs on Portaldot V3
 
-Portalsweeper is a daily puzzle game for Portaldot players. MIT licensed, with 493 tests. There are 500 Portals, each gets its own Minesweeper board every day, its traits change the rules, and clearing the board shows the Portal's art.
+Portalsweeper is a daily puzzle game for Portaldot players. MIT licensed, with 497 tests. There are 500 Portals, each gets its own Minesweeper board every day, its traits change the rules, and clearing the board shows the Portal's art.
 
 The site runs on **Portaldot mainnet**: **https://portalsweeper.sireadell.tech**
 

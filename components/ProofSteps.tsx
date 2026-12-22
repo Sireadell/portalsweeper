@@ -92,7 +92,7 @@ export default function ProofSteps() {
     <div>
       <section className={card}>
         <StepHead n={1} title="See today's fingerprint" />
-        <p className="mkp-p mt-2">Posted on Portaldot each morning. It locks in today's secret before anyone plays.</p>
+        <p className="mkp-p mt-2">Posted on Portaldot each morning. It locks in that day's secret.</p>
         {nowErr && <p className="mkp-err mt-3" role="alert">{nowErr}</p>}
         {!now && !nowErr && <p className="mkp-p mt-3">Loading…</p>}
         {now && (
@@ -164,7 +164,7 @@ export default function ProofSteps() {
             </dl>
             {(out.api.ledger || out.api.randomInfo || out.api.winner) && (
               <div className="mkp-sm mt-5">
-                <p className="mkp-h3 text-white">On the Portaldot ledger contract</p>
+                <p className="mkp-h3 text-white">On the game's public record</p>
                 <dl className="mt-2 grid gap-1">
                   {out.api.ledger && (
                     <>

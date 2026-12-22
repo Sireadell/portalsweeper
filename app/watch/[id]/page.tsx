@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { ChallengeBoards, ChallengeView } from "@/lib/challenge";
 import DuelBoards from "@/components/DuelBoards";
-import { ChallengeResult } from "@/components/ChallengeRoom";
+import { ChallengeResult, RaceBars } from "@/components/ChallengeRoom";
 import { makerVars } from "@/lib/makers";
 import { portalLabel } from "@/lib/names";
 import { PORTALDOT_MAINNET } from "@/lib/types";
@@ -63,9 +63,12 @@ function ChallengeWatch({ id }: { id: string }) {
           {boards ? (
             <DuelBoards view={view} boards={boards} me={null} progress={progress} />
           ) : (
+            <>
+            {!view.settled && <RaceBars view={view} me={null} progress={progress} />}
             <p className="mkp-none">
-              {view.settled ? "The boards are not kept after a race that was never played." : view.duel ? "The boards appear here as soon as both players are in." : "Each player picks their own time in this race, so the boards stay private until the result is in."}
+              {view.settled ? "The boards are not kept after a race that was never played." : view.duel ? "Both boards appear here once the race is over." : "Each player picks their own time in this race, so the boards stay private until the result is in."}
             </p>
+            </>
           )}
         </div>
         <p className="mt-8 flex flex-wrap gap-x-6">

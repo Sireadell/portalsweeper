@@ -55,8 +55,8 @@ export default function PracticeSetup({ value, onChange, onPlay, stats, error }:
           {CPU_LEVELS.map((l) => <button key={l.id} type="button" aria-pressed={value.cpu === l.id} onClick={() => set({ cpu: l.id })}>{RIVAL[l.id][0]}</button>)}
         </div>
       </Group>
-      <Group title="Rules" line={TWIST_LINE[value.twist]}>
-        <div className="mkp-seg mkp-seg-4" role="group" aria-label="Rules">
+      <Group title="Twist" line={TWIST_LINE[value.twist]}>
+        <div className="mkp-seg mkp-seg-4" role="group" aria-label="Twist">
           {TWISTS.map((t) => <button key={t.id} type="button" aria-pressed={value.twist === t.id} onClick={() => set({ twist: t.id })}>{t.name}</button>)}
         </div>
       </Group>

@@ -81,7 +81,7 @@ export default function RevealWall() {
   return (
     <>
       <h1 className="mkp-h1">Collection</h1>
-      <p className="mkp-lead">500 Portals, each covered in its maker&apos;s material. When somebody clears a Portal&apos;s daily board, the cover comes off here. Tap one to try it.</p>
+      <p className="mkp-lead">500 Portals, each covered in its maker&apos;s material. When somebody clears a Portal&apos;s daily board, the cover comes off here. Portal of the day clears don&apos;t count. Tap one to try it.</p>
 
       <div role="status">
         {wallErr ? (

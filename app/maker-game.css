@@ -361,7 +361,7 @@ body[data-playing] .page > .mkg { order: -1; }
   .mkg-tile.is-lifting::after { opacity: 1; }
   .mkg-startword { font-size: 0.6em; letter-spacing: -0.03em; color: #2A1A10; }
 .mkg-tile.is-nudge { z-index: 4; }
-.mkg-tile.is-nudge::after { animation: mkg-nudge 0.45s ease-out 2; }
+.mkg-tile.is-nudge::after { animation: none; }
 /* a number tapped too early lights up the covered tiles it counts */
 .mkg-tile.is-flash::before { background-image: linear-gradient(rgba(255, 253, 244, 0.72), rgba(255, 253, 244, 0.72)), var(--mk-tile); background-size: 100%, calc(var(--span) * 100%); background-position: 0 0, var(--px) var(--py); }
 /* the answer is slow: a small turning mark on the tile */

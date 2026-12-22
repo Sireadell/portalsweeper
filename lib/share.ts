@@ -21,8 +21,9 @@ export function cardPath(p: ShareParams): string {
   return `/api/share?${qs(p)}`;
 }
 
-export function pagePath(p: ShareParams): string {
-  return `/s?${qs(p)}`;
+// With the salt of an unranked board, the page can offer that very board. A ranked board has none to give.
+export function pagePath(p: ShareParams, r?: Replay | null): string {
+  return `/s?${qs(p)}${r && r.date === p.date ? `&salt=${encodeURIComponent(r.salt)}` : ""}`;
 }
 
 const SECOND_MS = 1000;
@@ -99,7 +100,7 @@ const EARLIER_CLEAR_FROM = "2026-12-23";
 export function pointsLine(date: string): string {
   const at = new Date(Date.parse(`${date}T24:00:00Z`)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const need = date >= EARLIER_CLEAR_FROM ? " You also need a ranked clear from an earlier day." : "";
-  return `The 30 fastest today earn points, added after ${at}.${need}`;
+  return `The 30 fastest today earn points, added after midnight UTC (${at} your time).${need}`;
 }
 
 export function shortFingerprint(commit: string): string {

@@ -45,10 +45,11 @@ export async function GET(req: Request) {
     const stake = await stakeFor(deps(), id);
     const progress = challenge.status === "playing" || challenge.settled ? await challengeProgress(deps(), id).catch(() => undefined) : undefined;
     const wantBoards = new URL(req.url).searchParams.get("boards") === "1";
-    // Open tiles show which tiles are safe, so they are shared only in a live duel (watching is the point) or after the result is in.
-    const boards = wantBoards && (challenge.settled || (challenge.duel && challenge.status === "playing")) ? await challengeBoards(deps(), id).catch(() => undefined) : undefined;
+    // Open tiles show which tiles are safe, so nobody gets them until the result is in.
+    const boards = wantBoards && challenge.settled ? await challengeBoards(deps(), id).catch(() => undefined) : undefined;
     return NextResponse.json({ challenge, meta: { id: meta.id, name: meta.name, image: meta.image }, ...(progress ? { progress } : {}), ...(boards ? { boards } : {}), ...(stake ? { stake } : {}) }, { headers: NO_STORE });
-  } catch {
+  } catch (e) {
+    console.error("challenge load failed", e);
     return NextResponse.json({ error: "Could not load that challenge." }, { status: 500 });
   }
 }
@@ -89,7 +90,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ live: out.live, challenge: out.challenge, ...(stake ? { stake } : {}) }, { headers: NO_STORE });
     }
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
-  } catch {
+  } catch (e) {
+    console.error("challenge request failed", b.action, e);
     return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });
   }
 }

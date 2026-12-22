@@ -26,6 +26,7 @@ type Props = {
   share?: ShareParams | null;
   place?: number | null; // ranked only: the place the server gave this clear
   cleared?: number; // after a loss: how much of the board was open, 0 to 100
+  raceOver?: boolean; // a friend race with a result: nobody is still playing it
   replay?: Replay | null; // unranked only: what a friend needs to get this same board
 };
 
@@ -65,7 +66,7 @@ function Won({ meta, secs, moves, mode, onAgain, rules, size, bestNote, share, p
           {mode === "cotd" && <p className="mkr-line">{pointsLine(share?.date ?? new Date().toISOString().slice(0, 10))}</p>}
           {bestNote && <p className="mkr-best" data-testid="best-note">{bestNote}</p>}
 
-          {share && <ShareButton params={share} />}
+          {share && <ShareButton params={share} replay={free ? replay : null} />}
           <div className="mkr-pair">
             {free && replay
               ? <DareButton token={meta.id} replay={replay} seconds={secs} />
@@ -96,11 +97,11 @@ function traitList(meta: PortalMeta, rules: string[]): { k: string; v: string }[
 }
 
 // The board with the mine stays in view above this, so it is short.
-function Lost({ meta, mode, onAgain, cleared }: Props) {
+function Lost({ meta, mode, onAgain, cleared, raceOver }: Props) {
   const free = mode === "practice" || mode === "cotd-free";
   const next = untilTomorrow();
   const line =
-    mode === "challenge" ? "That was your one try. If your friend clears it, they win."
+    mode === "challenge" ? `That was your one try.${raceOver ? "" : " If your friend clears it, they win."}`
       : mode === "cotd" ? `That was today's ranked try. Next one in ${next}.`
         : mode === "daily" ? `That was today's try. ${portalLabel(meta.id)} gets a new board in ${next}.`
           : "This board is free, so play as many as you like.";

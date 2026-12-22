@@ -4,7 +4,7 @@ import { PORTAL_SUPPLY } from "@/lib/types";
 import CotdCard from "@/components/CotdCard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Past winners", description: "Fastest clears of the Portal of the day, most boards cleared and longest daily streaks." };
+export const metadata = { title: "Winners", description: "Fastest clears of the Portal of the day, most boards cleared and longest daily streaks." };
 
 const time = (s: number | null) => (s === null ? "-" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`);
 
@@ -57,7 +57,7 @@ export default async function HallPage() {
   return (
     <main className="mkp">
       <div className="mkp-in">
-        <h1 className="mkp-h1">Past winners</h1>
+        <h1 className="mkp-h1">Winners</h1>
         <p className="mkp-lead">The fastest clears today, and the Portals with the best records. A record belongs to the Portal, so it goes with it if the Portal is sold.</p>
         <div className="mt-8"><CotdCard hideActions /></div>
         <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-2">

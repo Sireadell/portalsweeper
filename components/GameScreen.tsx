@@ -41,6 +41,11 @@ function toResume(b: BoardT, mode: Mode, ranked: boolean): SavedGame | null {
   // A link to one exact board opens that board, not the one left behind.
   return g.board.commit === b.commit || !new URLSearchParams(window.location.search).has("salt") ? g : null;
 }
+// Whether today's unranked board was left half played, so its button can say Continue.
+export function unfinishedFree(tokenId: number): boolean {
+  const g = resumed ? null : readSavedGame();
+  return g?.mode === "cotd-free" && g.board.tokenId === tokenId;
+}
 // The Portal of an unfinished practice game, so a page opened without a number can go straight back to it.
 export function unfinishedPractice(): number | null {
   const g = resumed ? null : readSavedGame();
@@ -49,7 +54,7 @@ export function unfinishedPractice(): number | null {
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export default function GameScreen({
-  meta, board: boardProp, mode, onAgain, onFinish, footer, live, remote, preset, lock, onBack, replay, place,
+  meta, board: boardProp, mode, onAgain, onFinish, footer, live, remote, preset, lock, clockFrom, raceOver, onBack, replay, place,
 }: {
   meta: PortalMeta; board: BoardT; mode: Mode; onAgain?: () => void; address?: string | null;
   onFinish?: (r: { won: boolean; seconds: number; moves: number; moveList?: Move[] }) => void; footer?: React.ReactNode;
@@ -59,6 +64,9 @@ export default function GameScreen({
   preset?: { twist: TwistId; cpu: CpuLevel };
   // A live duel holds the board shut until both players are in and the countdown ends.
   lock?: { text: string; sub?: string } | null;
+  // A live duel starts for both players at this moment (in this browser's time), whoever taps first.
+  clockFrom?: number | null;
+  raceOver?: boolean; // both players are done, so the race has a result
   // Where the back arrow goes. Without it, back is the page the player came from.
   onBack?: () => void;
   replay?: { salt: string; date: string } | null; // unranked boards: lets the player send this exact board to a friend
@@ -80,6 +88,7 @@ export default function GameScreen({
   };
   const [state, setState] = useState<GameState>(fresh);
   const [net, setNet] = useState<NetState>("ok");
+  const [movedStart, setMovedStart] = useState(false); // the first tap landed away from the marked tile
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -106,6 +115,7 @@ export default function GameScreen({
   const storeKey = `portalsweeper:${meta.id}:${date}`;
 
   useEffect(() => {
+    setMovedStart(false);
     setState(fresh());
     truth.current = live ?? null;
     setSaved(null);
@@ -130,6 +140,7 @@ export default function GameScreen({
     if (m.action === "reveal") {
       const at = s.startedAt === null && board.start !== undefined ? board.start : m.idx;
       if (waiting.has(at) || (s.startedAt !== null && s.flagged[at])) return;
+      if (at !== m.idx) setMovedStart(true);
       tiles = [at];
     } else if (m.action === "chord") {
       tiles = chordTargets(s, m.idx, board.cols, board.rows);
@@ -175,7 +186,11 @@ export default function GameScreen({
     }
   }, [board]);
   const isRemote = !!remote;
-  const onReveal = useCallback((i: number) => (isRemote ? send({ action: "reveal", idx: i }) : setState((s) => reveal(board, s, i))), [isRemote, send, board]);
+  const onReveal = useCallback((i: number) => {
+    if (isRemote) return void send({ action: "reveal", idx: i });
+    if (stateRef.current.startedAt === null && board.start !== undefined && i !== board.start && isFairDay(board.date)) setMovedStart(true);
+    setState((s) => reveal(board, s, i));
+  }, [isRemote, send, board]);
   const onFlag = useCallback((i: number) => (isRemote ? send({ action: "flag", idx: i }) : setState((s) => flag(s, i))), [isRemote, send]);
   const onChord = useCallback((i: number) => (isRemote ? send({ action: "chord", idx: i }) : setState((s) => chord(board, s, i))), [isRemote, send, board]);
 
@@ -304,7 +319,7 @@ export default function GameScreen({
       const prev = Number(localStorage.getItem(key));
       if (!prev || secs < prev) {
         localStorage.setItem(key, String(secs));
-        setBestNote(prev ? `New personal best! ${fmt(prev - secs)} faster than before.` : "That is your first time on this board size. Beat it next round.");
+        setBestNote(prev ? `New personal best! ${fmt(prev - secs)} faster than before.` : mode === "practice" || mode === "cotd-free" ? "That is your first time on this board size. Beat it next round." : null);
       } else {
         setBestNote(`Your best on this board size is ${fmt(prev)}. ${fmt(secs - prev)} to beat.`);
       }
@@ -370,7 +385,9 @@ export default function GameScreen({
           : mode === "challenge" ? "Race with a friend, same board for both of you"
             : "Practice board, not ranked";
   const did = (a: Move["action"]) => state.g.moves.filter((m) => m.action === a).length;
-  const tip = tipsDone || state.status !== "playing" ? null
+  const tip = state.status !== "playing" ? null
+    : movedStart && state.g.moves.length === 1 ? "We opened the marked tile for you. It's always safe."
+    : tipsDone ? null
     : did("flag") ? (did("chord") || twist.noChord ? null : "Flagged all its mines? Tap the number to open the rest.")
       : did("reveal") < 3 ? `A number counts the mines touching it.${board.start !== undefined && isFairDay(board.date) ? " You never have to guess." : ""}`
         : twist.noFlags ? null
@@ -393,8 +410,8 @@ export default function GameScreen({
   );
   const slimBars = bars(true);
   const clock = (named: boolean) => (
-    <Ticking on={state.status === "playing"}>{() => {
-      const t = fmt(view ? seconds(view) : saved!.seconds);
+    <Ticking on={state.status === "playing" || (clockFrom != null && !done)}>{() => {
+      const t = fmt(!view ? saved!.seconds : clockFrom != null && !done ? Math.max(0, Math.floor((Date.now() - clockFrom) / 1000)) : seconds(view));
       return <b role={named ? "timer" : undefined} aria-label={named ? `Time: ${t}` : undefined}>{t}</b>;
     }}</Ticking>
   );
@@ -492,7 +509,7 @@ export default function GameScreen({
             {net === "retrying" ? <p role="alert">Reconnecting. Your game is saved. The clock is still running.</p>
               : net === "refused" ? <p role="alert">That move did not count. Refresh the page to carry on.</p>
               : giftNote ? <p role="status">Free flag. This one is a mine.</p>
-              : state.status === "lost" && state.g.board.sealed ? <p>{mode === "challenge" ? "The other mines stay hidden while your friend can still play this board." : "The other mines stay hidden until the day ends, because everyone plays this board."}</p>
+              : state.status === "lost" && state.g.board.sealed && !raceOver ? <p>{mode === "challenge" ? "The other mines stay hidden while your friend can still play this board." : "The other mines stay hidden until the day ends, because everyone plays this board."}</p>
                 : state.status === "lost" ? <p>You hit a mine.</p>
                 : over || lock ? null
                   : state.status === "idle" ? <><p className="mkg-say-start">{board.start !== undefined ? <>{tap} the marked tile to start</> : <>{tap} any tile to start</>}</p><RuleBanner board={board} /></>
@@ -517,7 +534,7 @@ export default function GameScreen({
           <div ref={resultRef} className="mkg-result">
             <Outcome meta={meta} won={finished.won} secs={finished.seconds} moves={finished.moves} mode={mode} onAgain={onAgain}
               rules={board.rules.map((r) => `${r.trait}: ${r.value}`)} size={`${board.cols} by ${board.rows}`} bestNote={saved ? null : bestNote}
-              cleared={cleared} place={place} replay={finished.won && !saved && !remote && board.commit === boardProp.commit ? replay : null}
+              cleared={cleared} raceOver={raceOver} place={place} replay={finished.won && !saved && !remote && board.commit === boardProp.commit ? replay : null}
               share={finished.won && mode !== "challenge" ? { token: meta.id, date, time: Math.round(finished.seconds) } : null} />
             {finished.won && !saved && isHardcore(twistId) && <p className="mt-3"><span className="hardcore-badge">Hardcore</span> <span className="text-[13px] text-text2">Cleared with no help.</span></p>}
             {finished.won && mode !== "practice" && mode !== "cotd-free" && mode !== "challenge" && <ProofBadge date={date} token={meta.id} commit={board.commit} />}

@@ -213,6 +213,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
       setFailed(j.error ?? "Could not play that move.");
       throw new Error(j.error);
     }
+    setFailed(null);
     if (j.challenge) setView(j.challenge);
     if (j.stake) setStake(j.stake);
     const lv = j.live as LiveState;
@@ -262,7 +263,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
   if (game)
     return (
       <main className="page">
-        <GameScreen meta={game.meta} board={game.board} live={game.live} remote={move} mode="challenge" preset={{ twist: "classic", cpu: "off" }} address={address} footer={footer} lock={duelLock} onBack={() => setGame(null)} />
+        <GameScreen meta={game.meta} board={game.board} live={game.live} remote={move} mode="challenge" raceOver={!!view?.settled} clockFrom={view?.duel && view.goAt !== null ? view.goAt - skew.current : null} preset={{ twist: "classic", cpu: "off" }} address={address} footer={footer} lock={duelLock} onBack={() => setGame(null)} />
       </main>
     );
 
@@ -354,12 +355,12 @@ export default function ChallengeRoom({ id }: { id: string }) {
                       <button type="button" className={`${linkFirst ? "mkp-btn2" : "mkp-btn"} mkp-wide`} onClick={start} disabled={signing}>
                         {signing ? "Check your wallet…" : mine ? "Get back to my board" : iAmCreator ? (view.duel ? "I'm ready" : "Start my try") : "Accept and race"}
                       </button>
-                      <p className="mkp-sm mt-3">You get one try. Your wallet signs a short message, free. The clock starts at your first tap and keeps running if you leave.</p>
+                      <p className="mkp-sm mt-3">You get one try. Your wallet signs a short message, free. {view.duel ? "The clock starts for both of you when the countdown ends." : "The clock starts at your first tap and keeps running if you leave."}</p>
                     </>
                   )}
                   {msg && <p className="mkp-err mt-3" role="alert">{msg}</p>}
                 </div>
-                {boards && view.duel && view.players.some((p) => p.joined) ? <div className="mkp-sec"><DuelBoards view={view} boards={boards} me={me} progress={progress} /></div> : <Seats view={view} me={me} />}
+                {boards && view.duel && view.players.some((p) => p.joined) ? <div className="mkp-sec"><DuelBoards view={view} boards={boards} me={me} progress={progress} /></div> : <><Seats view={view} me={me} />{view.duel && !view.settled && <RaceBars view={view} me={me} progress={progress} />}</>}
                 {!linkFirst && <details className="mkp-more"><summary>{view.status === "open" ? "Race link and code" : "Links for this race"}</summary><div><InviteLink id={id} duel={view.duel} onSent={() => setSent(true)} /></div></details>}
                 {iAmCreator && view.status === "open" && (
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -456,7 +457,7 @@ function Seats({ view, me }: { view: View; me: string | null }) {
 }
 
 // Shown under the board while playing, and once the result is in.
-function RaceBars({ view, me, progress }: { view: View; me: string | null; progress: Progress | null }) {
+export function RaceBars({ view, me, progress }: { view: View; me: string | null; progress: Progress | null }) {
   if (!progress || !view.players.every((p) => p.joined)) return null;
   const rows = view.players.map((p) => {
     const pct = progress[p.role] ?? 0;
@@ -481,10 +482,10 @@ function RaceBars({ view, me, progress }: { view: View; me: string | null; progr
 function ChallengeStatus({ view, me, failed, stake, progress, boards }: { view: View; me: string | null; failed: string | null; stake: Stake | null; progress: Progress | null; boards: ChallengeBoards | null }) {
   return (
     <section className="mkp-embed space-y-4" style={makerVars(view.tokenId)} role="status" aria-live="polite">
-      {failed ? (
-        <p className="mkp-err">{failed}</p>
-      ) : view.settled ? (
+      {view.settled ? (
         <ChallengeResult view={view} me={me} stake={stake} compact />
+      ) : failed ? (
+        <p className="mkp-err">{failed}</p>
       ) : view.players.some((p) => p.wallet === me && p.finished) ? (
         <p className="mkp-p"><b>Waiting for the other player to finish.</b> The result shows here by itself.</p>
       ) : (

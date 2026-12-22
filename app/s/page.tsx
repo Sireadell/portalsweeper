@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { makerOf } from "@/lib/makers";
 import { verifyPath } from "@/lib/proofBadge";
-import { coverQuestion, dayIsOver, formatTime, makerInText, parseShareParams, previewPath } from "@/lib/share";
+import { goodSalt } from "@/lib/practice";
+import { coverQuestion, darePath, dayIsOver, formatTime, makerInText, parseShareParams, previewPath } from "@/lib/share";
 
-type SP = Promise<{ token?: string; date?: string; time?: string }>;
+type SP = Promise<{ token?: string; date?: string; time?: string; salt?: string }>;
 
 const ORIGIN = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portalsweeper.sireadell.tech";
 
@@ -28,7 +29,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 }
 
 export default async function SharePage({ searchParams }: { searchParams: SP }) {
-  const p = parseShareParams(await searchParams);
+  const q = await searchParams;
+  const p = parseShareParams(q);
   if (!p) {
     return (
       <main className="page-narrow mkr-shared">
@@ -41,6 +43,7 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
   const open = dayIsOver(p.date);
   const maker = makerOf(p.token);
   const time = formatTime(p.time);
+  const salt = goodSalt(q.salt);
   // Colours only: the person's picture is never named on this page while the Portal is still covered.
   const colours = { "--mk-bg": maker.bg, "--mk-accent": maker.accent, "--mk-ink": maker.accentInk } as React.CSSProperties;
   return (
@@ -54,7 +57,14 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
           ? "All 500 Portals have someone inside. Clear a board to see who you get."
           : "The picture stays covered until midnight UTC, so clear the board to see for yourself."}
       </p>
-      <Link className="mkr-btn mkr-first" href={`/try?id=${p.token}`}>Play Portal #{p.token}</Link>
+      {salt ? (
+        <Link className="mkr-btn mkr-first" href={darePath(p.token, { salt, date: p.date }, p.time)}>Beat {time} on this board</Link>
+      ) : (
+        <>
+          <Link className="mkr-btn mkr-first" href={`/try?id=${p.token}`}>Play Portal #{p.token}</Link>
+          <p className="mkr-small">You get a new board of your own, not the one in the picture.</p>
+        </>
+      )}
       <div className="mkr-links">
         <Link href="/">Today&apos;s Portal</Link>
         <Link href={verifyPath(p.date, p.token)}>Check this board</Link>

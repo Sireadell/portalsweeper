@@ -32,12 +32,13 @@ function apply(s: G.GameState, m: G.Move): G.GameState {
   return G.chord(s, m.idx);
 }
 
-// Server seconds from the first reveal to the end (or to now while the game runs), to a tenth.
-export function liveSeconds(log: StoredMove[], g: G.GameState, now: number): number {
-  const first = log.find((m) => m.action === "reveal");
-  if (!first) return 0;
+// Server seconds from the first reveal to the end (or to now while the game runs), to a tenth. A live race passes
+// `from`, the moment it started for both players, so waiting before the first tap costs time.
+export function liveSeconds(log: StoredMove[], g: G.GameState, now: number, from?: number): number {
+  const start = from ?? log.find((m) => m.action === "reveal")?.t;
+  if (start === undefined) return 0;
   const end = over(g) ? endedAt(g, log) : now;
-  return Math.round(Math.max(0, end - first.t) / 100) / 10;
+  return Math.round(Math.max(0, end - start) / 100) / 10;
 }
 
 // Does this move match move number k of the game? The first tap of a fair board is kept as the marked tile, wherever
@@ -71,7 +72,7 @@ export function endedAt(g: G.GameState, log: StoredMove[]): number {
   return log[log.length - 1].t;
 }
 
-export function toLive(g: G.GameState, log: StoredMove[], now: number): LiveState {
+export function toLive(g: G.GameState, log: StoredMove[], now: number, from?: number): LiveState {
   return {
     board: over(g) ? g.board : maskBoard(g.board, g.revealed),
     revealed: g.revealed,
@@ -82,7 +83,7 @@ export function toLive(g: G.GameState, log: StoredMove[], now: number): LiveStat
     started: g.started,
     hit: g.hit,
     moves: g.moves,
-    elapsed: liveSeconds(log, g, now),
+    elapsed: liveSeconds(log, g, now, from),
   };
 }
 

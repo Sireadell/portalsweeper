@@ -6,6 +6,7 @@ import { PORTAL_SUPPLY } from "@/lib/types";
 import { portalFromQuery } from "@/lib/names";
 import { generateBoard, getPortalMeta } from "@/components/deps";
 import { todayUTC } from "@/components/dailySalt";
+import { goodSalt } from "@/lib/practice";
 import GameScreen from "@/components/GameScreen";
 import BoardSkeleton from "@/components/BoardSkeleton";
 
@@ -15,7 +16,6 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "
 
 // What a link may ask for. Anything that does not look right is dropped, and all of it is only ever used as text.
 type Round = { meta: PortalMeta; salt: string; date: string; beat: number | null; run: number };
-const goodSalt = (s: string | null) => (s && /^[A-Za-z0-9._-]{1,80}$/.test(s) ? s : null);
 function goodDate(s: string | null): string | null {
   if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s) || s > todayUTC()) return null;
   const t = Date.parse(`${s}T00:00:00Z`);

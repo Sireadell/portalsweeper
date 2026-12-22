@@ -4,7 +4,7 @@ import { cardPath, darePath, dareText, dayIsOver, makerInText, pagePath, shareTe
 
 // Share the win. Where the device has its own share sheet the picture goes straight into it, otherwise the link is
 // copied. Post on X, Copy link and Save picture sit underneath.
-export default function ShareButton({ params }: { params: ShareParams; name?: string; cols?: number; rows?: number }) {
+export default function ShareButton({ params, replay }: { params: ShareParams; replay?: Replay | null; name?: string; cols?: number; rows?: number }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const card = useRef<Promise<File> | null>(null);
@@ -25,7 +25,7 @@ export default function ShareButton({ params }: { params: ShareParams; name?: st
     void getCard().catch(() => { /* asked for again on the tap */ });
   }, [token, date, time]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const link = () => window.location.origin + pagePath(params);
+  const link = () => window.location.origin + pagePath(params, replay);
 
   async function copy() {
     setNote((await copied(link())) ? "Link copied. Paste it anywhere and the picture shows up." : link());

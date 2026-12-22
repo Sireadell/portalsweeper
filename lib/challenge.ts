@@ -295,7 +295,7 @@ export async function startChallenge(
     if (seats.creator && seats.opponent) await deps.store.challengeUpdate(ch.id, { goAt: now + DUEL_COUNTDOWN_MS });
   }
   const [board, log, view] = await Promise.all([deps.board(ch), loadLog(deps.store, gameKey(ch.id, who)), getChallengeView(deps.store, ch.id, now)]);
-  const live = toLive(replayLog(board, log), log, now);
+  const live = toLive(replayLog(board, log), log, now, view?.duel ? view.goAt ?? undefined : undefined);
   return { ok: true, slot, live: sealed(live, view), challenge: view! };
 }
 
@@ -332,7 +332,7 @@ export async function moveChallenge(
   if (!cur.finishedAt && now > cur.startedAt + RUN_LIMIT_MS)
     return { ok: false, status: 410, error: "Your hour is up, so this try counts as a loss." };
   const { g, log } = await playStored(deps.store, key, board, move, now);
-  const live = toLive(g, log, now);
+  const live = toLive(g, log, now, ch.duel ? ch.goAt ?? undefined : undefined);
   if (g.status !== "won" && g.status !== "lost") return { ok: true, live };
   playing(deps.store).delete(key);
   // Everything recorded comes from the stored moves, so two requests that end the game together write the same result.
@@ -377,8 +377,8 @@ export async function cancelChallenge(
 
 // What each player has opened so far, for the side-by-side view and the watch link. Only tiles that are
 // already open or flagged, never a mine or a number, and a player's final mine is not shown until the
-// result is settled. Open tiles of the other player do show which tiles are safe, which is the point of
-// watching a race.
+// result is settled. Open tiles show which tiles are safe, so callers share these only once the race is
+// settled. Until then everyone sees how far each player is, and nothing else.
 export type SeatBoard = { cols: number; rows: number; revealed: boolean[]; flagged: boolean[]; state: "waiting" | "playing" | "won" | "lost" };
 export type ChallengeBoards = Partial<Record<ChallengeSlot, SeatBoard>>;
 export async function challengeBoards(deps: ChallengeDeps, id: string): Promise<ChallengeBoards> {

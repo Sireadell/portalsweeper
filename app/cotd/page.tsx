@@ -6,7 +6,7 @@ import type { Move } from "@/lib/game";
 import type { LiveState } from "@/lib/live";
 import { useWallet } from "@/components/useWallet";
 import { signText } from "@/components/signing";
-import GameScreen from "@/components/GameScreen";
+import GameScreen, { unfinishedFree } from "@/components/GameScreen";
 import { AfterTry, CoverBoard, FastestToday, Yesterday, coverQuestion, fmtTime, ordinal, useCotd, useTimeLeft } from "@/components/CotdCard";
 import { broadcastMessage, cotdMessage } from "@/lib/cotd-message";
 import { todayUTC } from "@/components/dailySalt";
@@ -142,6 +142,10 @@ export default function CotdPage() {
     return live;
   }
 
+  // Read after the page is up: the saved game lives in this browser only.
+  const [halfDone, setHalfDone] = useState(false);
+  useEffect(() => { if (data) setHalfDone(unfinishedFree(data.tokenId)); }, [data, free]);
+
   const footer = result && (
     <section className="mkh-note" role="status">
       {"error" in result ? (
@@ -154,12 +158,12 @@ export default function CotdPage() {
               ? <>You hold the top time today. </>
               : <>Top time today is {Math.floor(result.top / 60)}:{String(Math.floor(result.top % 60)).padStart(2, "0")}, you were {Math.max(0, Math.round(result.mine - result.top))}s behind. </>
           )}
-          <Link href="/hall">See past winners</Link>
+          <Link href="/hall">See winners</Link>
         </p>
       ) : (
         <p>
           Your ranked try is used. Come back for tomorrow's Portal.{" "}
-          <Link href="/hall">See past winners</Link>
+          <Link href="/hall">See winners</Link>
         </p>
       )}
     </section>
@@ -194,7 +198,7 @@ export default function CotdPage() {
                 <p className="mkh-line">{portal}. {left && `${left} left.`}</p>
                 {!address ? (
                   <>
-                    <button className="mkh-btn" onClick={startFree} disabled={opening}>{opening ? "Opening the board" : "Play"}</button>
+                    <button className="mkh-btn" onClick={startFree} disabled={opening}>{opening ? "Opening the board" : halfDone ? "Continue" : "Play"}</button>
                     <p className="mkh-small mkh-under">Free, no wallet. Not ranked.</p>
                     <button className="mkh-btn mkh-btn-q" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet" : "Connect for the ranked try"}</button>
                     {error && <p className="mkh-err" role="alert">{error}</p>}
@@ -209,7 +213,7 @@ export default function CotdPage() {
                       {phase === "signing" ? "Check your wallet" : checking ? "One moment" : mine?.started ? "Continue my try" : "Play my ranked try"}
                     </button>
                     <p className="mkh-small mkh-under">{mine?.started ? "Your clock runs from your first tap, even while you're away." : "One try a day. The clock starts on your first tap."}</p>
-                    {!mine?.started && <button className="mkh-btn mkh-btn-q" onClick={startFree} disabled={opening || phase === "signing"}>Practice first</button>}
+                    {!mine?.started && <button className="mkh-btn mkh-btn-q" onClick={startFree} disabled={opening || phase === "signing"}>{halfDone ? "Continue practice" : "Practice first"}</button>}
                     <p className="mkh-small">Your wallet may ask you to sign a short message. It&apos;s free and moves no money.</p>
                   </>
                 )}
@@ -220,7 +224,7 @@ export default function CotdPage() {
             {!done && (
               <ul className="mkh-facts">
                 {fair && <li><b>No guessing.</b> Dig the marked tile first. From there you can always work out a safe one.</li>}
-                {fair && <li><b>Everyone gets the same board.</b> The ranked one isn&apos;t the practice one, so practice won&apos;t give it away.</li>}
+                {fair && <li><b>Everyone gets the same board, sometimes mirrored.</b> The ranked one isn&apos;t the practice one, so practice won&apos;t give it away.</li>}
                 <li><b>You can leave and come back.</b> The clock keeps running once you&apos;ve dug a tile.</li>
                 <li><b>The 30 fastest clears can earn points.</b> They&apos;re added after the day ends. <Link href="/shard">How points work</Link></li>
               </ul>
@@ -230,7 +234,7 @@ export default function CotdPage() {
           <aside className="mkh-side">
             <FastestToday data={data} count={10} />
             <Yesterday data={data} />
-            <p className="mkh-small"><Link href="/hall">Past winners</Link> <Link href="/try">Try any other Portal</Link></p>
+            <p className="mkh-small"><Link href="/hall">Winners</Link> <Link href="/try">Try any other Portal</Link></p>
           </aside>
         </div>
       </main>
@@ -265,7 +269,7 @@ export default function CotdPage() {
         </p>
       )}
       {phase === "playing" && game && (
-        <GameScreen meta={game.meta} board={game.board} live={game.live} remote={move} mode="cotd" preset={{ twist: "classic", cpu: "off" }} address={address} footer={footer} place={result && "rank" in result ? result.rank : null} />
+        <GameScreen meta={game.meta} board={game.board} live={game.live} remote={move} mode="cotd" preset={{ twist: "classic", cpu: "off" }} address={address} footer={<>{footer}<FastestToday data={data} /></>} place={result && "rank" in result ? result.rank : null} />
       )}
     </main>
   );

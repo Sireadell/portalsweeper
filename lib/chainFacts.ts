@@ -46,12 +46,12 @@ export async function chainFacts(): Promise<{ at: number; head: number | null; f
       state: "live",
       value: ledger && ledgerCode
         ? `The DailyLedger contract at ${ledger} is deployed and live (${ledgerCode} bytes of code on chain). Each day's fingerprint is written to it when that day's Portal is awarded. ${ledgerEntries && ledgerEntries.count ? `${ledgerEntries.count} ${ledgerEntries.count === 1 ? "entry" : "entries"} in the last two weeks, the latest for ${ledgerEntries.latest}.` : "No recent entries found just now."}`
-        : "Posted as a plain note from the game wallet. The ledger contract is not switched on yet.",
+        : "Posted as a plain note from the game wallet. The game's own public record is not switched on yet.",
       how: "Open /verify, pick a Portal and a finished day, and your browser rebuilds the board and compares.",
     },
     {
       key: "ledger",
-      label: "A public ledger contract checks the secret",
+      label: "A public record on the chain checks the secret",
       state: ledger && ledgerCode ? "live" : "waiting",
       value: ledger && ledgerCode ? `Contract ${ledger}. Anyone can send it a day's secret and it refuses a wrong one.` : "Written, tested and open source in the repo. Not deployed yet.",
       how: "Read contracts/DailyLedger.sol in the repo. It is MIT licensed.",
@@ -67,14 +67,14 @@ export async function chainFacts(): Promise<{ at: number; head: number | null; f
       key: "names",
       label: "Players can show a Portaldot identity name",
       state: names !== null ? "live" : "waiting",
-      value: names !== null ? `Reads the identity pallet. ${names} names are set on the chain today.` : "Could not read names just now.",
+      value: names !== null ? `${names} wallets have set a name on Portaldot so far.` : "Could not read names just now.",
       how: "The game can read names that wallets have set on Portaldot. The live list shows a player's name when they have set one, and a short address when they have not.",
     },
     {
       key: "shard",
       label: "A Shard token for the daily winner",
       state: shardId ? "live" : "waiting",
-      value: shardId ? `Asset ${shardId} on the chain's Assets pallet, readable as a normal token.` : "Planned. Needs a small deposit of test coins to create.",
+      value: shardId ? `Asset ${shardId} on Portaldot, readable as a normal token.` : "Planned. Needs a small deposit of test coins to create.",
       how: "Look up the asset in the chain explorer.",
     },
   ];
