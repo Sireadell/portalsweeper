@@ -22,6 +22,6 @@ export function proofBadge(p: ProofBadgeInput): ProofBadge {
     headline: "Board fixed before play",
     detail: p.posted
       ? "This day's fingerprint was posted on Portaldot before the day ended, so the board could not be changed after you played."
-      : "This day's fingerprint is set. It has not been posted on Portaldot yet, so for now only our server vouches for it.",
+      : "This day's fingerprint is set. It has not been posted on Portaldot yet.",
   };
 }

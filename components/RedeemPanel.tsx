@@ -96,7 +96,7 @@ export default function RedeemPanel() {
             ? "Could not read your points just now. Try again in a moment."
             : `You have ${fmt(have)} points. You need ${fmt(price)}.`
           : closed
-            ? "Swapping points for a Portal isn't open yet."
+            ? "Swapping opens soon."
           : full
             ? `Today's limit of ${info?.redeemsPerDay} redeems is used up. Try after midnight UTC.`
             : valid
@@ -138,7 +138,7 @@ export default function RedeemPanel() {
       <section className="mkp-sec" aria-label="Swap points for a Portal">
         <h2 className="mkp-h2">Swap {fmt(price)} points for a Portal</h2>
         {closed ? (
-          <p className="mkp-none">Swapping points for a Portal isn&apos;t open yet.</p>
+          <p className="mkp-none">Swapping opens soon.</p>
         ) : !info ? (
           <p className="mkp-none" role="status">{loadFailed ? "Could not check this just now. Refresh to try again." : "Checking…"}</p>
         ) : (

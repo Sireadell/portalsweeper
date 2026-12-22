@@ -39,9 +39,8 @@ function Won({ meta, secs, moves, mode, onAgain, rules, size, bestNote, share, p
   const maker = makerOf(meta.id);
   const free = mode === "practice" || mode === "cotd-free";
   const note =
-    mode === "practice" ? "This one was not ranked."
-      : mode === "cotd-free" ? "This one was not ranked."
-        : mode === "challenge" ? "The faster clear wins the race."
+    mode === "practice" || mode === "cotd-free" ? "Play for Points on the Daily Board."
+      : mode === "challenge" ? "The faster clear wins the race."
           : `The next board opens in ${untilTomorrow()}.`;
   const again = mode === "cotd-free" ? "Play it again" : "Next Board";
   return (

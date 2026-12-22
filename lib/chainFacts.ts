@@ -12,7 +12,7 @@ async function safe<T>(f: () => Promise<T>): Promise<T | null> {
   }
 }
 
-// What the game uses on Portaldot right now, each read straight from the chain. Anything not switched on yet says so.
+// What the game uses on Portaldot right now, each read straight from the chain.
 export async function chainFacts(): Promise<{ at: number; head: number | null; facts: Fact[] }> {
   const api = await safe(() => getApi());
   const pub = publicClient();
@@ -46,7 +46,7 @@ export async function chainFacts(): Promise<{ at: number; head: number | null; f
       state: "live",
       value: ledger && ledgerCode
         ? `The DailyLedger contract at ${ledger} is deployed and live (${ledgerCode} bytes of code on chain). Each day's fingerprint is written to it when that day's Portal is awarded. ${ledgerEntries && ledgerEntries.count ? `${ledgerEntries.count} ${ledgerEntries.count === 1 ? "entry" : "entries"} in the last two weeks, the latest for ${ledgerEntries.latest}.` : "No recent entries found just now."}`
-        : "Posted as a plain note from the game wallet. The game's own public record is not switched on yet.",
+        : "Posted as a plain note from the game wallet.",
       how: "Open /verify, pick a Portal and a finished day, and your browser rebuilds the board and compares.",
     },
     {

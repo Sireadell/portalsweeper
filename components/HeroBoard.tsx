@@ -63,7 +63,7 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
             <p className="mkh-small mkh-under">
               {mine?.started ? "Your clock runs from your first tap, even while you're away."
                 : address ? "One try a day. The clock starts on your first tap."
-                : "Free, no wallet. Not ranked."}
+                : "Free, no wallet."}
             </p>
           )}
           {err ? <button type="button" className="mkh-text" onClick={reload}>Load the Daily Board again</button>

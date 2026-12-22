@@ -381,9 +381,9 @@ export default function GameScreen({
   const sub =
     mode === "daily" ? `Today's board, ${date} (UTC)`
       : mode === "cotd" ? `Daily Board, ranked, ${date} (UTC)`
-        : mode === "cotd-free" ? `Daily Board, not ranked, ${date} (UTC)`
+        : mode === "cotd-free" ? `Daily Board, free play, ${date} (UTC)`
           : mode === "challenge" ? "Race with a friend, same board for both of you"
-            : "Free board, not ranked";
+            : "Free board";
   const did = (a: Move["action"]) => state.g.moves.filter((m) => m.action === a).length;
   const tip = state.status !== "playing" ? null
     : movedStart && state.g.moves.length === 1 ? "We opened the marked tile for you. It's always safe."

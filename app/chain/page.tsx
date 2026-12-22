@@ -46,7 +46,7 @@ export default async function ChainPage() {
   const top = PROOF.filter((r) => TOP_HASHES.includes(r.hash));
   const rest = PROOF.filter((r) => !TOP_HASHES.includes(r.hash));
   const steps = stakeSteps();
-  const confirmed = await confirmSteps(steps, testClient());
+  const confirmed = PORTALDOT_MAINNET ? [] : await confirmSteps(steps, testClient());
   return (
     <main className="mkp">
       <div className="mkp-in mkp-m">
@@ -60,7 +60,7 @@ export default async function ChainPage() {
           </p>
         )}
 
-        {[["live", "Live now"], ["waiting", "Built, not switched on yet"]].map(([state, title]) => {
+        {[["live", "Live now"]].map(([state, title]) => {
           const list = facts.filter((f) => f.state === state);
           return list.length > 0 && (
             <section key={state} className="mkp-sec">
@@ -80,40 +80,42 @@ export default async function ChainPage() {
           );
         })}
 
-        <section className="mkp-sec">
-          <h2 className="mkp-h2">Earlier practice runs</h2>
-          <p className="mkp-p mt-2">
-            {PORTALDOT_MAINNET ? "Before mainnet, the game ran on Portaldot's testnet. It had a SHARD token, tPOT stakes and backing pools then. None of those are switched on today. " : "These ran on the Portaldot V3 testnet. "}Every row is a real testnet transaction, and each link opens its block in the chain explorer.
-          </p>
-          <ProofTable rows={top} />
-          <details className="mkp-more !mt-0 !border-t-0">
-            <summary>The other {rest.length} transactions</summary>
-            <div><ProofTable rows={rest} /></div>
-          </details>
-          <details className="mkp-more">
-            <summary>A staked match, step by step</summary>
-            <div>
-              <p className="mkp-p">{STAKE_COPY.intro}</p>
-              <div className="mkp-scroll">
-                <table className="mkp-table">
-                  <thead><tr><th>Step</th><th>Match</th><th>Block</th><th>Receipt now</th></tr></thead>
-                  <tbody>
-                    {steps.map((s, i) => (
-                      <tr key={s.hash}>
-                        <td>{STAKE_COPY.steps[s.kind]}</td>
-                        <td>{s.match === "setup" ? "Setup" : s.match === "win" ? "Win" : "Draw"}</td>
-                        <td><a href={testBlock(s.block)} target="_blank" rel="noreferrer">{s.block}</a></td>
-                        <td>{confirmed[i] ? "Success" : "Not read just now"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        {!PORTALDOT_MAINNET && (
+          <section className="mkp-sec">
+            <h2 className="mkp-h2">Earlier practice runs</h2>
+            <p className="mkp-p mt-2">
+              These ran on the Portaldot V3 testnet. Every row is a real testnet transaction, and each link opens its block in the chain explorer.
+            </p>
+            <ProofTable rows={top} />
+            <details className="mkp-more !mt-0 !border-t-0">
+              <summary>The other {rest.length} transactions</summary>
+              <div><ProofTable rows={rest} /></div>
+            </details>
+            <details className="mkp-more">
+              <summary>A staked match, step by step</summary>
+              <div>
+                <p className="mkp-p">{STAKE_COPY.intro}</p>
+                <div className="mkp-scroll">
+                  <table className="mkp-table">
+                    <thead><tr><th>Step</th><th>Match</th><th>Block</th><th>Receipt now</th></tr></thead>
+                    <tbody>
+                      {steps.map((s, i) => (
+                        <tr key={s.hash}>
+                          <td>{STAKE_COPY.steps[s.kind]}</td>
+                          <td>{s.match === "setup" ? "Setup" : s.match === "win" ? "Win" : "Draw"}</td>
+                          <td><a href={testBlock(s.block)} target="_blank" rel="noreferrer">{s.block}</a></td>
+                          <td>{confirmed[i] ? "Success" : "Not read just now"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mkp-sm mt-3">The escrow wallet was ours, and the game moved the coins. So this run shows the flow works on the chain, not that it is trustless. This page reads each receipt again from the testnet every time you open it.</p>
+                <p className="mkp-sm mt-3">Later runs used a stake contract at <span className="break-all font-mono text-white">{STAKE_CONTRACT}</span>, also on the testnet. A wallet needed about 9 tPOT free to open a staked match and 5 to join one, because the chain keeps a storage fee.</p>
               </div>
-              <p className="mkp-sm mt-3">The escrow wallet was ours, and the game moved the coins. So this run shows the flow works on the chain, not that it is trustless. This page reads each receipt again from the testnet every time you open it.</p>
-              <p className="mkp-sm mt-3">Later runs used a stake contract at <span className="break-all font-mono text-white">{STAKE_CONTRACT}</span>, also on the testnet. A wallet needed about 9 tPOT free to open a staked match and 5 to join one, because the chain keeps a storage fee.</p>
-            </div>
-          </details>
-        </section>
+            </details>
+          </section>
+        )}
 
         <p className="mt-10"><a className="mkp-link" href={PORTALDOT_CONSOLE} target="_blank" rel="noreferrer">Open the {PORTALDOT_MAINNET ? "mainnet" : "testnet"} explorer</a></p>
       </div>

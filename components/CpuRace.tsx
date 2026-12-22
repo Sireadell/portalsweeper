@@ -42,7 +42,7 @@ export function CpuBars({ level, safeTiles, openedSafe, elapsed, over, won, slim
         <p className="mkg-small">
           {verdict
             ? verdict.youWon ? `You beat the CPU by ${verdict.margin}s.` : won ? `The CPU got there first, by ${verdict.margin}s.` : "A mine ended your run, so the CPU wins this one."
-            : `The CPU clears a board this size in about ${total}s at a steady pace. It does not play your board. Not ranked.`}
+            : `The CPU clears a board this size in about ${total}s at a steady pace.`}
         </p>
       )}
     </div>
