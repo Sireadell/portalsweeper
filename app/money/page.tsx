@@ -44,19 +44,18 @@ export default async function MoneyPage() {
   const rows = modelRows();
   const sale = portalSaleOn() ? await saleFacts() : null;
   return (
-    <main className="page-narrow">
-      <p className="eyebrow mt-2">{PORTALDOT_MAINNET ? "Portaldot mainnet" : "Portaldot V3 testnet"}</p>
-      <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">How Portalsweeper could earn</h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-text2">
+    <main className="mkp"><div className="mkp-in mkp-s">
+      <h1 className="mkp-h1">How Portalsweeper could earn</h1>
+      <p className="mkp-lead">
         I get asked how this makes money, so here it is in one page. First the numbers that are real today, read straight from the chain and our records. Then a made-up example of how three money lines would work. Everything here runs on testnet coins with no value, so nothing on this page is income.
       </p>
 
-      <h2 className="mt-8 text-[22px] font-bold text-white">Real counts</h2>
+      <h2 className="mt-8 mkp-h2">Real counts</h2>
       <p className="mt-1 text-[13px] text-mute">Read when you opened this page. If a read fails it says so instead of showing a number.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {real.map((r) => (
-          <section key={r.label} className="card p-4">
-            <p className="text-[12px] font-bold uppercase tracking-wider text-mint">Real count</p>
+          <section key={r.label} className="border-t border-white/20 py-4">
+            
             <h3 className="mt-1 text-[15px] font-bold text-white">{r.label}</h3>
             {r.value === null ? (
               <p className="mt-2 text-[16px] text-text2">{NOPE}</p>
@@ -71,7 +70,7 @@ export default async function MoneyPage() {
         ))}
       </div>
 
-      <h2 className="mt-10 text-[22px] font-bold text-white">The three money lines</h2>
+      <h2 className="mt-10 mkp-h2">The three money lines</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-text2">
         Players never pay just to play. People pay for something they want to own, brands pay for attention, and I keep a small cut when friends back a player.
       </p>
@@ -82,9 +81,9 @@ export default async function MoneyPage() {
       </ul>
 
       {portalSaleOn() && (
-        <section className="card mt-8 p-4" aria-labelledby="sale-title">
-          <p className="text-[12px] font-bold uppercase tracking-wider text-mint">Real, on the testnet</p>
-          <h2 id="sale-title" className="mt-1 text-[20px] font-bold text-white">Buy a Portal</h2>
+        <section className="mkp-sec" aria-labelledby="sale-title">
+          <p className="mkp-sm">Real, on the testnet</p>
+          <h2 id="sale-title" className="mt-1 mkp-h2">Buy a Portal</h2>
           <p className="mt-2 text-[14px] leading-relaxed text-text2">
             A Portal can be bought straight from the chain with its built-in shop, from a normal 0x wallet, in one action. The price is shown in the shop, in the chain's own coin.
           </p>
@@ -99,19 +98,19 @@ export default async function MoneyPage() {
               </p>
             </>
           )}
-          <p className="mt-2 text-[13px] text-mute">The first real purchase is in the proof list on the <Link href="/chain" className="text-mint underline-offset-2 hover:underline">chain page</Link>.</p>
+          <p className="mt-2 text-[13px] text-mute">The first real purchase is in the proof list on the <Link href="/chain" className="underline underline-offset-4">chain page</Link>.</p>
         </section>
       )}
 
-      <section className="card mt-8 border-dashed p-4" aria-labelledby="model-title">
-        <p className="text-[12px] font-bold uppercase tracking-wider text-gold">Modelled example, made up</p>
-        <h2 id="model-title" className="mt-1 text-[20px] font-bold text-white">What the shape looks like with invented numbers</h2>
+      <section className="mkp-sec" aria-labelledby="model-title">
+        <p className="mkp-sm">Modelled example, made up</p>
+        <h2 id="model-title" className="mt-1 mkp-h2">What the shape looks like with invented numbers</h2>
         <p className="mt-2 text-[14px] leading-relaxed text-text2">
           Every number in this box is made up to show how each line works. Testnet coins have no value, nobody has paid me anything, and this is not a forecast. Change the inputs in your head and the results move with them.
         </p>
         <div className="mt-3 grid gap-3">
           {rows.map((r) => (
-            <div key={r.line} className="rounded-xl border border-edge bg-ink2 p-3">
+            <div key={r.line} className="border-t border-white/20 py-3">
               <p className="text-[15px] font-bold text-white">{r.line}</p>
               <p className="mt-1 text-[13px] text-mute">Formula: {r.formula}</p>
               <p className="text-[13px] text-mute">Made-up inputs: {r.inputs}</p>
@@ -124,15 +123,15 @@ export default async function MoneyPage() {
         </p>
       </section>
 
-      <h2 className="mt-10 text-[22px] font-bold text-white">The honest part</h2>
+      <h2 className="mt-10 mkp-h2">The honest part</h2>
       <p className="mt-2 text-[14px] leading-relaxed text-text2">
         Putting real money on a game with any luck in it is regulated in many places, and Minesweeper sometimes forces a guess. So today everything is testnet coins. Before any real money touches it I would start with free-entry sponsored days, take legal advice country by country, and only allow real stakes where it is clearly legal. Points go only to the 30 fastest clears of a one-try ranked day, a speed check holds back impossible times, and 100 points buy a Portal, so there is little to farm.
       </p>
       <p className="mt-4 text-[14px]">
-        <Link href="/chain" className="text-mint underline-offset-2 hover:underline">See what runs on the chain</Link>
+        <Link href="/chain" className="underline underline-offset-4">See what runs on the chain</Link>
         {" · "}
-        <Link href="/shard" className="text-mint underline-offset-2 hover:underline">Points</Link>
+        <Link href="/shard" className="underline underline-offset-4">Points</Link>
       </p>
-    </main>
+    </div></main>
   );
 }

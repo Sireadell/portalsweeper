@@ -85,7 +85,7 @@ export default function BackPanel({ id, event, race, escrow, onChange }: { id: s
         if (!/not found yet/i.test(last)) break;
         await new Promise((res) => setTimeout(res, 3000));
       }
-      throw new Error(`${last} Your transfer ${txHash} was sent. Do not send it again; ask the site owner to check it.`);
+      throw new Error(`${last} Your transfer ${txHash} was sent. Do not send it again. Ask the site owner to check it.`);
     } catch (e) {
       const m = e instanceof Error ? e.message : "";
       setMsg(/reject|denied/i.test(m) ? "You closed the wallet request. Nothing was sent." : m || "Could not back this player.");
@@ -96,26 +96,26 @@ export default function BackPanel({ id, event, race, escrow, onChange }: { id: s
 
   const connectRow = !address && (
     <div>
-      <button className="btn-main" onClick={connect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>
-      {walletError && <p className="mt-2 text-[13px] text-text2" role="alert">{walletError}</p>}
+      <button className="mkp-btn" onClick={connect} disabled={connecting}>{connecting ? "Connecting…" : "Connect wallet"}</button>
+      {walletError && <p className="mt-2 mkp-sm" role="alert">{walletError}</p>}
     </div>
   );
-  const note = msg && <p className="mt-3 text-[14px] text-text2" role="status">{msg}</p>;
+  const note = msg && <p className="mt-3 mkp-p" role="status">{msg}</p>;
 
   // No event yet: only the race creator can start one, and only before the first move.
   if (!event) {
     const isCreator = !!me && !!race && me === race.creator;
     return (
-      <div className="card p-5">
-        <h2 className="text-[19px] font-bold text-white">Backing is not open for this race</h2>
+      <div className="">
+        <h2 className="mkp-h2">Backing is not open for this race</h2>
         {race?.canOpen ? (
           <>
-            <p className="mt-1 text-[14px] text-text2">The person who made the race can open backing before anyone makes a move. Friends then put testnet tPOT on who they think wins.</p>
-            <div className="mt-3">{connectRow}{address && isCreator && <button className="btn-main" onClick={open} disabled={working}>{working ? "Opening…" : "Open backing (free signature)"}</button>}</div>
-            {address && !isCreator && <p className="mt-2 text-[13px] text-mute">Only the race creator can open it.</p>}
+            <p className="mt-1 mkp-p">The person who made the race can open backing before anyone makes a move. Friends then put testnet tPOT on who they think wins.</p>
+            <div className="mt-3">{connectRow}{address && isCreator && <button className="mkp-btn" onClick={open} disabled={working}>{working ? "Opening…" : "Open backing (free signature)"}</button>}</div>
+            {address && !isCreator && <p className="mt-2 mkp-sm">Only the race creator can open it.</p>}
           </>
         ) : (
-          <p className="mt-1 text-[14px] text-text2">This race has already started or finished, so backing cannot open.</p>
+          <p className="mt-1 mkp-p">This race has already started or finished, so backing cannot open.</p>
         )}
         {note}
       </div>
@@ -126,9 +126,9 @@ export default function BackPanel({ id, event, race, escrow, onChange }: { id: s
   const competitor = !!me && (me === c.wallet || me === o.wallet);
   const mine = event.backs.find((b) => b.wallet === me);
   return (
-    <div className="card p-5">
-      <h2 className="text-[19px] font-bold text-white">Back a player</h2>
-      <p className="mt-1 text-[13px] text-mute">{event.label}</p>
+    <div className="">
+      <h2 className="mkp-h2">Back a player</h2>
+      <p className="mt-1 mkp-sm">{event.label}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {event.sides.map((s, i) => {
           const picked = side === s.side;
@@ -140,55 +140,55 @@ export default function BackPanel({ id, event, race, escrow, onChange }: { id: s
               disabled={event.closed}
               onClick={() => setSide(s.side)}
               aria-pressed={picked}
-              className={`rounded-xl border p-4 text-left ${picked && !event.closed ? "border-mint" : "border-edge"} bg-ink2`}
+              className={`rounded-2xl bg-white/10 p-4 text-left ${picked && !event.closed ? "outline outline-[3px] outline-white" : ""}`}
             >
-              <b className="block text-[16px] text-white">{sideName(s, i === 0 ? "Challenger" : "Friend (not here yet)")}{winner ? " · won" : ""}</b>
-              <span className="mt-1 block text-[13px] text-text2">{s.totalTpot} tPOT from {s.backers} {s.backers === 1 ? "backer" : "backers"}</span>
-              <span className="block text-[13px] text-mute">{s.payoutPerTpot ? `1 tPOT on them pays about ${s.payoutPerTpot.toFixed(2)} now` : "No one yet"}</span>
+              <b className="mkp-h3 block">{sideName(s, i === 0 ? "Challenger" : "Friend (not here yet)")}{winner ? " · won" : ""}</b>
+              <span className="mt-1 block mkp-sm">{s.totalTpot} tPOT from {s.backers} {s.backers === 1 ? "backer" : "backers"}</span>
+              <span className="block mkp-sm">{s.payoutPerTpot ? `1 tPOT on them pays about ${s.payoutPerTpot.toFixed(2)} now` : "No one yet"}</span>
             </button>
           );
         })}
       </div>
-      <p className="mt-3 text-[14px] text-text2">
+      <p className="mt-3 mkp-p">
         Pot: <b className="text-white">{event.potTpot} tPOT</b>. Backers of the winner share the whole pot in proportion to what they put in. Each backer can put {event.minTpot} to {event.capTpot} tPOT, up to {event.maxBackers} backers. House cut: {event.houseCutPercent.now}% now ({event.houseCutPercent.planned}% planned).
       </p>
 
       {event.status === "open" && (
         <div className="mt-4">
           {connectRow}
-          {address && competitor && <p className="text-[14px] text-text2">You are one of the two players, so you cannot back.</p>}
-          {address && !competitor && mine && <p className="text-[14px] text-text2">You backed {mine.amountTpot} tPOT. Backing closes at the first move.</p>}
+          {address && competitor && <p className="mkp-p">You are one of the two players, so you cannot back.</p>}
+          {address && !competitor && mine && <p className="mkp-p">You backed {mine.amountTpot} tPOT. Backing closes at the first move.</p>}
           {address && !competitor && !mine && (
             <>
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Amount in tPOT">
                 {CHOICES.map((c2) => (
-                  <button key={c2} type="button" className={`chip ${amount === c2 ? "!border-mint" : ""}`} aria-pressed={amount === c2} onClick={() => setAmount(c2)}>{c2} tPOT</button>
+                  <button key={c2} type="button" className={amount === c2 ? "mkp-btn mkp-sq" : "mkp-btn2"} aria-pressed={amount === c2} onClick={() => setAmount(c2)}>{c2} tPOT</button>
                 ))}
               </div>
-              <button className="btn-main mt-3" onClick={back} disabled={working}>{working ? "Working…" : `Back ${sideName(side === "creator" ? c : o, "this player")} with ${amount} tPOT`}</button>
+              <button className="mkp-btn mt-4" onClick={back} disabled={working}>{working ? "Working…" : `Back ${sideName(side === "creator" ? c : o, "this player")} with ${amount} tPOT`}</button>
             </>
           )}
         </div>
       )}
-      {event.status === "locked" && <p className="mt-4 text-[14px] text-text2">The race has started, so backing is closed. Payout comes when it finishes.</p>}
+      {event.status === "locked" && <p className="mt-4 mkp-p">The race has started, so backing is closed. Payout comes when it finishes.</p>}
       {(event.status === "settled" || event.status === "refunded") && (
-        <div className="mt-4 text-[14px] text-text2">
+        <div className="mt-4 mkp-p">
           <p><b className="text-white">{event.status === "settled" ? "Paid out." : "Refunded."}</b> {event.reason}</p>
           {event.payoutTx && (
             <p className="mt-1 break-all">
               {event.payoutMode === "single" ? "First payout" : "One batch"} transaction: <span className="font-mono text-[13px] text-white">{event.payoutTx}</span>
-              {event.payoutBlock ? <> in <a className="text-mint underline-offset-2 hover:underline" href={blockLink(event.payoutBlock)} target="_blank" rel="noreferrer">block {event.payoutBlock}</a></> : null}
+              {event.payoutBlock ? <> in <a className="underline underline-offset-4" href={blockLink(event.payoutBlock)} target="_blank" rel="noreferrer">block {event.payoutBlock}</a></> : null}
             </p>
           )}
           {event.cut.paidTpot && <p className="mt-1">The treasury cut was <b className="text-white">{event.cut.paidTpot} tPOT</b> ({event.cut.percent}% of the pot), paid in the same action as the backers.</p>}
-          {event.note && <p className="mt-1 break-all text-[13px] text-mute">Note on the chain: {event.note}</p>}
+          {event.note && <p className="mt-1 break-all mkp-sm">Note on the chain: {event.note}</p>}
         </div>
       )}
 
       {event.backs.length > 0 && (
-        <ul className="mt-4 divide-y divide-edge text-[14px]">
+        <ul className="mkp-list">
           {event.backs.map((b) => (
-            <li key={b.txHash} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+            <li key={b.txHash} className="flex-wrap">
               <span className="text-white">{b.name ?? short(b.wallet)} <span className="text-mute">backs {sideName(b.side === "creator" ? c : o, b.side)}</span></span>
               <span className="text-text2">{b.amountTpot} tPOT{b.refundOnly ? " (sent back)" : ""}</span>
             </li>

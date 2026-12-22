@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { forgetChallenge, myChallenges } from "@/lib/myChallenges";
 import type { ChallengeView } from "@/lib/challenge";
+import { makerVars } from "@/lib/makers";
 import { portalLabel } from "@/lib/names";
 
 type Row = { id: string; view: ChallengeView | null; gone: boolean };
@@ -12,7 +13,7 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-dig
 export function describe(v: ChallengeView, me: string): string {
   if (v.reason === "cancelled") return "Cancelled";
   if (v.status === "expired") return "Expired, nobody joined";
-  if (v.status === "open") return `Waiting for a friend. Link open until ${clock(v.expiresAt)}`;
+  if (v.status === "open") return `Waiting for your friend. Link open until ${clock(v.expiresAt)}`;
   if (v.status === "playing") return "In progress";
   if (!v.winner) return "Draw";
   return v.winner === me ? "You won" : "You lost";
@@ -40,17 +41,20 @@ export default function MyChallenges({ address }: { address: string }) {
   if (!rows || rows.length === 0) return null;
   const me = address.toLowerCase();
   return (
-    <section className="card mt-4 p-5 sm:p-6" aria-label="Your challenges">
-      <h2 className="text-[16px] font-bold text-white">Your challenges</h2>
-      <ul className="mt-3 divide-y divide-edge">
+    <section className="mkp-sec" aria-label="Your races">
+      <h2 className="mkp-h2">Your races</h2>
+      <ul className="mkp-list">
         {rows.map(({ id, view }) => (
           <li key={id}>
-            <Link href={`/challenge/${id}`} className="flex items-center justify-between gap-3 py-2.5 text-[14px] hover:text-white">
-              <span className="min-w-0">
-                <b className="block truncate text-white">{view ? portalLabel(view.tokenId) : "Challenge"}</b>
-                <span className="text-text2">{view ? describe(view, me) : "Could not load"}</span>
+            <Link href={`/challenge/${id}`} className="mkp-row">
+              <span className="flex min-w-0 items-center gap-3" style={view ? makerVars(view.tokenId) : undefined}>
+                <span className="mkp-cover mkp-cover-sm !w-11" aria-hidden />
+                <span className="min-w-0">
+                  <b className="block truncate">{view ? portalLabel(view.tokenId) : "Race"}</b>
+                  <small>{view ? describe(view, me) : "Could not load"}</small>
+                </span>
               </span>
-              <span className="shrink-0 text-mint">Open</span>
+              <b className="mkp-a shrink-0">Open</b>
             </Link>
           </li>
         ))}

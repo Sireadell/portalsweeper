@@ -7,22 +7,30 @@ import { todayUTC } from "./dailySalt";
 import { PORTALDOT_MAINNET } from "@/lib/types";
 
 const MAIN = [
-  { href: "/practice", label: "Play", icon: "M8 5v14l11-7z" },
-  { href: "/challenge", label: "Challenge", icon: "M13 2 4 14h7l-1 8 9-12h-7z" },
-  { href: "/friends", label: "Friends", icon: "M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zm-11 9c0-3.3 3.1-6 7-6s7 2.7 7 6z" },
-  { href: "/wall", label: "Wall", icon: "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" },
+  { href: "/", label: "Today", also: "/cotd", icon: "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" },
+  { href: "/challenge", label: "Race", also: "/challenge", icon: "M13 2 4 14h7l-1 8 9-12h-7z" },
+  { href: "/wall", label: "Collection", also: "/wall", icon: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 4a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM6 18.5h12c-.5-2.6-3-4-6-4s-5.5 1.4-6 4z" },
 ];
+const isHere = (path: string, m: (typeof MAIN)[number]) => path === m.href || path.startsWith(m.also);
+
 const MORE_GROUPS = [
   {
     heading: "Play",
     items: [
+      { href: "/practice", label: "Practice", hint: "One board after another, no wallet" },
+      { href: "/try", label: "Try a Portal", hint: "Any number from 1 to 500, no wallet" },
       { href: "/play", label: "My Portals", hint: "Your Portals. Pick one to play" },
-      { href: "/cotd", label: "Today's Portal", hint: "Today's board. Fast clears earn points" },
+      { href: "/friends", label: "Friends", hint: "Requests and race invites" },
       { href: "/live", label: "Watch live", hint: "Watch games being played right now" },
+    ],
+  },
+  {
+    heading: "Results",
+    items: [
+      { href: "/shard", label: "My points", hint: "Earn them by playing, save them for Portals" },
       { href: "/hall", label: "Past winners", hint: "Who won each past daily board" },
     ],
   },
-  { heading: "Points", items: [{ href: "/shard", label: "My points", hint: "Earn them by playing, spend them on Portals" }] },
   {
     heading: "Fair and open",
     items: [
@@ -37,12 +45,10 @@ const MORE = MORE_GROUPS.flatMap((g) => g.items);
 // The logo is a tiny board: three covered tiles and one cleared tile showing a Portal.
 export function Logo({ size = 30 }: { size?: number }) {
   return (
-    <span className="relative grid shrink-0 grid-cols-2 gap-[2px] rounded-[9px] bg-ink2 p-[3px] ring-1 ring-edge2" style={{ width: size, height: size }} aria-hidden>
-      <span className="rounded-[4px] bg-gradient-to-br from-[#3A322C] to-[#221D19]" />
-      <span className="rounded-[4px] bg-gradient-to-br from-[#3A322C] to-[#221D19]" />
-      <span className="rounded-[4px] bg-gradient-to-br from-[#3A322C] to-[#221D19]" />
+    <span className="mkh-logo" style={{ width: size, height: size }} aria-hidden>
+      <i /><i /><i />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/portals/7.webp" alt="" className="h-full w-full rounded-[4px] object-cover" />
+      <img src="/portals/404.webp" alt="" />
     </span>
   );
 }
@@ -52,34 +58,38 @@ function Icon({ d }: { d: string }) {
 }
 
 // "More" holds the pages most people open less often. It closes when you pick one, tap outside or press Escape.
-function MoreMenu({ path, up = false }: { path: string; up?: boolean }) {
+function MoreMenu({ path, inbox, up = false }: { path: string; inbox: number; up?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); button.current?.focus(); } };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
   const inMore = MORE.some((m) => path.startsWith(m.href));
   return (
-    <div ref={box} className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu"
-        className={up ? "tab-item" : "nav-link"} data-active={inMore ? "true" : undefined}>
+    <div ref={box} className="mkh-more">
+      <button ref={button} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu"
+        className={up ? "mkh-tab" : "mkh-nav"} data-active={inMore ? "true" : undefined}>
         {up ? <Icon d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" /> : null}
         <span>More</span>
         {!up && <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden><path d="m7 10 5 5 5-5z" /></svg>}
+        <Badge n={inbox} />
       </button>
       {open && (
-        <div role="menu" className={`menu-pop ${up ? "menu-pop-up" : ""}`}>
+        <div role="menu" className={`mkh-menu ${up ? "mkh-menu-up" : ""}`}>
           {MORE_GROUPS.map((g) => (
             <div key={g.heading} role="group" aria-label={g.heading}>
-              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-mute">{g.heading}</p>
+              <p>{g.heading}</p>
               {g.items.map((m) => (
-                <Link key={m.href} href={m.href} role="menuitem" title={m.hint} aria-current={path.startsWith(m.href) ? "page" : undefined}>{m.label}</Link>
+                <Link key={m.href} href={m.href} role="menuitem" title={m.hint} aria-current={path.startsWith(m.href) ? "page" : undefined} onClick={() => setOpen(false)}>
+                  {m.label}{m.href === "/friends" && <Badge n={inbox} />}
+                </Link>
               ))}
             </div>
           ))}
@@ -89,10 +99,24 @@ function MoreMenu({ path, up = false }: { path: string; up?: boolean }) {
   );
 }
 
+// A connected wallet's points, shown in the top bar. Read again when you change page, so a new day's points turn up.
+function usePoints(address: string | null, path: string): number | null {
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    if (!address) { setN(null); return; }
+    let live = true;
+    fetch(`/api/points?address=${address}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && typeof d?.balance === "number") setN(d.balance); })
+      .catch(() => { /* the link still opens the points page */ });
+    return () => { live = false; };
+  }, [address, path]);
+  return n;
+}
+
 // How many friend requests and challenge invites are waiting. It only looks if you already signed in on the
 // Friends page today (that signature is kept for the tab), so it never opens a wallet prompt by itself.
-function useInboxCount(): number {
-  const { address } = useWallet();
+function useInboxCount(address: string | null): number {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!address) { setN(0); return; }
@@ -119,36 +143,36 @@ const Badge = ({ n }: { n: number }) => (n > 0 ? <span className="nav-badge" ari
 
 export default function SiteHeader() {
   const path = usePathname() ?? "/";
-  const inbox = useInboxCount();
-  const isTry = path.startsWith("/try");
+  const { address } = useWallet();
+  const inbox = useInboxCount(address);
+  const points = usePoints(address, path);
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-edge/70 bg-ink/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center gap-3 px-4 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Portalsweeper home">
+      <header className="site-top">
+        <div className="mkh-top">
+          <Link href="/" className="mkh-brand" aria-label="Portalsweeper home">
             <Logo />
-            <span className="font-display text-[18px] font-extrabold tracking-tight text-white">Portalsweeper</span>
+            <span>Portalsweeper</span>
           </Link>
-          <nav aria-label="Main" className="site-nav ml-6 hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="mkh-top-nav">
             {MAIN.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined} className="nav-link">{n.label}{n.href === "/friends" && <Badge n={inbox} />}</Link>
+              <Link key={n.href} href={n.href} aria-current={isHere(path, n) ? "page" : undefined} className="mkh-nav">{n.label}</Link>
             ))}
-            <MoreMenu path={path} />
+            <MoreMenu path={path} inbox={inbox} />
           </nav>
-          <Link href="/try?id=7" aria-current={isTry ? "page" : undefined}
-            className={`ml-auto inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-[13px] font-bold transition ${isTry ? "border-mint bg-mint/15 text-mint" : "border-mint/50 text-mint hover:bg-mint/10"}`}>
-            Try a Portal
-          </Link>
+          {points !== null
+            ? <Link href="/shard" className="mkh-top-act">{points} {points === 1 ? "point" : "points"}</Link>
+            : <Link href="/try?id=7" className="mkh-top-act" aria-current={path.startsWith("/try") ? "page" : undefined}>Try a Portal</Link>}
         </div>
       </header>
       {/* phones and tablets: a tab bar under your thumb */}
-      <nav aria-label="Main" className="tab-bar lg:hidden">
+      <nav aria-label="Main" className="site-tabs">
         {MAIN.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined} className="tab-item">
-            <Icon d={n.icon} /><span>{n.label}</span>{n.href === "/friends" && <Badge n={inbox} />}
+          <Link key={n.href} href={n.href} aria-current={isHere(path, n) ? "page" : undefined} className="mkh-tab">
+            <Icon d={n.icon} /><span>{n.label}</span>
           </Link>
         ))}
-        <MoreMenu path={path} up />
+        <MoreMenu path={path} inbox={inbox} up />
       </nav>
     </>
   );

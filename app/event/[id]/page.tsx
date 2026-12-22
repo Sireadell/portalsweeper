@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import BackPanel, { type EventData, type NoEvent } from "@/components/BackPanel";
 import LiveBoard from "@/components/LiveBoard";
+import { PORTALDOT_MAINNET } from "@/lib/types";
 
 // /event/RACE: the backing event of a head-to-head race. Anyone can watch; backing needs a wallet.
 // The race itself is the live board (15 seconds behind, never a mine).
@@ -12,9 +13,10 @@ export default function EventPage() {
   const [event, setEvent] = useState<EventData | null>(null);
   const [race, setRace] = useState<NoEvent | null>(null);
   const [escrow, setEscrow] = useState<string | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "missing" | "off">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "off">(PORTALDOT_MAINNET ? "off" : "loading");
 
   const load = useCallback(async () => {
+    if (PORTALDOT_MAINNET) return; // backing only ever ran on the testnet
     try {
       const r = await fetch(`/api/predict?id=${encodeURIComponent(id)}`, { cache: "no-store" });
       if (r.status === 404) return setState("missing");
@@ -30,44 +32,45 @@ export default function EventPage() {
   useEffect(() => { void load(); }, [load]);
   const over = event?.status === "settled" || event?.status === "refunded";
   useEffect(() => {
-    if (over) return;
+    if (over || PORTALDOT_MAINNET) return;
     const t = setInterval(load, 3000);
     return () => clearInterval(t);
   }, [over, load]);
 
   if (state === "missing")
     return (
-      <main className="page-narrow">
-        <h1 className="text-2xl font-bold text-white">That race does not exist.</h1>
-        <Link className="btn-main mt-5" href="/challenge">Challenge a friend</Link>
+      <main className="mkp">
+        <div className="mkp-in mkp-s">
+          <h1 className="mkp-h1">There is no race at this link</h1>
+          <Link className="mkp-btn mt-6" href="/challenge">Race a friend</Link>
+        </div>
       </main>
     );
   if (state === "off")
     return (
-      <main className="page-narrow">
-        <h1 className="text-2xl font-bold text-white">Backing is not switched on here.</h1>
-        <p className="mt-2 text-[14px] text-text2">You can still <Link className="text-mint underline-offset-2 hover:underline" href={`/watch/${id}`}>watch the race</Link>.</p>
+      <main className="mkp">
+        <div className="mkp-in mkp-s">
+          <h1 className="mkp-h1">Backing a player isn&apos;t open</h1>
+          <p className="mkp-lead">You can still watch the race.</p>
+          <Link className="mkp-btn mt-6" href={`/watch/${encodeURIComponent(id)}`}>Watch the race</Link>
+        </div>
       </main>
     );
-  if (state === "loading") return <main className="page-narrow" aria-busy><p className="text-[14px] text-mute" role="status">Loading the event…</p></main>;
+  if (state === "loading") return <main className="mkp" aria-busy><div className="mkp-in"><p className="mkp-p" role="status">Loading the race…</p></div></main>;
 
   return (
-    <main className="page">
-      <section className="mx-auto max-w-[900px] pt-2">
-        <p className="eyebrow">Back a player</p>
-        <h1 className="mb-1 mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">
-          {over ? "Event over" : event?.status === "locked" ? "Race in progress" : event ? "Backing is open" : "Backing"}
-        </h1>
-        <p className="mb-4 text-[14px] text-text2">Two players race on the same board. You put testnet tPOT on the one you think wins, and backers of the winner share the pot. Testnet coins with no value.</p>
-        <div className="mb-4"><BackPanel id={id} event={event} race={race} escrow={escrow} onChange={load} /></div>
-        <h2 className="mb-2 mt-6 text-[19px] font-bold text-white">The race</h2>
+    <main className="mkp">
+      <div className="mkp-in mkp-m">
+        <h1 className="mkp-h1">{over ? "Race over" : event?.status === "locked" ? "Race in progress" : event ? "Back a player" : "Backing"}</h1>
+        <p className="mkp-lead">Two players race on the same board. You put testnet tPOT on the one you think wins, and backers of the winner share the pot. These are test coins with no value.</p>
+        <div className="mkp-step"><BackPanel id={id} event={event} race={race} escrow={escrow} onChange={load} /></div>
+        <h2 className="mkp-h2 mkp-sec">The race</h2>
         <LiveBoard code={id} />
-        <p className="mt-6 text-center text-[14px]">
-          <Link href={`/watch/${id}`} className="text-mint underline-offset-2 hover:underline">Watch page</Link>
-          {" · "}
-          <Link href="/challenge" className="text-mint underline-offset-2 hover:underline">Make your own race</Link>
+        <p className="mt-6 flex flex-wrap gap-x-6">
+          <Link href={`/watch/${id}`} className="mkp-link">Watch page</Link>
+          <Link href="/challenge" className="mkp-link">Make your own race</Link>
         </p>
-      </section>
+      </div>
     </main>
   );
 }

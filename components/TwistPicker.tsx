@@ -6,15 +6,16 @@ import { TWISTS, type TwistId, twistById } from "@/lib/twists";
 export default function TwistPicker({ value, onChange, locked }: { value: TwistId; onChange: (id: TwistId) => void; locked: boolean }) {
   const t = twistById(value);
   return (
-    <div className="mb-2" aria-label="How hard do you want it?">
-      <div className="twist-row" role="group">
+    <div aria-label="How hard do you want it?">
+      <h3 className="mkg-h">How hard</h3>
+      <div className="mkg-picks" role="group">
         {TWISTS.map((x) => (
-          <button key={x.id} type="button" className="twist-btn" aria-pressed={value === x.id} disabled={locked && value !== x.id} onClick={() => onChange(x.id)}>
+          <button key={x.id} type="button" className="mkg-pick" aria-pressed={value === x.id} disabled={locked && value !== x.id} onClick={() => onChange(x.id)}>
             {x.name}
           </button>
         ))}
       </div>
-      {value !== "classic" && <p className="mt-1.5 text-[12px] leading-snug text-text2" role="status">{t.why}{locked ? " (locked for this board)" : ""}</p>}
+      {value !== "classic" && <p className="mkg-small" role="status">{t.why}{locked ? " Locked for this board." : ""}</p>}
     </div>
   );
 }

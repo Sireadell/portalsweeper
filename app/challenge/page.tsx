@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useWallet } from "@/components/useWallet";
 import { signText } from "@/components/signing";
 import { todayUTC } from "@/components/dailySalt";
-import { PORTAL_STAKE, StakeSelector } from "@/components/StakePanel";
+import { COIN, PORTAL_STAKE, StakeSelector, WORTH } from "@/components/StakePanel";
 import { challengeCreateMessage } from "@/lib/challenge-message";
 import { fromRoomCode } from "@/lib/roomCode";
 import { useFriends } from "@/components/useFriends";
@@ -41,7 +41,7 @@ export default function NewChallengePage() {
     try {
       sig = await signText(challengeCreateMessage(todayUTC()), address);
     } catch {
-      setMsg("No signature was given, so no challenge was made. Press the button to try again.");
+      setMsg("You closed the wallet request, so no race was made. Press the button to try again.");
       setMaking(false);
       return;
     }
@@ -52,72 +52,66 @@ export default function NewChallengePage() {
         body: JSON.stringify({ action: "create", address, signature: sig, duel, ...(stake === PORTAL_STAKE ? { stakePortal: true } : stake !== "0" ? { stakeTpot: stake } : {}) }),
       });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error ?? "Could not make the challenge.");
+      if (!r.ok) throw new Error(j.error ?? "Could not make the race.");
       rememberChallenge(j.challenge.id, address, "creator");
       if (friend) await friendCall("invite", { name: friend, challengeId: j.challenge.id }); // tells them in their inbox
       router.push(`/challenge/${j.challenge.id}`);
     } catch (e) {
-      setMsg(e instanceof Error && e.message ? e.message : "Could not reach the server. Check your connection and try again.");
+      setMsg(e instanceof Error && e.message ? e.message : "No connection. Check your internet and try again.");
       setMaking(false);
     }
   }
 
   return (
-    <main className="page">
-      {address && (
-        <header className="mb-5 flex items-center justify-end gap-3">
-          <button onClick={disconnect} className="btn-ghost">{shortWallet(address)} · Disconnect</button>
-        </header>
-      )}
-      <section className="mx-auto max-w-[720px] pt-2">
-        <p className="eyebrow">Player against player</p>
-        <h1 className="mb-5 mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">Challenge a friend</h1>
-        <div className="card p-5 sm:p-6">
-          <ol className="space-y-2 text-[15px] text-text2">
-            <li><b className="text-white">1.</b> Make a challenge and send your friend the link.</li>
-            <li><b className="text-white">2.</b> You both play the same hidden board. One try each, timed by the server.</li>
-            <li><b className="text-white">3.</b> The faster clear wins. Hitting a mine loses.</li>
-          </ol>
-          <div className="mt-5 border-t border-edge pt-5 text-center">
+    <main className="mkp">
+      <div className="mkp-in">
+        {address && <div className="mkp-who"><span>{shortWallet(address)}</span><button type="button" onClick={disconnect}>Disconnect</button></div>}
+        <section className="mkp-hero">
+          <div className="mkp-hero-pic">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/makers/okada.webp" alt="" width={1080} height={1080} />
+          </div>
+          <div className="mkp-hero-txt">
+            <h1 className="mkp-h1">{friend ? `Race @${friend}` : "Race a friend"}</h1>
+            <p className="mkp-lead">Same hidden board, one try each. The faster clear wins, and hitting a mine loses.</p>
             {!address ? (
-              <>
-                <p className="text-[14px] text-mute">Connect a wallet so the challenge knows who is who. Signing is free and sends no transaction.</p>
-                <button className="btn-main btn-lg mt-4" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet"}</button>
-                {error && <p className="mt-3 text-[14px] text-boom" role="alert">{error}</p>}
-              </>
+              <div className="mt-6">
+                <button type="button" className="mkp-btn mkp-wide" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet to start"}</button>
+                <p className="mkp-sm mt-3">The race uses your wallet to know who you are. Signing is free and sends no transaction.</p>
+                {error && <p className="mkp-err mt-3" role="alert">{error}</p>}
+              </div>
             ) : (
-              <>
-                <div className="pick-grid pick-grid-2 mb-4 text-left">
-                  <button type="button" className="pick" aria-pressed={duel} onClick={() => setDuel(true)}>
-                    <b>Live duel</b><span>Both play at once. 3, 2, 1, go. You see each other&apos;s boards.</span>
-                  </button>
-                  <button type="button" className="pick" aria-pressed={!duel} onClick={() => setDuel(false)}>
-                    <b>Play any time</b><span>Each of you takes one try when you like. Fastest clear wins.</span>
-                  </button>
+              <div className="mt-6">
+                <div className="mkp-seg" role="group" aria-label="How to race">
+                  <button type="button" aria-pressed={duel} onClick={() => setDuel(true)}>At the same time</button>
+                  <button type="button" aria-pressed={!duel} onClick={() => setDuel(false)}>Any time</button>
                 </div>
+                <p className="mkp-line">{duel ? "3, 2, 1, go. You see each other's boards while you play." : "Each of you plays when you like. The link stays open for 24 hours."}</p>
                 <StakeSelector value={stake} onChange={setStake} />
-                {stake === PORTAL_STAKE ? <p className="mb-3 text-[13px] text-mute">Each player moves one Portal from their wallet to the game server before playing. The winner gets both. Trusted custody: the game server holds staked Portals until the race ends, and sends each one back on a draw or a cancel. Testnet Portals.</p>
-                  : stake !== "0" && <p className="mb-3 text-[13px] text-mute">Each player puts up {stake} tPOT before playing. The winner takes both. Testnet tPOT, no value.</p>}
-                <button className="btn-main btn-lg" onClick={make} disabled={making}>{making ? "Check your wallet…" : friend ? `Challenge @${friend}` : "Make a challenge link"}</button>
-                {msg && <p className="mt-3 text-[14px] text-boom" role="alert">{msg}</p>}
-              </>
+                {stake === PORTAL_STAKE ? <p className="mkp-sm mt-2">Each player hands one Portal to the game before playing. The winner gets both. You trust the game to hold them until the race ends, and each one goes back on a draw or a cancel.{WORTH}</p>
+                  : stake !== "0" && <p className="mkp-sm mt-2">Each player puts up {stake} {COIN} before playing. The winner takes both.{WORTH}</p>}
+                <button type="button" className="mkp-btn mkp-wide mt-4" onClick={make} disabled={making}>{making ? "Check your wallet…" : friend ? `Send @${friend} a race` : "Make a race link"}</button>
+                {msg && <p className="mkp-err mt-3" role="alert">{msg}</p>}
+              </div>
             )}
           </div>
-        </div>
-        {address ? <MyChallenges address={address} /> : <ExampleDuel />}
-        <form onSubmit={join} className="card mt-4 p-5 sm:p-6">
-          <h2 className="text-[16px] font-bold text-white">Join with a code</h2>
-          <p className="mt-1 text-[13px] text-text2">Playing next to a friend? Type the code from their screen, or scan their QR code with your phone camera.</p>
-          <div className="mt-3 flex gap-2">
-            <input className="field font-display font-bold uppercase tracking-[0.1em]" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(""); }} placeholder="A1B2-C3D4-E5F6" aria-label="Room code" autoCapitalize="characters" autoComplete="off" />
-            <button type="submit" className="btn-main !px-6">Join</button>
+        </section>
+
+        <details className="mkp-more">
+          <summary>Join with a code</summary>
+          <div>
+            <p className="mkp-p">Sitting next to a friend? Type the code from their screen, or scan it with your phone camera.</p>
+            <form onSubmit={join} className="mkp-form max-w-[520px]">
+              <input className="mkp-field uppercase" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(""); }} placeholder="A1B2-C3D4-E5F6" aria-label="Race code" autoCapitalize="characters" autoComplete="off" />
+              <button type="submit" className="mkp-btn">Join</button>
+            </form>
+            {codeErr && <p className="mkp-err mt-3" role="alert">{codeErr}</p>}
           </div>
-          {codeErr && <p className="mt-2 text-[13px] text-boom" role="alert">{codeErr}</p>}
-        </form>
-        <p className="mt-4 text-center text-[13px] text-mute">
-          Want to play alone? Try the <Link href="/cotd" className="text-mint underline-offset-2 hover:underline">Portal of the day</Link>.
-        </p>
-      </section>
+        </details>
+        {address && <MyChallenges address={address} />}
+        <ExampleDuel />
+        <p className="mkp-p mt-8">Nobody to race? <Link href="/cotd" className="mkp-link">Play today&apos;s Portal</Link></p>
+      </div>
     </main>
   );
 }

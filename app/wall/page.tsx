@@ -1,11 +1,7 @@
 import RevealWall from "@/components/RevealWall";
 
-export const metadata = { title: "Reveal wall", description: "All 500 Portals. Each one lights up when someone clears its daily board." };
+export const metadata = { title: "Collection", description: "All 500 Portals, each under its maker's material until somebody clears its daily board." };
 
 export default function WallPage() {
-  return (
-    <main className="page">
-      <div className="pt-2"><RevealWall /></div>
-    </main>
-  );
+  return <main className="mkp"><div className="mkp-in"><RevealWall /></div></main>;
 }

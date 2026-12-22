@@ -18,18 +18,15 @@ export default function QuickPlay() {
     router.push(`/try?id=${1 + Math.floor(Math.random() * PORTAL_SUPPLY)}`);
   }
   return (
-    <form onSubmit={go} className="w-full">
-      <label className="block">
-        <span className="mb-1.5 block text-[12px] font-semibold text-mute">Portal number, 1 to {PORTAL_SUPPLY.toLocaleString("en-US")}</span>
-        <div className="flex gap-2">
-          <input inputMode="numeric" aria-label="Portal number" value={v}
-            onChange={(e) => { setErr(""); setV(e.target.value.replace(/\D/g, "").slice(0, 4)); }}
-            className="field min-w-0 flex-1 font-display text-lg font-bold" placeholder="7" />
-          <button type="submit" className="btn-main shrink-0 !px-5">Play</button>
-          <button type="button" onClick={random} className="btn-ghost h-11 shrink-0" aria-label="Play a random Portal">🎲</button>
-        </div>
+    <form onSubmit={go} className="mkh-quick">
+      <label>
+        <span>Portal number, 1 to {PORTAL_SUPPLY}</span>
+        <input inputMode="numeric" aria-label="Portal number" value={v} placeholder="7"
+          onChange={(e) => { setErr(""); setV(e.target.value.replace(/\D/g, "").slice(0, 4)); }} />
       </label>
-      {err && <p className="mt-2 text-[13px] text-boom" role="alert">{err}</p>}
+      <button type="submit" className="mkh-btn">Try it</button>
+      <button type="button" onClick={random} className="mkh-btn mkh-btn-q" aria-label="Play a random Portal">Surprise me</button>
+      {err && <p className="mkh-err" role="alert">{err}</p>}
     </form>
   );
 }

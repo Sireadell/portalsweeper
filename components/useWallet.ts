@@ -5,7 +5,7 @@ import { PORTALDOT_CHAIN_ID } from "@/lib/types";
 import { portaldot } from "@/lib/portaldot";
 import { isAccountKey } from "@/lib/walletId";
 import { hasPotWallet, potAccount } from "./potWallet";
-import { askWalletKind } from "./walletChoice";
+import { askWalletKind, showNoWalletHelp } from "./walletChoice";
 
 declare global {
   interface Window { ethereum?: EIP1193Provider }
@@ -46,6 +46,7 @@ export function useWallet() {
     const pot = hasPotWallet();
     if (!eth && !pot) {
       setError("No wallet found in this browser. Install Portaldot Wallet, MetaMask, SubWallet or Talisman, or use Try a Portal, which needs no wallet.");
+      showNoWalletHelp();
       return;
     }
     const kind = eth && pot ? await askWalletKind() : pot ? "pot" : "eth";

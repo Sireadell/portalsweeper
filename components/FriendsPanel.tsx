@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useWallet } from "./useWallet";
 import { useFriends } from "./useFriends";
 import { toRoomCode } from "@/lib/roomCode";
-import ExampleDuel from "./ExampleDuel";
 import { shortWallet } from "@/lib/walletId";
 
 // Username, friends, requests and challenge invites. Needs a wallet only to prove who you are (free, no transaction).
@@ -17,17 +16,22 @@ export default function FriendsPanel() {
 
   if (!address)
     return (
-      <>
-      <div className="card p-5 text-center sm:p-6">
-        <p className="text-[15px] text-text2">Connect your wallet to pick a username and add friends. Signing is free and sends no transaction.</p>
-        <button className="btn-main btn-lg mt-4" onClick={connect} disabled={walletBusy}>{walletBusy ? "Waiting for your wallet…" : "Connect wallet"}</button>
-        {walletError && <p className="mt-3 text-[14px] text-boom" role="alert">{walletError}</p>}
-      </div>
-      <ExampleDuel />
-      </>
+      <section className="mkp-hero">
+        <div className="mkp-hero-pic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/makers/drummer.webp" alt="" width={1080} height={1080} />
+        </div>
+        <div className="mkp-hero-txt">
+          <h1 className="mkp-h1">Friends</h1>
+          <p className="mkp-lead">Add people by username and send them a race. It waits for them here.</p>
+          <button type="button" className="mkp-btn mkp-wide mt-6" onClick={connect} disabled={walletBusy}>{walletBusy ? "Waiting for your wallet…" : "Connect wallet to start"}</button>
+          <p className="mkp-sm mt-3">Signing is free and sends no transaction.</p>
+          {walletError && <p className="mkp-err mt-3" role="alert">{walletError}</p>}
+        </div>
+      </section>
     );
 
-  if (!me) return <p className="text-[14px] text-mute" role="status">{error || "Signing you in…"}</p>;
+  if (!me) return <><h1 className="mkp-h1">Friends</h1><p className="mkp-lead" role="status">{error || "Check your wallet to sign in…"}</p></>;
 
   async function claim(e: React.FormEvent) {
     e.preventDefault();
@@ -40,38 +44,35 @@ export default function FriendsPanel() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[14px] text-text2">
-          {me.username ? <>You are <b className="text-white">@{me.username}</b></> : "Pick a username so friends can find you."}
-        </p>
-        <button onClick={disconnect} className="btn-ghost">{shortWallet(address)} · Disconnect</button>
-      </div>
-      {error && <p className="text-[14px] text-boom" role="alert">{error}</p>}
+    <div className="mkp-s">
+      <div className="mkp-who"><span>{shortWallet(address)}</span><button type="button" onClick={disconnect}>Disconnect</button></div>
+      <h1 className="mkp-h1">Friends</h1>
+      {me.username && <p className="mkp-lead">You are <b className="text-white">@{me.username}</b>. Friends add you by that name.</p>}
+      {error && <p className="mkp-err mt-3" role="alert">{error}</p>}
 
       {!me.username ? (
-        <form onSubmit={claim} className="card p-5">
-          <h2 className="text-[16px] font-bold text-white">Choose your username</h2>
-          <p className="mt-1 text-[13px] text-text2">3 to 16 letters, numbers or underscores. You pick it once and it cannot be changed.</p>
-          <div className="mt-3 flex gap-2">
-            <input className="field font-bold" value={name} onChange={(e) => setName(e.target.value)} placeholder="sireadell" aria-label="Username" autoCapitalize="none" autoComplete="off" maxLength={17} />
-            <button type="submit" className="btn-main !px-6" disabled={busy}>Save</button>
+        <form onSubmit={claim} className="mkp-step">
+          <h2 className="mkp-h2">Choose your username</h2>
+          <p className="mkp-p mt-2">3 to 16 letters, numbers or underscores. You pick it once and it can&apos;t be changed.</p>
+          <div className="mkp-form">
+            <input className="mkp-field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Username" aria-label="Username" autoCapitalize="none" autoComplete="off" maxLength={17} />
+            <button type="submit" className="mkp-btn" disabled={busy}>Save</button>
           </div>
         </form>
       ) : (
         <>
-          <section className="card p-5" aria-label="Invites">
-            <h2 className="text-[16px] font-bold text-white">Invites for you</h2>
+          <section className="mkp-sec" aria-label="Invites">
+            <h2 className="mkp-h2">Races waiting for you</h2>
             {me.invites.length === 0 ? (
-              <p className="mt-2 text-[14px] text-mute">None right now. When a friend challenges you, it shows up here.</p>
+              <p className="mkp-none">None right now.</p>
             ) : (
-              <ul className="mt-3 space-y-2">
+              <ul className="mkp-list">
                 {me.invites.map((i) => (
-                  <li key={i.challengeId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge bg-panel2 px-3 py-2.5">
-                    <span className="text-[14px] text-white"><b>@{i.fromName}</b> challenged you <span className="text-mute">· {toRoomCode(i.challengeId)}</span></span>
-                    <span className="flex gap-2">
-                      <Link href={`/challenge/${i.challengeId}`} className="btn-main !px-4 !py-2 text-[14px]">Play</Link>
-                      <button className="btn-ghost" onClick={() => call("dismiss", { challengeId: i.challengeId })}>Dismiss</button>
+                  <li key={i.challengeId}>
+                    <span className="min-w-0"><b>@{i.fromName}</b><small>{toRoomCode(i.challengeId)}</small></span>
+                    <span className="flex shrink-0 gap-2">
+                      <Link href={`/challenge/${i.challengeId}`} className="mkp-btn mkp-sq">Race</Link>
+                      <button type="button" className="mkp-btn2" onClick={() => call("dismiss", { challengeId: i.challengeId })}>Dismiss</button>
                     </span>
                   </li>
                 ))}
@@ -80,15 +81,15 @@ export default function FriendsPanel() {
           </section>
 
           {me.requests.length > 0 && (
-            <section className="card p-5" aria-label="Friend requests">
-              <h2 className="text-[16px] font-bold text-white">Friend requests</h2>
-              <ul className="mt-3 space-y-2">
+            <section className="mkp-sec" aria-label="Friend requests">
+              <h2 className="mkp-h2">Friend requests</h2>
+              <ul className="mkp-list">
                 {me.requests.map((p) => (
-                  <li key={p.wallet} className="flex items-center justify-between gap-2 rounded-xl border border-edge bg-panel2 px-3 py-2.5">
-                    <b className="text-[14px] text-white">@{p.name}</b>
-                    <span className="flex gap-2">
-                      <button className="btn-main !px-4 !py-2 text-[14px]" onClick={() => call("accept", { name: p.name })}>Accept</button>
-                      <button className="btn-ghost" onClick={() => call("decline", { name: p.name })}>Decline</button>
+                  <li key={p.wallet}>
+                    <b className="min-w-0 truncate">@{p.name}</b>
+                    <span className="flex shrink-0 gap-2">
+                      <button type="button" className="mkp-btn mkp-sq" onClick={() => call("accept", { name: p.name })}>Accept</button>
+                      <button type="button" className="mkp-btn2" onClick={() => call("decline", { name: p.name })}>Decline</button>
                     </span>
                   </li>
                 ))}
@@ -96,28 +97,28 @@ export default function FriendsPanel() {
             </section>
           )}
 
-          <section className="card p-5" aria-label="Friends">
-            <h2 className="text-[16px] font-bold text-white">Your friends</h2>
+          <section className="mkp-sec" aria-label="Friends">
+            <h2 className="mkp-h2">Your friends</h2>
             {me.friends.length === 0 ? (
-              <p className="mt-2 text-[14px] text-mute">No friends yet. Add someone by their username below.</p>
+              <p className="mkp-none">Nobody yet. Add someone by their username.</p>
             ) : (
-              <ul className="mt-3 space-y-2">
+              <ul className="mkp-list">
                 {me.friends.map((p) => (
-                  <li key={p.wallet} className="flex items-center justify-between gap-2 rounded-xl border border-edge bg-panel2 px-3 py-2.5">
-                    <b className="text-[14px] text-white">@{p.name}</b>
-                    <span className="flex gap-2">
-                      <Link href={`/challenge?with=${encodeURIComponent(p.name)}`} className="btn-main !px-4 !py-2 text-[14px]">Challenge</Link>
-                      <button className="btn-ghost" onClick={() => call("remove", { name: p.name })} aria-label={`Remove ${p.name}`}>Remove</button>
+                  <li key={p.wallet}>
+                    <b className="min-w-0 truncate">@{p.name}</b>
+                    <span className="flex shrink-0 gap-2">
+                      <Link href={`/challenge?with=${encodeURIComponent(p.name)}`} className="mkp-btn mkp-sq">Race</Link>
+                      <button type="button" className="mkp-btn2" onClick={() => call("remove", { name: p.name })} aria-label={`Remove ${p.name}`}>Remove</button>
                     </span>
                   </li>
                 ))}
               </ul>
             )}
-            <form onSubmit={ask} className="mt-4 flex gap-2">
-              <input className="field font-bold" value={find} onChange={(e) => { setFind(e.target.value); setNote(""); }} placeholder="Friend's username" aria-label="Friend's username" autoCapitalize="none" autoComplete="off" />
-              <button type="submit" className="btn-ghost !px-5" disabled={busy || !find.trim()}>Add friend</button>
+            <form onSubmit={ask} className="mkp-form">
+              <input className="mkp-field" value={find} onChange={(e) => { setFind(e.target.value); setNote(""); }} placeholder="Friend's username" aria-label="Friend's username" autoCapitalize="none" autoComplete="off" />
+              <button type="submit" className="mkp-btn2" disabled={busy || !find.trim()}>Add</button>
             </form>
-            {note && <p className="mt-2 text-[13px] text-text2" role="status">{note}</p>}
+            {note && <p className="mkp-sm mt-3" role="status">{note}</p>}
           </section>
         </>
       )}

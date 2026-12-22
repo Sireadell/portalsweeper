@@ -1,21 +1,18 @@
 import Link from "next/link";
 import { Logo } from "./SiteHeader";
 
+const LINKS = [
+  ["/cotd", "Portal of the day"], ["/try?id=7", "Try a Portal"], ["/practice", "Practice"], ["/challenge", "Race a friend"], ["/wall", "Collection"],
+  ["/hall", "Past winners"], ["/shard", "Points"], ["/verify", "Check a board was fair"],
+];
+
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-edge/70">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-8 text-[13px] text-mute sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <Logo size={24} />
-          <span>Portalsweeper. A daily minesweeper for the 500 Portals on Portaldot.</span>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link href="/try?id=7" className="hover:text-white">Try a Portal</Link>
-          <Link href="/practice" className="hover:text-white">Practice</Link>
-          <Link href="/cotd" className="hover:text-white">Portal of the day</Link>
-          <Link href="/wall" className="hover:text-white">Reveal wall</Link>
-          <Link href="/hall" className="hover:text-white">Hall</Link>
-          <Link href="/verify" className="hover:text-white">Check a board was fair</Link>
+    <footer className="site-foot">
+      <div>
+        <p><Logo size={24} /><span>Portalsweeper. A daily minesweeper for the 500 Portals on Portaldot.</span></p>
+        <nav aria-label="Footer">
+          {LINKS.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
         </nav>
       </div>
     </footer>

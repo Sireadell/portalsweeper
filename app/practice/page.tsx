@@ -5,11 +5,9 @@ import type { Board, PortalMeta } from "@/lib/types";
 import { PORTAL_SUPPLY } from "@/lib/types";
 import { generateBoard, getPortalMeta } from "@/components/deps";
 import { todayUTC } from "@/components/dailySalt";
-import GameScreen from "@/components/GameScreen";
+import GameScreen, { unfinishedPractice } from "@/components/GameScreen";
 import PracticeSetup, { DEFAULT_SETUP, type Setup } from "@/components/PracticeSetup";
 import BoardSkeleton from "@/components/BoardSkeleton";
-import { twistById } from "@/lib/twists";
-import { CPU_LEVELS } from "@/lib/cpu";
 import {
   applyResult, EMPTY_STATS, newPracticeSalt, nextPortalId, parsePortalId, randomPortalId, readStats, tilesForBoard, writeStats,
   type PracticeStats,
@@ -42,12 +40,13 @@ export default function PracticePage() {
     }
   }, []);
 
-  // A link like /practice?id=420 starts that Portal at once. Otherwise you land on the setup screen.
+  // A link like /practice?id=420 starts that Portal at once, and an unfinished game opens again.
+  // Otherwise you land on the setup screen.
   useEffect(() => {
     const s = readStats();
     statsRef.current = s;
     setStats(s);
-    const id = parsePortalId(new URLSearchParams(window.location.search).get("id") ?? "");
+    const id = parsePortalId(new URLSearchParams(window.location.search).get("id") ?? "") ?? unfinishedPractice();
     if (id !== null) { setStarted(true); load(id); }
   }, [load]);
 
@@ -84,25 +83,22 @@ export default function PracticePage() {
 
   if (!started)
     return (
-      <main className="page">
-        <PracticeSetup value={setup} onChange={setSetup} onPlay={play} stats={stats} error={err} />
-        <p className="mx-auto mt-10 max-w-[1360px] text-[13px] text-mute">
-          Every practice board uses a fresh random seed, so it is never a daily board. <Link href="/play" className="text-mint underline-offset-2 hover:underline">Play your ranked daily board</Link>
-        </p>
+      <main className="mkp">
+        <div className="mkp-in mkp-s">
+          <PracticeSetup value={setup} onChange={setSetup} onPlay={play} stats={stats} error={err} />
+          <p className="mkp-p mt-8">Want it to count? <Link href="/cotd" className="mkp-link">Play today&apos;s Portal</Link></p>
+        </div>
       </main>
     );
 
-  const rival = CPU_LEVELS.find((l) => l.id === setup.cpu)?.name ?? "Solo";
+  const next = (
+    <div>
+      <button type="button" className="mkp-btn2" onClick={() => { window.scrollTo(0, 0); load(upNext); }}>Skip to Portal #{upNext}</button>
+      {err && <p className="mkp-err mt-3" role="alert">{err}</p>}
+    </div>
+  );
   return (
     <main className="page">
-      <div className="mx-auto mb-3 flex w-full max-w-[1360px] flex-wrap items-center gap-2">
-        <button type="button" className="btn-ghost h-10" onClick={backToSetup}>← Setup</button>
-        <span className="chip">{twistById(setup.twist).name}</span>
-        <span className="chip">{rival}</span>
-        <span className="chip !border-portal/50 !text-[#F2C873]">Not ranked</span>
-        <button type="button" className="btn-ghost ml-auto h-10" onClick={() => load(upNext)}>Next Portal →</button>
-      </div>
-      {err && <p className="mx-auto mb-3 max-w-[1360px] text-[14px] text-boom" role="alert">{err}</p>}
       {round && board ? (
         <GameScreen
           key={round.salt}
@@ -110,8 +106,11 @@ export default function PracticePage() {
           board={board}
           mode="practice"
           preset={{ twist: setup.twist, cpu: setup.cpu }}
+          onBack={backToSetup}
           onAgain={again}
           onFinish={(r) => finish(board, r)}
+          footer={next}
+          replay={setup.twist === "classic" ? { salt: round.salt, date } : null} // a dare link always opens with normal rules
         />
       ) : (
         <BoardSkeleton />

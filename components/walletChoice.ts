@@ -17,6 +17,14 @@ export function chooseWalletKind(k: WalletKind | null) {
   answer = null;
 }
 
+// No wallet in this browser: WalletPicker shows what to do next.
+let help: ((open: boolean) => void) | null = null;
+export const showNoWalletHelp = () => help?.(true);
+export function onNoWallet(fn: (open: boolean) => void) {
+  help = fn;
+  return () => { if (help === fn) help = null; };
+}
+
 export function onWalletQuestion(fn: (open: boolean) => void) {
   show = fn;
   return () => { if (show === fn) show = null; };

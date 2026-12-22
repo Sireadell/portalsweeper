@@ -39,17 +39,16 @@ async function getApi(token: string, date: string): Promise<Api> {
   return body as Api & { meta: PortalMeta | null };
 }
 
-const COLORS = { pass: "var(--mint)", fail: "var(--boom)", wait: "#E8B04A", partial: "#E8B04A" } as const;
-const MARK = { pass: "✓", fail: "✗", wait: "…" } as const;
+const COLORS = { pass: "#8FE3A6", fail: "#FF9C93", wait: "#FFC930", partial: "#FFC930" } as const;
+const MARK = { pass: "M4 12.5l5 5L20 6.500", fail: "M5 5l14 14M19 5L5 19", wait: "M12 5v8M12 18v1", partial: "M12 5v8M12 18v1" } as const;
 const mono = { fontFamily: "ui-monospace, monospace", wordBreak: "break-all" } as const;
 
+const Mark = ({ state, size = 18 }: { state: keyof typeof MARK; size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className="mt-[3px] shrink-0" fill="none" stroke={COLORS[state]} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={MARK[state]} /></svg>
+);
+
 function StepHead({ n, title }: { n: number; title: string }) {
-  return (
-    <h2 className="flex items-center gap-3 text-lg font-bold text-white">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-portal text-sm font-extrabold text-[#1A1206] shadow-[0_3px_0_#9C6F1F]">{n}</span>
-      {title}
-    </h2>
-  );
+  return <h2 className="mkp-h2"><span className="mkp-a mr-2">{n}</span>{title}</h2>;
 }
 
 export default function ProofSteps() {
@@ -86,24 +85,23 @@ export default function ProofSteps() {
     }
   }
 
-  const field = { background: "var(--panel)", border: "1px solid var(--edge)", borderRadius: 8, padding: "10px 12px", color: "inherit", font: "inherit" } as const;
-  const card = "card p-4 sm:p-5";
+  const card = "mkp-sec";
   const nowOk = now && now.chain.found && now.chain.data?.toLowerCase() === now.commit.toLowerCase();
 
   return (
-    <div className="mt-6 space-y-4">
+    <div>
       <section className={card}>
         <StepHead n={1} title="See today's fingerprint" />
-        <p className="mt-2 text-[14px] leading-relaxed text-[#D4CCBF]">Posted on Portaldot each morning. It locks in today's secret before anyone plays.</p>
-        {nowErr && <p className="mt-3 text-boom">{nowErr}</p>}
-        {!now && !nowErr && <p className="mt-3 text-mute">Loading...</p>}
+        <p className="mkp-p mt-2">Posted on Portaldot each morning. It locks in today's secret before anyone plays.</p>
+        {nowErr && <p className="mkp-err mt-3" role="alert">{nowErr}</p>}
+        {!now && !nowErr && <p className="mkp-p mt-3">Loading…</p>}
         {now && (
-          <div className="mt-3 space-y-2 text-[13px]">
-            <p className="text-mute">Day {now.date} (UTC)</p>
+          <div className="mkp-sm mt-3 space-y-2">
+            <p>Day {now.date} (UTC)</p>
             <p style={mono}>{now.commit}</p>
             {now.chain.txHash ? (
               <p>
-                <span style={{ color: nowOk ? "var(--mint)" : "var(--boom)" }}>{nowOk ? "✓ Same fingerprint is on Portaldot. " : "✗ Portaldot shows a different value. "}</span>
+                <span style={{ color: nowOk ? COLORS.pass : COLORS.fail }}>{nowOk ? "The same fingerprint is on Portaldot. " : "Portaldot shows a different value. "}</span>
                 {now.chain.block ? (
                   <a className="underline" href={blockLink(now.chain.block)} target="_blank" rel="noreferrer">Open block {now.chain.block} ({shortFingerprint(now.chain.txHash)})</a>
                 ) : (
@@ -111,7 +109,7 @@ export default function ProofSteps() {
                 )}
               </p>
             ) : (
-              <p style={{ color: "#E8B04A" }}>Not posted on Portaldot yet for today. The fingerprint above is what our server shows now. Step 2 works on any finished day.</p>
+              <p style={{ color: COLORS.wait }}>Not posted on Portaldot yet for today. The fingerprint above is the one this site shows now. Step 2 works on any earlier day.</p>
             )}
           </div>
         )}
@@ -119,47 +117,45 @@ export default function ProofSteps() {
 
       <section className={card}>
         <StepHead n={2} title="Pick a past day and a Portal" />
-        <p className="mt-2 text-[14px] leading-relaxed text-[#D4CCBF]">Your browser takes that day's revealed secret and builds the board again from scratch.</p>
+        <p className="mkp-p mt-2">Your browser takes that day's secret and builds the board again from scratch. Yesterday can be checked from 00:10 UTC.</p>
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-[13px]">
+          <label className="mkp-sm grid gap-1">
             Portal number
-            <input style={{ ...field, width: 110 }} inputMode="numeric" value={token} onChange={(e) => setToken(e.target.value)} />
+            <input className="mkp-field !w-32" inputMode="numeric" value={token} onChange={(e) => setToken(e.target.value)} />
           </label>
-          <label className="grid gap-1 text-[13px]">
+          <label className="mkp-sm grid gap-1">
             Day (UTC)
-            <input style={field} type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} />
+            <input className="mkp-field !w-48" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
-          <label className="grid gap-1 text-[13px]">
+          <label className="mkp-sm grid gap-1">
             Wallet (only for a ranked try)
-            <input style={{ ...field, width: 200 }} placeholder="0x... or leave empty" value={wallet} onChange={(e) => setWallet(e.target.value)} />
+            <input className="mkp-field !w-64 max-w-full" placeholder="0x... or leave empty" value={wallet} onChange={(e) => setWallet(e.target.value)} />
           </label>
-          <button type="button" onClick={go} disabled={busy} className="btn-main !py-2.5">
-            {busy ? "Checking..." : "Check this board"}
+          <button type="button" onClick={go} disabled={busy} className="mkp-btn max-sm:w-full">
+            {busy ? "Checking…" : "Check this board"}
           </button>
         </div>
-        {err && <p className="mt-3 text-boom">{err}</p>}
+        {err && <p className="mkp-err mt-3" role="alert">{err}</p>}
       </section>
 
-      <section className={card} style={out ? { borderColor: COLORS[out.verdict] } : undefined} aria-live="polite">
+      <section className={card} aria-live="polite">
         <StepHead n={3} title="Match or mismatch" />
-        {!out && <p className="mt-2 text-[14px] text-mute">The result shows here after step 2.</p>}
+        {!out && <p className="mkp-p mt-2">The answer shows here after step 2.</p>}
         {out && (
           <>
             <div className="mt-3 flex items-center gap-3">
-              <span style={{ fontSize: 36, lineHeight: 1, color: COLORS[out.verdict] }} aria-hidden>
-                {out.verdict === "pass" ? "✓" : out.verdict === "fail" ? "✗" : "…"}
-              </span>
-              <p className="text-base font-semibold text-white">{out.headline}</p>
+              <Mark state={out.verdict} size={34} />
+              <p className="mkp-h3">{out.headline}</p>
             </div>
-            <ul className="mt-3 grid gap-2 text-[14px]">
+            <ul className="mkp-p mt-4 grid gap-3">
               {out.checks.map((c) => (
                 <li key={c.label} className="flex gap-2">
-                  <span style={{ color: COLORS[c.state], width: 16 }}>{MARK[c.state]}</span>
-                  <span><strong>{c.label}.</strong> <span className="text-[#D4CCBF]">{c.note}</span></span>
+                  <Mark state={c.state} />
+                  <span><b>{c.label}.</b> {c.note}</span>
                 </li>
               ))}
             </ul>
-            <dl className="mt-3 grid gap-1 text-[12px] text-mute">
+            <dl className="mkp-sm mt-5 grid gap-1">
               <div><dt className="inline">Fingerprint: </dt><dd className="inline" style={mono}>{out.api.commit}</dd></div>
               {out.api.salt && <div><dt className="inline">Secret: </dt><dd className="inline" style={mono}>{out.api.salt}</dd></div>}
               {out.api.chain.txHash && (
@@ -167,15 +163,15 @@ export default function ProofSteps() {
               )}
             </dl>
             {(out.api.ledger || out.api.randomInfo || out.api.winner) && (
-              <div className="mt-4 rounded-xl border border-edge p-3 text-[13px]">
-                <p className="font-semibold text-white">On the Portaldot ledger contract</p>
-                <dl className="mt-2 grid gap-1 text-mute">
+              <div className="mkp-sm mt-5">
+                <p className="mkp-h3 text-white">On the Portaldot ledger contract</p>
+                <dl className="mt-2 grid gap-1">
                   {out.api.ledger && (
                     <>
                       <div><dt className="inline">Ledger contract: </dt><dd className="inline" style={mono}>{out.api.ledger.address}</dd></div>
                       <div>
                         <dt className="inline">Secret checked by the contract: </dt>
-                        <dd className="inline" style={{ color: out.api.ledger.revealed ? "var(--mint)" : "#E8B04A" }}>{out.api.ledger.revealed ? "✓ yes, the contract accepted the secret" : "not yet, the day is still open"}</dd>
+                        <dd className="inline" style={{ color: out.api.ledger.revealed ? COLORS.pass : COLORS.wait }}>{out.api.ledger.revealed ? "yes, the contract accepted the secret" : "not yet, the secret has not opened"}</dd>
                       </div>
                     </>
                   )}
@@ -197,10 +193,10 @@ export default function ProofSteps() {
             )}
             {out.board && (
               <div className="mt-4">
-                <p className="mb-2 text-[12px] text-mute">Mine layout for Portal #{out.api.tokenId} on {out.api.date} (● is a mine, numbers count mines next to a square):</p>
+                <p className="mkp-sm mb-2">Mine layout for Portal #{out.api.tokenId} on {out.api.date} (● is a mine, numbers count mines next to a square):</p>
                 <div style={{ display: "grid", gridTemplateColumns: `repeat(${out.board.cols}, minmax(0, 26px))`, gap: 2 }}>
                   {out.board.cells.map((c, i) => (
-                    <div key={i} style={{ aspectRatio: "1", display: "grid", placeItems: "center", fontSize: 11, borderRadius: 4, background: c.mine ? "var(--boom)" : "var(--ink)", border: "1px solid var(--edge)", color: c.mine ? "#fff" : "#B9B0A0" }}>
+                    <div key={i} style={{ aspectRatio: "1", display: "grid", placeItems: "center", fontSize: 11, borderRadius: 4, background: c.mine ? "#B8322A" : "rgba(255,255,255,0.09)", color: "#fff" }}>
                       {c.mine ? "●" : c.adj > 0 ? c.adj : ""}
                     </div>
                   ))}
@@ -211,9 +207,9 @@ export default function ProofSteps() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-edge p-4" style={{ background: "rgba(131,110,249,0.08)" }}>
-        <h2 className="text-base font-bold text-white">What this proves</h2>
-        <p className="mt-2 text-[14px] leading-relaxed text-[#D4CCBF]"><strong className="text-mint">It proves:</strong> the day's secret was locked on Portaldot before the day ended, and every board that day was built from that same secret. Nobody, including us, can quietly change a board afterwards.</p>
+      <section className="mkp-sec">
+        <h2 className="mkp-h2">What this proves</h2>
+        <p className="mkp-p mt-2">The day's secret was locked on Portaldot before the day ended, and every board that day was built from that same secret. Nobody, including us, can quietly change a board afterwards.</p>
       </section>
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { headlineRule } from "./RuleBanner";
+import { headlineRule, powerSource } from "./RuleBanner";
 import type { FiredRule } from "@/lib/types";
 
 const rule = (id: FiredRule["id"]): FiredRule => ({ id, trait: "T", value: "V", why: "because" });
@@ -21,5 +21,19 @@ describe("headlineRule", () => {
     const list = [rule("tier-size"), rule("frame-shield")];
     headlineRule(list);
     expect(list[0].id).toBe("tier-size");
+  });
+});
+
+describe("powerSource", () => {
+  const from = (id: FiredRule["id"], trait: string, value: string) => powerSource({ id, trait, value, why: "" });
+  it("names the frame, core, sigil or realm the power really comes from", () => {
+    expect(from("frame-shield", "Frame", "Iron Frame")).toBe("The Iron Frame");
+    expect(from("core-peek", "Core", "Solar")).toBe("The Solar core");
+    expect(from("sigil-flag", "Sigil", "Star")).toBe("The Star sigil");
+  });
+  it("names the realm for the same powers when the realm gives them", () => {
+    expect(from("frame-shield", "Realm", "Forest")).toBe("The Forest realm");
+    expect(from("core-peek", "Realm", "Dawn")).toBe("The Dawn realm");
+    expect(from("sigil-flag", "Realm", "Night")).toBe("The Night realm");
   });
 });

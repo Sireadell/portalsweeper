@@ -5,7 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 import type { ChallengeBoards, ChallengeView } from "@/lib/challenge";
 import DuelBoards from "@/components/DuelBoards";
 import { ChallengeResult } from "@/components/ChallengeRoom";
+import { makerVars } from "@/lib/makers";
 import { portalLabel } from "@/lib/names";
+import { PORTALDOT_MAINNET } from "@/lib/types";
 import LiveBoard from "@/components/LiveBoard";
 
 type Progress = { creator?: number; opponent?: number };
@@ -38,42 +40,39 @@ function ChallengeWatch({ id }: { id: string }) {
 
   if (missing)
     return (
-      <main className="page-narrow">
-        <h1 className="text-2xl font-bold text-white">That challenge link does not exist.</h1>
-        <Link className="btn-main mt-5" href="/challenge">Challenge a friend</Link>
+      <main className="mkp">
+        <div className="mkp-in mkp-s">
+          <h1 className="mkp-h1">There is no race at this link</h1>
+          <Link className="mkp-btn mt-6" href="/challenge">Race a friend</Link>
+        </div>
       </main>
     );
-  if (!view) return <main className="page-narrow" aria-busy><p className="text-[14px] text-mute" role="status">Loading the race…</p></main>;
+  if (!view) return <main className="mkp" aria-busy><div className="mkp-in"><p className="mkp-p" role="status">Loading the race…</p></div></main>;
 
-  const headline =
-    view.settled ? "Race over"
-      : view.status === "playing" ? "Live now"
-        : view.status === "open" ? "Waiting for the second player"
-          : "Closed";
+  const headline = view.status === "playing" ? "Live now" : view.status === "open" ? "Waiting for the second player" : "Closed";
   return (
-    <main className="page">
-      <section className="mx-auto max-w-[900px] pt-2">
-        <p className="eyebrow">Watching a friend challenge</p>
-        <h1 className="mb-1 mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">{headline}</h1>
-        <p className="mb-4 text-[14px] text-text2">{portalLabel(view.tokenId)}. This page updates by itself and never shows where the mines are.</p>
-        {boards ? (
-          <DuelBoards view={view} boards={boards} me={null} progress={progress} />
-        ) : (
-          <div className="card p-5 text-[15px] text-text2">
-            {view.settled ? "The boards are not kept after a race that was never played." : view.duel ? "The boards appear here as soon as both players are in." : "This is an any-time challenge, so the boards stay private until the result is in."}
-          </div>
+    <main className="mkp mkp-maker" style={makerVars(view.tokenId)}>
+      <div className="mkp-in mkp-m">
+        {view.settled ? <ChallengeResult view={view} me={null} /> : (
+          <>
+            <h1 className="mkp-h1">{headline}</h1>
+            <p className="mkp-lead">{portalLabel(view.tokenId)}. This page updates by itself and never shows where the mines are.</p>
+          </>
         )}
-        {view.settled && <ChallengeResult view={view} me={null} />}
-        <p className="mt-6 text-center text-[14px]">
-          {view.duel && !view.settled && (
-            <>
-              <Link href={`/event/${id}`} className="text-mint underline-offset-2 hover:underline">Back a player</Link>
-              {" · "}
-            </>
+        <div className="mt-8 max-w-[640px]">
+          {boards ? (
+            <DuelBoards view={view} boards={boards} me={null} progress={progress} />
+          ) : (
+            <p className="mkp-none">
+              {view.settled ? "The boards are not kept after a race that was never played." : view.duel ? "The boards appear here as soon as both players are in." : "Each player picks their own time in this race, so the boards stay private until the result is in."}
+            </p>
           )}
-          <Link href="/challenge" className="text-mint underline-offset-2 hover:underline">Make your own challenge</Link>
+        </div>
+        <p className="mt-8 flex flex-wrap gap-x-6">
+          {view.duel && !view.settled && !PORTALDOT_MAINNET && <Link href={`/event/${id}`} className="mkp-link">Back a player</Link>}
+          <Link href="/challenge" className="mkp-link">Make your own race</Link>
         </p>
-      </section>
+      </div>
     </main>
   );
 }
@@ -90,20 +89,18 @@ export default function WatchPage() {
       .catch(() => { if (!stop) setMode("challenge"); });
     return () => { stop = true; };
   }, [id]);
-  if (mode === "checking") return <main className="page-narrow" aria-busy><p className="text-[14px] text-mute" role="status">Loading…</p></main>;
+  if (mode === "checking") return <main className="mkp" aria-busy><div className="mkp-in"><p className="mkp-p" role="status">Loading…</p></div></main>;
   if (mode === "challenge") return <ChallengeWatch id={id} />;
   return (
-    <main className="page">
-      <section className="mx-auto max-w-[900px] pt-2">
-        <p className="eyebrow">Live now</p>
-        <h1 className="mb-4 mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">Watching a live game</h1>
+    <main className="mkp">
+      <div className="mkp-in mkp-m">
+        <h1 className="mkp-h2">Watching a live game</h1>
         <LiveBoard code={id} />
-        <p className="mt-6 text-center text-[14px]">
-          <Link href="/live" className="text-mint underline-offset-2 hover:underline">All live games</Link>
-          {" · "}
-          <Link href="/cotd" className="text-mint underline-offset-2 hover:underline">Play today's Portal</Link>
+        <p className="mt-6 flex flex-wrap gap-x-6">
+          <Link href="/live" className="mkp-link">All live games</Link>
+          <Link href="/cotd" className="mkp-link">Play today&apos;s Portal</Link>
         </p>
-      </section>
+      </div>
     </main>
   );
 }

@@ -1,12 +1,17 @@
 import { chainFacts } from "@/lib/chainFacts";
-import { PORTALDOT_MAINNET } from "@/lib/types";
-import { PORTALDOT_CONSOLE, blockLink } from "@/lib/types";
+import { createPublicClient, http } from "viem";
+import { PORTALDOT_CONSOLE, PORTALDOT_MAINNET } from "@/lib/types";
 import { confirmSteps, stakeSteps } from "@/lib/stakeProof";
 import { STAKE_COPY } from "@/lib/stakeCopy";
 import { PROOF, STAKE_CONTRACT, type ProofRow } from "@/lib/chainProof";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "On the chain", description: "What Portalsweeper does on Portaldot, read live from the chain." };
+
+// The recorded runs happened on the testnet, so their links and receipts always come from there, whichever chain the site is on.
+const TEST_CONSOLE = `https://node-console.portaldot.dev/?rpc=${encodeURIComponent("wss://test-node-v3.portaldot.dev")}`;
+const testBlock = (block: number | string) => `${TEST_CONSOLE}#/explorer/query/${block}`;
+const testClient = () => createPublicClient({ transport: http("https://test-evm-rpc-v3.portaldot.dev", { timeout: 6_000, retryCount: 0 }) });
 
 // The five strongest proofs stay on show; the rest fold away.
 const TOP_HASHES = [
@@ -19,23 +24,15 @@ const TOP_HASHES = [
 
 function ProofTable({ rows }: { rows: ProofRow[] }) {
   return (
-    <div className="mt-3 overflow-x-auto rounded-xl border border-edge bg-ink2">
-      <table className="w-full border-collapse text-[14px]">
-        <thead>
-          <tr className="text-left text-[12px] uppercase tracking-wide text-mute">
-            <th className="px-3 py-2 font-semibold">What happened</th>
-            <th className="px-3 py-2 font-semibold">Block</th>
-            <th className="px-3 py-2 font-semibold">Hash</th>
-          </tr>
-        </thead>
+    <div className="mkp-scroll">
+      <table className="mkp-table">
+        <thead><tr><th>What happened</th><th>Block</th><th>Hash</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.hash} className="border-t border-edge align-top">
-              <td className="px-3 py-2.5 text-white">{r.what}</td>
-              <td className="px-3 py-2.5 text-text2">{r.block}</td>
-              <td className="px-3 py-2.5">
-                <a className="break-all font-mono text-[12px] underline" href={blockLink(r.block ?? r.hash)} target="_blank" rel="noreferrer">{r.hash.slice(0, 10)}…{r.hash.slice(-6)}</a>
-              </td>
+            <tr key={r.hash}>
+              <td>{r.what}</td>
+              <td>{r.block}</td>
+              <td><a className="whitespace-nowrap font-mono text-[13px]" href={testBlock(r.block ?? r.hash)} target="_blank" rel="noreferrer">{r.hash.slice(0, 8)}…{r.hash.slice(-4)}</a></td>
             </tr>
           ))}
         </tbody>
@@ -49,82 +46,77 @@ export default async function ChainPage() {
   const top = PROOF.filter((r) => TOP_HASHES.includes(r.hash));
   const rest = PROOF.filter((r) => !TOP_HASHES.includes(r.hash));
   const steps = stakeSteps();
-  const confirmed = await confirmSteps(steps);
+  const confirmed = await confirmSteps(steps, testClient());
   return (
-    <main className="page">
-      <p className="eyebrow mt-2">{PORTALDOT_MAINNET ? "Portaldot mainnet" : "Portaldot V3 testnet"}</p>
-      <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">What Portalsweeper does on the chain</h1>
-      <p className="mt-3 max-w-[820px] text-[15px] leading-relaxed text-text2">
-        Each card below is read from Portaldot the moment you open this page{head ? `, at block ${head}` : ""}. A card marked Not yet is built but not running on the chain.
-      </p>
-      {!PORTALDOT_MAINNET && (
-      <p className="mt-2 max-w-[820px] text-[14px] leading-relaxed text-text2">
-        A Portaldot account can pay its chain fee in SHARD. The chain swaps a little SHARD for tPOT through the SHARD pool, and the account never needs tPOT. The last transaction in the table below shows it.
-      </p>
-      )}
+    <main className="mkp">
+      <div className="mkp-in mkp-m">
+        <h1 className="mkp-h1">What runs on Portaldot</h1>
+        <p className="mkp-lead">
+          {PORTALDOT_MAINNET ? "This site is on Portaldot mainnet. " : "This site is on the Portaldot V3 testnet. "}The list below is read from the chain the moment you open this page{head ? `, at block ${head.toLocaleString("en-US")}` : ""}.
+        </p>
+        {!PORTALDOT_MAINNET && (
+          <p className="mkp-p mt-3">
+            A Portaldot account can pay its chain fee in SHARD. The chain swaps a little SHARD for tPOT through the SHARD pool, and the account never needs tPOT. The last transaction in the table below shows it.
+          </p>
+        )}
 
-      <div className="mt-6 grid gap-3 lg:grid-cols-2">
-        {facts.map((f) => (
-          <section key={f.key} className="card p-4">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-[16px] font-bold text-white">{f.label}</h2>
-              {f.state !== "live" && <span className="chip shrink-0 !text-mute">Not yet</span>}
+        {[["live", "Live now"], ["waiting", "Built, not switched on yet"]].map(([state, title]) => {
+          const list = facts.filter((f) => f.state === state);
+          return list.length > 0 && (
+            <section key={state} className="mkp-sec">
+              <h2 className="mkp-h2">{title}</h2>
+              <ul className="mkp-list">
+                {list.map((f) => (
+                  <li key={f.key}>
+                    <div className="py-2">
+                      <b>{f.label}</b>
+                      <p className="mkp-p mt-1 break-words">{f.value}</p>
+                      <p className="mkp-sm mt-1">Check it: {f.how}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+
+        <section className="mkp-sec">
+          <h2 className="mkp-h2">Earlier practice runs</h2>
+          <p className="mkp-p mt-2">
+            {PORTALDOT_MAINNET ? "Before mainnet, the game ran on Portaldot's testnet with test coins that have no value. It had a SHARD token, tPOT stakes and backing pools then. None of those are switched on today. " : "These ran on the Portaldot V3 testnet with test coins that have no value. "}Every row is a real testnet transaction, and each link opens its block in the chain explorer.
+          </p>
+          <ProofTable rows={top} />
+          <details className="mkp-more !mt-0 !border-t-0">
+            <summary>The other {rest.length} transactions</summary>
+            <div><ProofTable rows={rest} /></div>
+          </details>
+          <details className="mkp-more">
+            <summary>A staked match, step by step</summary>
+            <div>
+              <p className="mkp-p">{STAKE_COPY.intro}</p>
+              <div className="mkp-scroll">
+                <table className="mkp-table">
+                  <thead><tr><th>Step</th><th>Match</th><th>Block</th><th>Receipt now</th></tr></thead>
+                  <tbody>
+                    {steps.map((s, i) => (
+                      <tr key={s.hash}>
+                        <td>{STAKE_COPY.steps[s.kind]}</td>
+                        <td>{s.match === "setup" ? "Setup" : s.match === "win" ? "Win" : "Draw"}</td>
+                        <td><a href={testBlock(s.block)} target="_blank" rel="noreferrer">{s.block}</a></td>
+                        <td>{confirmed[i] ? "Success" : "Not read just now"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mkp-sm mt-3">The escrow wallet was ours, and the game moved the coins. So this run shows the flow works on the chain, not that it is trustless. This page reads each receipt again from the testnet every time you open it.</p>
+              <p className="mkp-sm mt-3">Later runs used a stake contract at <span className="break-all font-mono text-white">{STAKE_CONTRACT}</span>, also on the testnet. A wallet needed about 9 tPOT free to open a staked match and 5 to join one, because the chain keeps a storage fee.</p>
             </div>
-            <p className="mt-2 text-[14px] text-text2">{f.value}</p>
-            <p className="mt-1 text-[13px] text-mute">Check it: {f.how}</p>
-          </section>
-        ))}
+          </details>
+        </section>
+
+        <p className="mt-10"><a className="mkp-link" href={PORTALDOT_CONSOLE} target="_blank" rel="noreferrer">Open the {PORTALDOT_MAINNET ? "mainnet" : "testnet"} explorer</a></p>
       </div>
-
-      <details className="group mt-10">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-          <h2 className="text-[22px] font-bold text-white">{STAKE_COPY.heading}</h2>
-          <span className="text-[13px] text-mute group-open:hidden">Show</span>
-          <span className="hidden text-[13px] text-mute group-open:inline">Hide</span>
-        </summary>
-      <p className="mt-2 text-[14px] text-text2">{STAKE_COPY.intro}</p>
-      <div className="mt-3 overflow-x-auto rounded-xl border border-edge bg-ink2">
-        <table className="w-full border-collapse text-[14px]">
-          <thead>
-            <tr className="text-left text-[12px] uppercase tracking-wide text-mute">
-              <th className="px-3 py-2 font-semibold">Step</th>
-              <th className="px-3 py-2 font-semibold">Match</th>
-              <th className="px-3 py-2 font-semibold">Block</th>
-              <th className="px-3 py-2 font-semibold">Receipt now</th>
-            </tr>
-          </thead>
-          <tbody>
-            {steps.map((s, i) => (
-              <tr key={s.hash} className="border-t border-edge align-top">
-                <td className="px-3 py-2.5 text-white">{STAKE_COPY.steps[s.kind]}</td>
-                <td className="px-3 py-2.5 text-text2">{s.match === "setup" ? "Setup" : s.match === "win" ? "Win" : "Draw"}</td>
-                <td className="px-3 py-2.5"><a className="underline" href={blockLink(s.block)} target="_blank" rel="noreferrer">{s.block}</a></td>
-                <td className="px-3 py-2.5">{confirmed[i] ? "Success" : "Not read just now"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-3 text-[13px] text-mute">{STAKE_COPY.trustNote} {STAKE_COPY.checkNote}</p>
-      </details>
-
-      <h2 className="mt-10 text-[22px] font-bold text-white">Proof you can check</h2>
-      <p className="mt-2 max-w-[820px] text-[14px] text-text2">
-        Real transactions from our earlier practice runs on the Portaldot V3 testnet. Each link opens the block in the chain explorer. The stake contract lives at <span className="break-all font-mono text-[13px] text-white">{STAKE_CONTRACT}</span>. To open a staked match a wallet needs about 9 tPOT free, and 5 to join one, because the chain keeps a storage fee.
-      </p>
-      <ProofTable rows={top} />
-      <details className="group mt-3">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-[14px] font-semibold text-white underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden">
-          <span className="group-open:hidden">Show all {PROOF.length} transactions</span>
-          <span className="hidden group-open:inline">Hide the other {rest.length}</span>
-        </summary>
-        <ProofTable rows={rest} />
-      </details>
-      <p className="mt-3 text-[13px] text-mute">These runs used test coins with no value.</p>
-
-      <p className="mt-10 text-[13px] text-mute">
-        {PORTALDOT_MAINNET ? "The transactions in the table above come from earlier practice runs on the Portaldot V3 testnet, where the test coin tPOT has no value. The cards above are read from mainnet." : "This is the Portaldot V3 testnet. tPOT is a test coin with no value, so nothing real is at risk."} <a className="underline" href={PORTALDOT_CONSOLE} target="_blank" rel="noreferrer">Open the chain explorer</a>.
-      </p>
     </main>
   );
 }

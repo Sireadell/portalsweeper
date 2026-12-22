@@ -55,7 +55,7 @@ export default function StreakChip({ address, ids, className = "" }: { address?:
     if (known && known.ids.length > 0) return null;
     return (
       <p className={`text-[13px] text-mute ${className}`}>
-        Clear a ranked board each UTC day to build a streak. <Link href="/play" className="text-mint underline-offset-2 hover:underline">Connect a wallet</Link> to start one.
+        Clear a ranked board each UTC day to build a streak. <Link href="/play" className="font-semibold text-white underline underline-offset-2">Connect a wallet</Link> to start one.
       </p>
     );
   }

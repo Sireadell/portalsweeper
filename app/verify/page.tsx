@@ -4,13 +4,12 @@ export const metadata = { title: "Check a board", description: "Rebuild any past
 
 export default function VerifyPage() {
   return (
-    <main className="page-narrow">
-      <p className="eyebrow mt-2">Fairness check, no wallet</p>
-      <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">Check the board in 60 seconds</h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-text2">
-        Three steps, no wallet needed. Every morning we post a fingerprint of that day's secret on Portaldot. After the day ends the secret is shown, and your browser rebuilds the board to see if it matches.
+    <main className="mkp"><div className="mkp-in mkp-s">
+      <h1 className="mkp-h1">Check a board was fair</h1>
+      <p className="mkp-lead">
+        Every board is built from that day's secret. We post its fingerprint on Portaldot each morning. The secret opens 10 minutes after the day ends, at 00:10 UTC, and then your browser can rebuild the board and compare. No wallet needed.
       </p>
       <ProofSteps />
-    </main>
+    </div></main>
   );
 }

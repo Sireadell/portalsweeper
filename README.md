@@ -1,6 +1,6 @@
 # Portalsweeper: a daily Minesweeper for 500 Portal NFTs on Portaldot V3
 
-Portalsweeper is a daily puzzle game for Portaldot players. MIT licensed, with 438 tests. There are 500 Portals, each gets its own Minesweeper board every day, its traits change the rules, and clearing the board shows the Portal's art.
+Portalsweeper is a daily puzzle game for Portaldot players. MIT licensed, with 493 tests. There are 500 Portals, each gets its own Minesweeper board every day, its traits change the rules, and clearing the board shows the Portal's art.
 
 The site runs on **Portaldot mainnet**: **https://portalsweeper.sireadell.tech**
 
@@ -12,7 +12,7 @@ No wallet and no sign-up for these.
 
 | Open this | What you'll see |
 |---|---|
-| [/try](https://portalsweeper.sireadell.tech/try) | Type 9 and play a Legendary Portal: 14 by 14, 30 mines, and its stone frame takes one hit for you |
+| [/try](https://portalsweeper.sireadell.tech/try) | Type 9 and play a Legendary Portal: 10 by 16, 25 mines, and its stone frame takes one hit for you |
 | [/chain](https://portalsweeper.sireadell.tech/chain) | Which Portaldot features are live and which are not yet, read from the chain when you open the page |
 | [/verify](https://portalsweeper.sireadell.tech/verify) | Pick a finished day and a Portal. Your browser asks Portaldot for that day's fingerprint, rebuilds the board and says match or mismatch |
 
@@ -106,11 +106,11 @@ For the Challenge of the Day everyone gets the same board. Yours may be flipped 
 
 Under the tiles sits the Portal's own artwork. Each tile you clear opens a little window onto it. Clear them all and you see the whole Portal.
 
-During a ranked try the mines stay on the server. Each tap is sent there, checked against the real board, and only the cells it opens come back. The server's clock times you, so nobody can send in a made-up time.
+During a ranked try the mines stay on the server. Each tap is sent there, checked against the real board, and only the cells it opens come back. The server's clock times you, from your first tap to your last, so nobody can send in a made-up time.
 
 ## Traits change the rules
 
-Every Portal has eight traits (Tier, Gate, Rift, Core, Frame, Sigil, Pattern, Realm). Four of them change how the board plays, and every rule that fires shows up on screen with the reason.
+Every Portal has eight traits (Tier, Gate, Rift, Core, Frame, Sigil, Pattern, Realm). Every Portal gets at least one power from them, and every rule that fires shows up on screen with the reason.
 
 | Trait | What it does | Portals it applies to |
 |---|---|---|
@@ -118,6 +118,9 @@ Every Portal has eight traits (Tier, Gate, Rift, Core, Frame, Sigil, Pattern, Re
 | Core | A bright core opens one extra safe tile with your first tap. Prism, Starlight and Solar open a whole patch | 268 of 500 |
 | Frame | A solid frame (stone, iron, brass, obsidian) takes one hit for you | 267 of 500 |
 | Sigil | Any sigil flags one real mine for you | 56 of 500 |
+| Realm | Steps in when the Core, Frame and Sigil give nothing. Dawn, Ember and Desert open one extra safe tile. Dusk, Night and Nebula flag one mine. Forest, Glacier and Ocean take one hit | 98 of 500 |
+
+Counting the Realm, 303 Portals open extra tiles, 296 take a hit and 90 flag a mine. Some have two or three of these.
 
 Board sizes: 307 Portals play 8 by 10, 147 play 9 by 11, 25 play 10 by 12, 15 play 10 by 14 and 6 play 10 by 16.
 
@@ -129,7 +132,7 @@ A daily puzzle is only fun if nobody can change the board after seeing who playe
 
 1. **Before play:** the site makes a secret for the day and posts only its fingerprint on Portaldot. The fingerprint matches that one secret and no other.
 2. **During the day:** the secret stays hidden. On testnet a random number from the chain was also mixed in, so we could not have picked a board we liked. That step is not switched on for mainnet yet.
-3. **After the day ends:** the secret is published. Anyone can check it against the morning's fingerprint, then rebuild any board and compare. /verify does this in your browser and asks Portaldot directly.
+3. **After the day ends:** the secret is published at 00:10 UTC. A ranked try started before midnight can still be finished until then, and nobody may see the mines while it runs. After that anyone can check it against the morning's fingerprint, then rebuild any board and compare. /verify does this in your browser and asks Portaldot directly.
 
 What this proves: the boards were fixed before anyone played and were not changed afterwards.
 

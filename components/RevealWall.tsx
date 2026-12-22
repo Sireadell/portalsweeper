@@ -1,41 +1,36 @@
 "use client";
 import Link from "next/link";
 import { memo, useEffect, useMemo, useState } from "react";
+import { MAKERS, makerOf, makerTile, type MakerId } from "@/lib/makers";
 import { getOwnedPortalMetas } from "./deps";
 import { useWallet } from "./useWallet";
 import StreakChip, { readWallet, rememberWallet, type KnownWallet } from "./StreakChip";
 
 const TOTAL = 500;
+const PART = 100; // Portals under one heading
+const CHUNK = 20; // Portals per block. The browser skips drawing blocks that are off screen
 type Wall = { total: number; cleared: number[] };
 type Tab = "mine" | "all";
 
-// The faint art for every cell comes from one small picture of all 500 Portals
-// (public/wall-mosaic.webp, 25 per row). Cleared Portals load their own full picture on top.
-const MOSAIC_COLS = 25;
-const MOSAIC_ROWS = Math.ceil(TOTAL / MOSAIC_COLS);
-function mosaicSpot(id: number): string {
-  const i = id - 1;
-  const x = ((i % MOSAIC_COLS) / (MOSAIC_COLS - 1)) * 100;
-  const y = (Math.floor(i / MOSAIC_COLS) / (MOSAIC_ROWS - 1)) * 100;
-  return `${x.toFixed(3)}% ${y.toFixed(3)}%`;
-}
+const tileOf = (id: MakerId) => ({ ["--mk-tile" as string]: `url(${makerTile(MAKERS[id])})` });
 
-// One cell. Every cell links to that Portal on the try page, so the wall doubles as a picker.
+// One Portal: covered in its maker's material until somebody clears it, then its own art.
+// Every one links to the try page, so the collection doubles as a picker.
 const Cell = memo(function Cell({ id, cleared, owned }: { id: number; cleared: boolean; owned: boolean }) {
-  const label = cleared ? `Portal ${id}, cleared` : owned ? `Portal ${id}, not cleared yet` : `Portal ${id}`;
   return (
     <Link
       href={`/try?id=${id}`}
       prefetch={false}
-      className={`wall-cell ${cleared ? "wall-cleared" : ""} ${owned ? "wall-owned" : ""}`}
-      title={cleared ? `#${id}, cleared` : `#${id}, play it`}
-      aria-label={label}
-      style={{ backgroundPosition: `0 0, ${mosaicSpot(id)}` }}
+      className="mkp-cell"
+      data-own={owned || undefined}
+      aria-label={`Portal ${id}, ${cleared ? "cleared" : "not cleared yet"}${owned ? ", yours" : ""}`}
+      style={tileOf(makerOf(id).id)}
     >
       {cleared && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/portals/${id}.webp`} alt="" loading="lazy" decoding="async" width={64} height={64} />
+        <img src={`/portals/${id}.webp`} alt="" loading="lazy" decoding="async" width={128} height={128} />
       )}
+      <b>{id}</b>
     </Link>
   );
 });
@@ -46,6 +41,7 @@ export default function RevealWall() {
   const [wallErr, setWallErr] = useState(false);
   const [known, setKnown] = useState<KnownWallet | null>(null);
   const [tab, setTab] = useState<Tab>("all");
+  const [material, setMaterial] = useState<MakerId | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -54,7 +50,7 @@ export default function RevealWall() {
       .then((d) => live && setWall(d))
       .catch(() => live && setWallErr(true));
     const w = readWallet();
-    if (w) { setKnown(w); setTab("mine"); }
+    if (w) { setKnown(w); if (w.ids.length > 0) setTab("mine"); }
     return () => { live = false; };
   }, []);
 
@@ -68,86 +64,84 @@ export default function RevealWall() {
         const ids = m.map((c) => c.id);
         rememberWallet(address, ids);
         setKnown({ address, ids });
-        setTab("mine");
+        if (ids.length > 0) setTab("mine");
       })
       .catch(() => { /* keep whatever we had */ });
     return () => { live = false; };
   }, [address]);
 
   const cleared = useMemo(() => new Set(wall?.cleared ?? []), [wall]);
-  const owned = useMemo(() => new Set(tab === "mine" ? known?.ids ?? [] : []), [tab, known]);
-  const mineCleared = (known?.ids ?? []).filter((id) => cleared.has(id)).length;
-  const ids = useMemo(() => Array.from({ length: TOTAL }, (_, i) => i + 1), []);
+  const owned = useMemo(() => new Set(known?.ids ?? []), [known]);
+  const mine = known?.ids ?? [];
+  const mineCleared = mine.filter((id) => cleared.has(id)).length;
+  const ids = useMemo(() => Array.from({ length: TOTAL }, (_, i) => i + 1).filter((id) => !material || makerOf(id).id === material), [material]);
+  const parts = useMemo(() => Array.from({ length: Math.ceil(ids.length / PART) }, (_, i) => ids.slice(i * PART, (i + 1) * PART)), [ids]);
+  const cells = (list: number[]) => list.map((id) => <Cell key={id} id={id} cleared={cleared.has(id)} owned={owned.has(id)} />);
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">All 500 Portals</p>
-          <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">Reveal wall</h1>
-        </div>
-        <Link href="/hall" className="link text-sm">Hall of Portals →</Link>
-      </div>
-      <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-text2">
-        Every Portal waits here under a dark cover. When anyone clears a Portal on its daily board, it lights up in full colour. Tap any Portal to play it.
-      </p>
+      <h1 className="mkp-h1">Collection</h1>
+      <p className="mkp-lead">500 Portals, each covered in its maker&apos;s material. When somebody clears a Portal&apos;s daily board, the cover comes off here. Tap one to try it.</p>
 
-      <div className="mt-5 flex gap-2" role="tablist">
-        <button role="tab" aria-selected={tab === "mine"} className={`btn-ghost ${tab === "mine" ? "btn-on" : ""}`} onClick={() => setTab("mine")}>My Portals</button>
-        <button role="tab" aria-selected={tab === "all"} className={`btn-ghost ${tab === "all" ? "btn-on" : ""}`} onClick={() => setTab("all")}>Everyone</button>
-      </div>
-
-      <div className="card mt-4 p-4 sm:p-5" role="status">
+      <div role="status">
         {wallErr ? (
-          <p className="text-boom">Could not read the wall right now. Refresh to try again.</p>
-        ) : !wall ? (
-          <p className="text-mute">Counting cleared Portals…</p>
+          <p className="mkp-err mt-5">Could not read which Portals are cleared. Refresh to try again.</p>
         ) : tab === "all" ? (
-          <>
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <p className="font-display text-[34px] font-extrabold leading-none tabular-nums text-white">{wall.cleared.length} <span className="text-lg font-semibold text-mute">of {wall.total.toLocaleString()} cleared</span></p>
-              {wall.cleared.length === 0 && <Link href="/play" className="btn-main !py-2 text-[15px]">Clear the first one</Link>}
-            </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink2" aria-hidden>
-              <div className="h-full rounded-full bg-gradient-to-r from-portal to-mint" style={{ width: `${Math.max(0.6, (wall.cleared.length / wall.total) * 100)}%` }} />
-            </div>
-            <p className="mt-2 text-[13px] text-mute">
-              {wall.cleared.length === 0 ? "None yet. The first daily clear lights up the wall." : "A Portal counts once any daily board of it has been cleared."}
-            </p>
-            {wall.cleared.length === 0 && (
-              <div className="mt-4 flex items-center gap-4 rounded-xl border border-edge bg-ink2 p-3">
-                <span className="chip !border-portal/50 !text-[#F2C873]">Example</span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/portals/7.webp" alt="" width={48} height={48} className="h-12 w-12 rounded-lg object-cover grayscale opacity-60" />
-                <span className="text-mute" aria-hidden>→</span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/portals/7.webp" alt="" width={48} height={48} className="h-12 w-12 rounded-lg object-cover" />
-                <p className="text-[13px] text-text2">A Portal stays grey until someone clears its board, then it lights up in full colour.</p>
-              </div>
-            )}
-          </>
-        ) : known && known.ids.length > 0 ? (
-          <>
-            <p className="font-display text-[34px] font-extrabold leading-none tabular-nums text-white">{mineCleared} <span className="text-lg font-semibold text-mute">of your {known.ids.length} cleared</span></p>
-            <p className="mt-1 text-[13px] text-mute">Your Portals are outlined. Faint ones are still waiting for you.</p>
-            <StreakChip className="mt-3" />
-          </>
-        ) : known ? (
-          <p className="text-[14px] text-[#D4CCBF]">This wallet holds no Portals yet. The Everyone tab still shows the whole wall.</p>
-        ) : (
-          <div>
-            <p className="text-[14px] text-[#D4CCBF]">Connect your wallet to see your own Portals on the wall. No wallet? The Everyone tab works without one.</p>
-            <button className="btn-main mt-3 !py-2" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet"}</button>
-            {error && <p className="mt-2 text-[13px] text-boom" role="alert">{error}</p>}
+          <div className="mkp-count">
+            <b>{wall ? wall.cleared.length : "…"}</b>
+            <span>of {TOTAL} cleared</span>
+          </div>
+        ) : mine.length > 0 ? (
+          <div className="mkp-count"><b>{wall ? mineCleared : "…"}</b><span>of your {mine.length} cleared</span></div>
+        ) : null}
+      </div>
+
+      <div className="mkp-tools">
+        <div className="mkp-seg" role="tablist" aria-label="Whose Portals">
+          <button type="button" role="tab" aria-selected={tab === "all"} onClick={() => setTab("all")}>Everyone</button>
+          <button type="button" role="tab" aria-selected={tab === "mine"} onClick={() => setTab("mine")}>My Portals</button>
+        </div>
+        {tab === "all" && (
+          <div className="mkp-makers" role="group" aria-label="Show one material">
+            <button type="button" aria-pressed={material === null} onClick={() => setMaterial(null)}>All</button>
+            {Object.values(MAKERS).map((m) => (
+              <button key={m.id} type="button" aria-pressed={material === m.id} onClick={() => setMaterial(m.id)} style={tileOf(m.id)}><i aria-hidden />{m.material}</button>
+            ))}
           </div>
         )}
       </div>
 
-      <div className="wall-grid mt-4" aria-label="All 500 Portals">
-        {ids.map((id) => (
-          <Cell key={id} id={id} cleared={cleared.has(id)} owned={owned.has(id)} />
-        ))}
-      </div>
+      {tab === "mine" ? (
+        mine.length > 0 ? (
+          <>
+            <StreakChip className="mt-5" />
+            <div className="mkp-gal mkp-gal-big mt-5" aria-label="Your Portals">{cells(mine)}</div>
+            <Link href="/play" className="mkp-btn mt-6">Play today&apos;s boards</Link>
+          </>
+        ) : (
+          <div className="mkp-none">
+            {known ? (
+              <p>This wallet holds no Portals yet.</p>
+            ) : (
+              <>
+                <p>Connect your wallet to see the Portals you own.</p>
+                <button type="button" className="mkp-btn mt-4" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet"}</button>
+                {error && <p className="mkp-err mt-3" role="alert">{error}</p>}
+              </>
+            )}
+          </div>
+        )
+      ) : (
+        parts.map((list, i) => (
+          <section key={`${material}-${i}`} aria-label={`Portals ${list[0]} to ${list[list.length - 1]}`}>
+            <h2 className="mkp-gal-h">{material ? `${ids.length} in ${MAKERS[material].material.toLowerCase()}` : `${list[0]} to ${list[list.length - 1]}`}</h2>
+            {Array.from({ length: Math.ceil(list.length / CHUNK) }, (_, k) => (
+              <div key={k} className="mkp-gal mkp-gal-part">{cells(list.slice(k * CHUNK, (k + 1) * CHUNK))}</div>
+            ))}
+          </section>
+        ))
+      )}
+      <p className="mkp-p mt-10"><Link href="/hall" className="mkp-link">See past winners</Link></p>
     </>
   );
 }

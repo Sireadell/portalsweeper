@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Challenge a friend",
+  title: "Race a friend",
   description: "Send a link. You and a friend play the same hidden Portal board, and the faster clear wins.",
 };
 

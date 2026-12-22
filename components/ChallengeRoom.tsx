@@ -11,10 +11,10 @@ import { getMyResult, rememberChallenge, saveMyResult } from "@/lib/myChallenges
 import { useWallet } from "./useWallet";
 import { signText } from "./signing";
 import GameScreen from "./GameScreen";
-import PortalArt from "./PortalArt";
 import { portalLabel } from "@/lib/names";
-import { blockLink } from "@/lib/types";
-import { PotDisplay } from "./StakePanel";
+import { PORTALDOT_MAINNET, blockLink } from "@/lib/types";
+import { makerOf, makerVars } from "@/lib/makers";
+import { COIN, PotDisplay, WORTH } from "./StakePanel";
 import { sendAndLockPortal, sendAndLockStake } from "./stakeLock";
 import { stakesEnabled } from "@/lib/stakesFlag";
 import type { stakeView } from "@/lib/challengeStakes";
@@ -31,12 +31,12 @@ const short = (w: string | null) => (w ? shortWallet(w) : "Waiting");
 type Progress = { creator?: number; opponent?: number };
 
 const REASON: Record<ChallengeReason, string> = {
-  faster: "Both cleared the board. The faster clear wins.",
-  "opponent-lost": "One cleared the board and the other hit a mine.",
-  forfeit: "One cleared the board and the other did not finish in time.",
+  faster: "Both players cleared the board. The faster clear wins.",
+  "opponent-lost": "One player cleared the board and the other hit a mine.",
+  forfeit: "One player cleared the board and the other did not finish in time.",
   draw: "Nobody cleared the board, so nobody wins.",
   expired: "Nobody took the second seat before the link ran out.",
-  cancelled: "The challenge was cancelled before anyone joined.",
+  cancelled: "The race was cancelled before anyone joined.",
 };
 
 function outcomeText(p: ChallengePlayerView): string {
@@ -96,6 +96,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
   }, [counting, goAtMs]);
   const [locking, setLocking] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [sent, setSent] = useState(false); // the link was shared or copied, so starting becomes the main button
   const [saved, setSaved] = useState<{ won: boolean; seconds: number } | null>(null);
   useEffect(() => { if (address) setSaved(getMyResult(id, address)); }, [id, address]);
   useEffect(() => {
@@ -111,7 +112,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
     try {
       sig = await signText(challengePlayMessage(id), address);
     } catch {
-      setMsg("No signature was given, so no try was started. Press Start to try again.");
+      setMsg("You closed the wallet request, so nothing started. Press the button to try again.");
       setSigning(false);
       return;
     }
@@ -126,7 +127,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
       setView(j.challenge);
       setGame({ board: j.board, live: j.live, meta: j.meta, sig });
     } catch (e) {
-      setMsg(e instanceof Error && e.message ? e.message : "Could not reach the server. Check your connection and try again.");
+      setMsg(e instanceof Error && e.message ? e.message : "No connection. Check your internet and try again.");
     } finally {
       setSigning(false);
     }
@@ -134,7 +135,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
 
   async function cancel() {
     if (!address) return;
-    if (!window.confirm("Cancel this challenge? The link will stop working for your friend.")) return;
+    if (!window.confirm("Cancel this race? The link will stop working for your friend.")) return;
     setMsg("");
     setCancelling(true);
     try {
@@ -149,7 +150,7 @@ export default function ChallengeRoom({ id }: { id: string }) {
       setView(j.challenge);
       if (j.stake) setStake(j.stake);
     } catch (e) {
-      setMsg(e instanceof Error && e.message ? e.message : "No signature was given, so nothing was cancelled.");
+      setMsg(e instanceof Error && e.message ? e.message : "You closed the wallet request, so nothing was cancelled.");
     } finally {
       setCancelling(false);
     }
@@ -225,16 +226,18 @@ export default function ChallengeRoom({ id }: { id: string }) {
 
   if (missing)
     return (
-      <main className="page-narrow">
-        <h1 className="text-2xl font-bold text-white">That challenge link does not exist.</h1>
-        <p className="mt-2 text-text2">Check the link, or make a new challenge.</p>
-        <Link className="btn-main mt-5" href="/challenge">Challenge a friend</Link>
+      <main className="mkp">
+        <div className="mkp-in mkp-s">
+          <h1 className="mkp-h1">There is no race at this link</h1>
+          <p className="mkp-lead">Check the link with your friend, or make a new race.</p>
+          <Link className="mkp-btn mt-6" href="/challenge">Race a friend</Link>
+        </div>
       </main>
     );
   if (!view || !info)
     return (
-      <main className="page-narrow" aria-busy>
-        <p className="text-[14px] text-mute" role="status">Loading the challenge…</p>
+      <main className="mkp" aria-busy>
+        <div className="mkp-in"><p className="mkp-p" role="status">Loading the race…</p></div>
       </main>
     );
 
@@ -256,130 +259,119 @@ export default function ChallengeRoom({ id }: { id: string }) {
     <ChallengeStatus view={view} me={me} failed={failed} stake={showStake ? stake : null} progress={progress} boards={boards} />
   );
 
+  if (game)
+    return (
+      <main className="page">
+        <GameScreen meta={game.meta} board={game.board} live={game.live} remote={move} mode="challenge" preset={{ twist: "classic", cpu: "off" }} address={address} footer={footer} lock={duelLock} onBack={() => setGame(null)} />
+      </main>
+    );
+
+  const maker = makerOf(view.tokenId);
+  const seatsTaken = !!address && !mine && !iAmCreator && view.players.every((p) => p.joined);
+  const title = seatsTaken ? "Race in progress" : myDone ? "Your try is done" : iAmCreator && !mine ? (sent ? "Now play your try" : "Send this link to your friend") : mine ? "Your board is waiting" : "A friend wants to race you";
+  const linkFirst = iAmCreator && !sent && !mine && view.status === "open";
+  const until = new Date(view.expiresAt).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit" });
   return (
-    <main className="page">
-      {address && (
-        <header className="mb-5 flex items-center justify-end gap-3">
-          <button onClick={disconnect} className="btn-ghost">{shortWallet(address)} · Disconnect</button>
-        </header>
-      )}
-
-      {game ? (
-        <GameScreen meta={game.meta} board={game.board} live={game.live} remote={move} mode="challenge" preset={{ twist: "classic", cpu: "off" }} address={address} footer={footer} lock={duelLock} />
-      ) : (
-        <section className="mx-auto max-w-[720px] pt-2">
-          <p className="eyebrow">Friend challenge</p>
-          <h1 className="mb-5 mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[40px]">
-            {view.settled ? "Challenge result" : iAmCreator ? "Send this link to a friend" : "You have been challenged"}
-          </h1>
-
-          <div className="cotd-card">
-            <div className="flex gap-4">
-              <div className="relative aspect-square w-[88px] shrink-0 overflow-hidden rounded-2xl border-2 border-portal/60 [container-type:inline-size] sm:w-[110px]">
-                <PortalArt src={info.image} tokenId={info.id} className="h-full w-full" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="eyebrow">Same hidden board for both</p>
-                <h2 className="mt-0.5 truncate text-[24px] font-extrabold leading-tight tracking-tight text-white">{portalLabel(info.id)}</h2>
-                <p className="mt-1 text-[13px] leading-snug text-text2">
-                  One try each. The server keeps the mines and the clock. The faster clear wins, and a mine loses.
-                </p>
-              </div>
+    <main className="mkp mkp-maker" style={makerVars(view.tokenId)}>
+      <div className="mkp-in">
+        {address && <div className="mkp-who"><span>{shortWallet(address)}</span><button type="button" onClick={disconnect}>Disconnect</button></div>}
+        <div className="mkp-room">
+          <div className="mkp-room-side">
+            {view.settled && view.winner ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={info.image} alt="" width={360} height={360} referrerPolicy="no-referrer" />
+            ) : <span className="mkp-cover" aria-hidden />}
+            <div>
+              <b>{portalLabel(info.id)}</b>
+              <span>{view.settled && view.winner ? maker.name : view.settled ? maker.material : `${maker.material}. You both get this board.`}</span>
             </div>
           </div>
 
-          {view.settled ? (
-            <ChallengeResult view={view} me={me} stake={showStake ? stake : null} />
-          ) : (
-            <>
-              <InviteLink id={id} duel={view.duel} />
-              {iAmCreator && view.status === "open" && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-mute">
-                  <span>Link open until {new Date(view.expiresAt).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}, then it closes by itself.</span>
-                  {address && <button type="button" className="btn-ghost" onClick={cancel} disabled={cancelling}>{cancelling ? "Check your wallet…" : "Cancel this challenge"}</button>}
-                </div>
-              )}
-              {showStake && stake && <PotDisplay stakeTpot={stake.stakeTpot} potTpot={stake.potTpot} locked={stake.locks.length} asset={stake.asset} portals={stake.locks.flatMap((l) => (l.portal ? [l.portal] : []))} />}
-              <div className="card mt-4 p-5 text-center sm:p-6">
-                {myDone ? (
-                  <>
-                    {saved && (
-                      <p className="font-display text-[22px] font-extrabold text-white">
-                        {saved.won ? `You cleared it in ${fmt(saved.seconds)}` : "You hit a mine"}
+          <div className="min-w-0">
+            {view.settled ? (
+              <ChallengeResult view={view} me={me} stake={showStake ? stake : null} />
+            ) : (
+              <>
+                <h1 className="mkp-h1">{title}</h1>
+                {linkFirst && <InviteLink id={id} duel={view.duel} main onSent={() => setSent(true)} />}
+                {showStake && stake && <PotDisplay stakeTpot={stake.stakeTpot} potTpot={stake.potTpot} locked={stake.locks.length} asset={stake.asset} portals={stake.locks.flatMap((l) => (l.portal ? [l.portal] : []))} />}
+                <div className="mkp-step">
+                  {myDone ? (
+                    <>
+                      {saved && <p className="mkp-num text-[56px]">{saved.won ? fmt(saved.seconds) : "Hit a mine"}</p>}
+                      <div className="mkp-wait" role="status">
+                        <i aria-hidden />
+                        <span>{view.status === "open"
+                          ? <><b>Waiting for your friend to join.</b> The link stays open until {until}.</>
+                          : <><b>Waiting for the other player to finish.</b> The result shows here by itself.</>}</span>
+                      </div>
+                    </>
+                  ) : !address ? (
+                    <>
+                      <p className="mkp-lead !mt-0 mb-5">{view.status === "open" ? "Same hidden board, one try each. The faster clear wins, and hitting a mine loses." : "Connect the wallet you joined with to find your seat."}</p>
+                      <button type="button" className="mkp-btn mkp-wide" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet to race"}</button>
+                      <Link href={`/try?id=${view.tokenId}`} className="mkp-btn2 mkp-wide mt-3">Play this Portal without a wallet</Link>
+                      <p className="mkp-sm mt-3">Without a wallet you get a practice board for this Portal. It won&apos;t count in the race.</p>
+                      {error && <p className="mkp-err mt-3" role="alert">{error}</p>}
+                    </>
+                  ) : view.status === "expired" ? (
+                    <p className="mkp-lead">This race ran out before a second player joined.</p>
+                  ) : showStake && stake && stake.asset === "portal" && stake.status === "open" && !myLock ? (
+                    <>
+                      <p className="mkp-p">
+                        This race has a Portal stake. Put up one of your Portals to play. Nobody plays until both of you have. <b>The winner gets both Portals.</b> A draw or a cancel sends each one back.
                       </p>
-                    )}
-                    <p className="mt-1 text-[15px] text-text2">
-                      {view.status === "open"
-                        ? <>Your try is done. <b className="text-white">Waiting for your friend to join.</b> The link stays open until {new Date(view.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.</>
-                        : <>Your try is done. <b className="text-white">Waiting for the other player to finish.</b> This page updates by itself.</>}
-                    </p>
-                  </>
-                ) : !address ? (
-                  <>
-                    <p className="text-[15px] text-text2">
-                      {iAmCreator || view.status === "open" ? "Connect your wallet to take your try." : "Connect your wallet to find your seat."}
-                    </p>
-                    <button className="btn-main btn-lg mt-4" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet"}</button>
-                    {error && <p className="mt-3 text-[14px] text-boom" role="alert">{error}</p>}
-                  </>
-                ) : view.status === "expired" ? (
-                  <p className="text-[15px] text-text2">This challenge ran out before a second player joined.</p>
-                ) : showStake && stake && stake.asset === "portal" && stake.status === "open" && !myLock ? (
-                  <>
-                    <p className="text-[15px] text-text2">
-                      This race has a Portal stake. Put up one of your Portals to play. Nobody plays until both of you have. <b className="text-white">The winner gets both Portals.</b> A draw or a cancel sends each one back.
-                    </p>
-                    <p className="mt-2 text-[13px] text-mute" data-testid="portal-custody">Trusted custody: the game server holds staked Portals until the race ends. Testnet Portals. Your wallet also needs a little tPOT for the transfer fee.</p>
-                    {myPortals.length ? (
-                      <>
-                        <div className="mt-3 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Portal to stake">
-                          {myPortals.map((p) => (
-                            <button key={p} type="button" role="radio" aria-checked={pick === p} className="pick !w-auto px-4" aria-pressed={pick === p} onClick={() => setPick(p)}>
-                              <b>#{p}</b>
-                            </button>
-                          ))}
-                        </div>
-                        <button className="btn-main btn-lg mt-4" onClick={lockPortalStake} disabled={locking || pick === null || !stake.escrow}>
-                          {locking ? "Check your wallet…" : pick === null ? "Pick a Portal" : `Put up Portal #${pick}`}
-                        </button>
-                      </>
-                    ) : (
-                      <p className="mt-3 text-[15px] text-boom">This wallet holds no Portal, so it cannot join a Portal stake.</p>
-                    )}
-                  </>
-                ) : showStake && stake && stake.status === "open" && !myLock ? (
-                  <>
-                    <p className="text-[15px] text-text2">
-                      This challenge has a stake. Put up <b className="text-white">{stake.stakeTpot} tPOT</b> to play. Nobody plays until both of you have. The winner takes the pot. Testnet tPOT, no value. Your wallet also needs about 9 tPOT free to open a staked match, or 5 to join one, because the chain charges a storage fee for it.
-                    </p>
-                    <button className="btn-main btn-lg mt-4" onClick={lock} disabled={locking || !stake.escrow}>
-                      {locking ? "Check your wallet…" : `Lock ${stake.stakeTpot} tPOT`}
-                    </button>
-                  </>
-                ) : showStake && stake && !bothLocked && !mine ? (
-                  <p className="text-[15px] text-text2">Your stake is locked. <b className="text-white">Waiting for the other player to lock theirs.</b> This page updates by itself, then you can start.</p>
-                ) : (
-                  <>
-                    <p className="text-[14px] text-mute">
-                      You get one try. Your wallet signs a short message (free, no transaction). The clock starts at your first tap and the server keeps it. If you leave, press Start again to pick the try back up, but the clock keeps running.
-                    </p>
-                    <button className="btn-main btn-lg mt-4" onClick={start} disabled={signing}>
-                      {signing ? "Check your wallet…" : mine ? "Pick my try back up" : iAmCreator ? (view.duel ? "I am ready" : "Start my try") : view.duel ? "Accept and race" : "Accept the challenge"}
-                    </button>
-                  </>
+                      <p className="mkp-sm mt-2" data-testid="portal-custody">You trust the game to hold both Portals until the race ends.{WORTH} Your wallet also needs a little {COIN} for the transfer fee.</p>
+                      {myPortals.length ? (
+                        <>
+                          <div className="mkp-acts mt-3" role="radiogroup" aria-label="Portal to stake">
+                            {myPortals.map((p) => (
+                              <button key={p} type="button" role="radio" aria-checked={pick === p} className={pick === p ? "mkp-btn mkp-sq" : "mkp-btn2"} onClick={() => setPick(p)}>#{p}</button>
+                            ))}
+                          </div>
+                          <button type="button" className="mkp-btn mkp-wide mt-4" onClick={lockPortalStake} disabled={locking || pick === null || !stake.escrow}>
+                            {locking ? "Check your wallet…" : pick === null ? "Pick a Portal" : `Put up Portal #${pick}`}
+                          </button>
+                        </>
+                      ) : (
+                        <p className="mkp-err mt-3">This wallet holds no Portal, so it cannot join a Portal stake.</p>
+                      )}
+                    </>
+                  ) : showStake && stake && stake.status === "open" && !myLock ? (
+                    <>
+                      <p className="mkp-p">
+                        This race has a stake. Put up <b>{stake.stakeTpot} {COIN}</b> to play. Nobody plays until both of you have. The winner takes the pot.{WORTH} Your wallet also needs about 9 {COIN} free to open a staked race, or 5 to join one, because the chain charges a storage fee for it.
+                      </p>
+                      <button type="button" className="mkp-btn mkp-wide mt-4" onClick={lock} disabled={locking || !stake.escrow}>
+                        {locking ? "Check your wallet…" : `Put up ${stake.stakeTpot} ${COIN}`}
+                      </button>
+                    </>
+                  ) : showStake && stake && !bothLocked && !mine ? (
+                    <div className="mkp-wait" role="status"><i aria-hidden /><span>Your stake is in. <b>Waiting for the other player to put up theirs.</b> Then you can start.</span></div>
+                  ) : (
+                    <>
+                      {linkFirst && <p className="mkp-h3 mb-3">Then get ready to play</p>}
+                      <button type="button" className={`${linkFirst ? "mkp-btn2" : "mkp-btn"} mkp-wide`} onClick={start} disabled={signing}>
+                        {signing ? "Check your wallet…" : mine ? "Get back to my board" : iAmCreator ? (view.duel ? "I'm ready" : "Start my try") : "Accept and race"}
+                      </button>
+                      <p className="mkp-sm mt-3">You get one try. Your wallet signs a short message, free. The clock starts at your first tap and keeps running if you leave.</p>
+                    </>
+                  )}
+                  {msg && <p className="mkp-err mt-3" role="alert">{msg}</p>}
+                </div>
+                {boards && view.duel && view.players.some((p) => p.joined) ? <div className="mkp-sec"><DuelBoards view={view} boards={boards} me={me} progress={progress} /></div> : <Seats view={view} me={me} />}
+                {!linkFirst && <details className="mkp-more"><summary>{view.status === "open" ? "Race link and code" : "Links for this race"}</summary><div><InviteLink id={id} duel={view.duel} onSent={() => setSent(true)} /></div></details>}
+                {iAmCreator && view.status === "open" && (
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <span className="mkp-sm">The link works until {until}.</span>
+                    {address && <button type="button" className="mkp-link !text-[15px]" onClick={cancel} disabled={cancelling}>{cancelling ? "Check your wallet…" : "Cancel this race"}</button>}
+                  </div>
                 )}
-                {msg && <p className="mt-3 text-[14px] text-boom" role="alert">{msg}</p>}
-              </div>
-              {view.duel && <DuelBoards view={view} boards={boards} me={me} progress={progress} />}
-              <Seats view={view} me={me} />
-            </>
-          )}
-          <div className="mt-6 flex flex-wrap justify-center gap-3 text-[14px]">
-            <Link href="/challenge" className="text-mint underline-offset-2 hover:underline">Make a new challenge</Link>
-            <Link href="/cotd" className="text-mint underline-offset-2 hover:underline">Portal of the day</Link>
+              </>
+            )}
           </div>
-        </section>
-      )}
+        </div>
+      </div>
     </main>
   );
 }
@@ -388,13 +380,15 @@ import QrCode from "./QrCode";
 import { toRoomCode } from "@/lib/roomCode";
 import { shortWallet } from "@/lib/walletId";
 
-function InviteLink({ id, duel }: { id: string; duel: boolean }) {
+// `main`: the first thing the race maker does, so sending the link is the big button and the code folds away.
+function InviteLink({ id, duel, main = false, onSent }: { id: string; duel: boolean; main?: boolean; onSent?: () => void }) {
   const [note, setNote] = useState("");
   const link = () => window.location.href;
   async function copy() {
     try {
       await navigator.clipboard.writeText(link());
-      setNote("Link copied. Send it to your friend.");
+      setNote("Link copied. Paste it to your friend.");
+      onSent?.();
     } catch {
       setNote(link());
     }
@@ -411,7 +405,8 @@ function InviteLink({ id, duel }: { id: string; duel: boolean }) {
   async function share() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Portalsweeper challenge", text: "I challenge you to a Portalsweeper board. Same mines, fastest clear wins.", url: link() });
+        await navigator.share({ title: "Portalsweeper race", text: "Race me on Portalsweeper. Same hidden board, faster clear wins.", url: link() });
+        onSent?.();
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
@@ -419,44 +414,44 @@ function InviteLink({ id, duel }: { id: string; duel: boolean }) {
     }
     await copy();
   }
+  const url = typeof window === "undefined" ? "" : window.location.href;
+  const near = (
+    <div className="flex items-center gap-4">
+      <QrCode text={url} size={128} />
+      <div className="min-w-0">
+        <p className="mkp-code">{toRoomCode(id)}</p>
+        <p className="mkp-sm mt-1">They scan this, or type the code on the Race page under Join with a code.</p>
+      </div>
+    </div>
+  );
   return (
-    <div className="card mt-4 p-4 sm:p-5">
-      <h3 className="text-[12px] font-semibold uppercase tracking-wider text-mute">Challenge link</h3>
-      <input className="field mt-2 text-[14px]" readOnly value={typeof window === "undefined" ? "" : window.location.href} onFocus={(e) => e.currentTarget.select()} aria-label="Challenge link" />
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="btn-main !px-5 !py-2.5 text-[15px]" onClick={share}>Share challenge</button>
-        <button type="button" className="btn-ghost" onClick={copy}>Copy link</button>
-        {duel && <button type="button" className="btn-ghost" onClick={copyWatch}>Copy watch link</button>}
-        {duel && <Link href={`/event/${id}`} className="btn-ghost">Back a player</Link>}
+    <div className={main ? "mkp-step" : ""}>
+      <div className="mkp-acts">
+        <button type="button" className={main ? "mkp-btn sm:flex-1" : "mkp-btn2"} onClick={share}>Send the link</button>
+        <button type="button" className={main ? "mkp-btn2 !min-h-[62px]" : "mkp-btn2"} onClick={copy}>Copy link</button>
+        {duel && !main && <button type="button" className="mkp-btn2" onClick={copyWatch}>Copy watch link</button>}
+        {duel && !main && !PORTALDOT_MAINNET && <Link href={`/event/${id}`} className="mkp-btn2">Back a player</Link>}
       </div>
-      {note && <p className="mt-2 break-all text-[12px] text-mute" role="status">{note}</p>}
-      <div className="mt-4 flex items-center gap-4 border-t border-edge pt-4">
-        <QrCode text={typeof window === "undefined" ? "" : window.location.href} size={132} />
-        <div className="min-w-0 text-[13px] leading-snug text-text2">
-          <p className="font-semibold text-white">Playing nearby? Scan this, or read out the code.</p>
-          <p className="mt-2 font-display text-[26px] font-extrabold tracking-[0.12em] text-white">{toRoomCode(id)}</p>
-          <p className="mt-1 text-mute">Your friend types it at Challenge a friend, under Join with a code.</p>
-        </div>
-      </div>
+      <input className="mkp-field mt-3 !text-[15px]" readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Race link" />
+      {note && <p className="mkp-sm mt-3 break-all" role="status">{note}</p>}
+      {main ? <details className="mkp-more"><summary>Sitting together? Show a code</summary><div>{near}</div></details> : <div className="mt-5">{near}</div>}
     </div>
   );
 }
 
 function Seats({ view, me }: { view: View; me: string | null }) {
   return (
-    <section className="card mt-4 p-4 sm:p-5" aria-label="Players">
-      <h3 className="text-[12px] font-semibold uppercase tracking-wider text-mute">Players</h3>
-      <ul className="mt-2 space-y-1.5 text-[14px]">
-        {view.players.map((p) => (
-          <li key={p.role} className="flex justify-between gap-3">
-            <span className="text-white">
-              {p.role === "creator" ? "Challenger" : "Friend"} · {short(p.wallet)}{p.wallet && p.wallet === me ? " (you)" : ""}
-            </span>
-            <span className="text-[#D4CCBF]">{!p.joined ? (p.role === "creator" ? "Not started" : "Seat open") : p.finished ? "Finished" : "Playing"}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul className="mkp-list !mt-8" aria-label="Players">
+      {view.players.map((p) => (
+        <li key={p.role}>
+          <span className="min-w-0">
+            <b>{p.wallet && p.wallet === me ? "You" : p.role === "creator" ? "Challenger" : "Friend"}</b>
+            {p.wallet && <small>{short(p.wallet)}</small>}
+          </span>
+          <span className="mkp-p">{!p.joined ? (p.role === "creator" ? "Not started" : "Not here yet") : p.finished ? "Finished" : "Playing"}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -469,14 +464,14 @@ function RaceBars({ view, me, progress }: { view: View; me: string | null; progr
     return { key: p.role, label: mineRow ? "You" : p.role === "creator" ? "Challenger" : "Friend", pct, mineRow };
   });
   return (
-    <div className="race" aria-label="Race progress">
+    <div className="mkp-bars" aria-label="Race progress">
       {rows.map((r) => (
-        <div key={r.key} className="race-row">
-          <span className="race-name">{r.label}</span>
-          <div className="race-track" role="progressbar" aria-valuenow={r.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.label} progress`}>
+        <div key={r.key}>
+          <span>{r.label}</span>
+          <div className="mkp-bar" role="progressbar" aria-valuenow={r.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.label} progress`}>
             <i data-me={r.mineRow} style={{ width: `${r.pct}%` }} />
           </div>
-          <span className="race-pct">{r.pct}%</span>
+          <span className="text-right tabular-nums">{r.pct}%</span>
         </div>
       ))}
     </div>
@@ -485,28 +480,28 @@ function RaceBars({ view, me, progress }: { view: View; me: string | null; progr
 
 function ChallengeStatus({ view, me, failed, stake, progress, boards }: { view: View; me: string | null; failed: string | null; stake: Stake | null; progress: Progress | null; boards: ChallengeBoards | null }) {
   return (
-    <section className="cotd-card mt-4" role="status" aria-live="polite">
-      {view.duel && boards ? <DuelBoards view={view} boards={boards} me={me} progress={progress} /> : !view.settled && <RaceBars view={view} me={me} progress={progress} />}
+    <section className="mkp-embed space-y-4" style={makerVars(view.tokenId)} role="status" aria-live="polite">
       {failed ? (
-        <p className="text-boom">{failed}</p>
+        <p className="mkp-err">{failed}</p>
       ) : view.settled ? (
         <ChallengeResult view={view} me={me} stake={stake} compact />
       ) : view.players.some((p) => p.wallet === me && p.finished) ? (
-        <p className="text-white">Your try is done. <b>Waiting for the other player to finish.</b> The result shows here by itself.</p>
+        <p className="mkp-p"><b>Waiting for the other player to finish.</b> The result shows here by itself.</p>
       ) : (
-        <p className="text-text2">One try, timed by the server. The faster clear wins.</p>
+        <p className="mkp-p">One try. The faster clear wins.</p>
       )}
+      {view.duel && boards ? <DuelBoards view={view} boards={boards} me={me} progress={progress} /> : !view.settled && <RaceBars view={view} me={me} progress={progress} />}
     </section>
   );
 }
 
-// The V3 testnet has no transaction explorer, so a payout links to its block in the Node Console and
+// Portaldot V3 has no transaction explorer, so a payout links to its block in the Node Console and
 // always shows the transaction hash.
 function TxRef({ label, tx, block }: { label: string; tx: string; block?: number | null }) {
   return (
     <span className="mr-3 break-all">
-      {block != null ? <a className="text-mint underline-offset-2 hover:underline" href={blockLink(block)} target="_blank" rel="noreferrer">{label}</a> : label}
-      <span className="ml-1 text-[12px] text-mute">{tx.slice(0, 10)}…{tx.slice(-6)}</span>
+      {block != null ? <a className="underline underline-offset-4" href={blockLink(block)} target="_blank" rel="noreferrer">{label}</a> : label}
+      <span className="ml-1 text-[13px]">{tx.slice(0, 10)}…{tx.slice(-6)}</span>
     </span>
   );
 }
@@ -515,13 +510,11 @@ function StakeResult({ stake }: { stake: Stake }) {
   const paid = stake.status === "settled" && stake.payoutTx;
   const refunded = stake.status === "refunded";
   return (
-    <div className="mt-4 rounded-xl border border-edge bg-ink2 px-3 py-2.5 text-[14px] text-text2" data-testid="stake-result">
+    <div className="mkp-p mt-5" data-testid="stake-result">
       {stake.asset === "portal" ? (
-        <p>Stake: <b className="text-white">one Portal each</b>{stake.locks.length ? ` (${stake.locks.map((l) => `#${l.portal}`).join(" and ")})` : ""}</p>
+        <p>Stake: <b>one Portal each</b>{stake.locks.length ? ` (${stake.locks.map((l) => `#${l.portal}`).join(" and ")})` : ""}</p>
       ) : (
-        <p>
-          Stake: <b className="text-white">{stake.stakeTpot} tPOT</b> each · Pot: <b className="text-white">{stake.potTpot} tPOT</b>
-        </p>
+        <p>Stake: <b>{stake.stakeTpot} {COIN}</b> each. Pot: <b>{stake.potTpot} {COIN}</b>.</p>
       )}
       {paid && stake.payoutTx && (
         <p className="mt-1">{stake.asset === "portal" ? "Both Portals went to" : "Paid to"} {short(stake.winner)}. <TxRef label="Payout transaction" tx={stake.payoutTx} block={stake.payoutBlock} /></p>
@@ -533,7 +526,7 @@ function StakeResult({ stake }: { stake: Stake }) {
         </p>
       )}
       {!paid && !refunded && <p className="mt-1">The payout is on its way. This page updates by itself.</p>}
-      <p className="mt-1 text-[12px] text-mute">{stake.note}</p>
+      <p className="mkp-sm mt-1">{stake.note}</p>
     </div>
   );
 }
@@ -542,16 +535,15 @@ export function ChallengeResult({ view, me, stake = null, compact = false }: { v
   const [note, setNote] = useState("");
   const iPlayed = view.players.some((p) => p.wallet === me);
   const headline = !view.winner
-    ? view.reason === "cancelled" ? "Challenge cancelled" : view.reason === "expired" ? "Challenge expired" : "Draw"
+    ? view.reason === "cancelled" ? "Race cancelled" : view.reason === "expired" ? "Nobody joined" : "Draw"
     : view.winner === me ? "You won" : iPlayed ? "You lost" : `${short(view.winner)} won`;
-  const win = view.winner && view.winner === me;
-  const text = `${headline}: Portalsweeper friend challenge on ${portalLabel(view.tokenId)}.`;
+  const text = `${headline}: Portalsweeper race on ${portalLabel(view.tokenId)}.`;
 
   async function share() {
     const url = window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Portalsweeper challenge result", text, url });
+        await navigator.share({ title: "Portalsweeper race result", text, url });
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
@@ -565,26 +557,29 @@ export function ChallengeResult({ view, me, stake = null, compact = false }: { v
     }
   }
 
+  const myself = view.players.find((p) => !!p.wallet && p.wallet === me);
   return (
-    <section className={compact ? "" : win ? "reveal-card mt-4" : "card mt-4 p-5"} data-testid="challenge-result" aria-live="polite">
-      <p className="eyebrow">{view.reason ? REASON[view.reason] : ""}</p>
-      <h3 className={`mt-1 font-extrabold leading-none tracking-tight text-white ${compact ? "text-[26px]" : "text-[34px]"}`} data-testid="challenge-headline">{headline}</h3>
-      <ul className="mt-4 space-y-2">
+    <section className={compact ? "mkp-embed" : ""} style={compact ? makerVars(view.tokenId) : undefined} data-testid="challenge-result" aria-live="polite">
+      <h1 className={compact ? "mkp-h2 !text-[34px]" : "mkp-h1"} data-testid="challenge-headline">{headline}</h1>
+      {!compact && myself?.won && <p className="mkp-num mkp-a mt-4 text-[72px]">{fmt(myself.seconds ?? 0)}</p>}
+      {view.reason && <p className={compact ? "mkp-p mt-2" : "mkp-lead"}>{REASON[view.reason]}</p>}
+      <ul className="mkp-list !mt-6">
         {view.players.map((p) => (
-          <li key={p.role} className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-[14px] ${p.wallet && p.wallet === view.winner ? "border-mint/60 bg-mint/10" : "border-edge bg-ink2"}`}>
-            <span className="min-w-0 truncate text-white">
-              {p.wallet && p.wallet === view.winner ? "🏆 " : ""}{p.role === "creator" ? "Challenger" : "Friend"} · {short(p.wallet)}{p.wallet && p.wallet === me ? " (you)" : ""}
+          <li key={p.role} data-win={!!p.wallet && p.wallet === view.winner}>
+            <span className="min-w-0">
+              <b>{p.wallet && p.wallet === me ? "You" : p.role === "creator" ? "Challenger" : "Friend"}{p.wallet && p.wallet === view.winner ? ", winner" : ""}</b>
+              {p.wallet && <small>{short(p.wallet)}</small>}
             </span>
-            <span className="shrink-0 tabular-nums text-[#D4CCBF]">{outcomeText(p)}{p.finished && p.won && p.moves ? ` · ${p.moves} moves` : ""}</span>
+            <span className="shrink-0 text-right tabular-nums">{p.finished && p.won ? <><b>{fmt(p.seconds ?? 0)}</b>{p.moves ? <small>{p.moves} moves</small> : null}</> : outcomeText(p)}</span>
           </li>
         ))}
       </ul>
       {stake && <StakeResult stake={stake} />}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className="btn-main !px-5 !py-2.5 text-[15px]" onClick={share}>Share result</button>
-        <Link href="/challenge" className="btn-ghost">Challenge someone else</Link>
+      <div className="mkp-acts mt-6">
+        <button type="button" className={compact ? "mkp-btn mkp-sq" : "mkp-btn"} onClick={share}>Share the result</button>
+        <Link href="/challenge" className="mkp-btn2">New race</Link>
       </div>
-      {note && <p className="mt-2 break-all text-[12px] text-mute" role="status">{note}</p>}
+      {note && <p className="mkp-sm mt-3 break-all" role="status">{note}</p>}
     </section>
   );
 }

@@ -1,14 +1,28 @@
 "use client";
-import { useEffect, useState } from "react";
 import type { Board, FiredRule } from "@/lib/types";
+import { Ico, type IconName } from "./Board";
 
-const ICON: Record<string, string> = { "tier-size": "▦", "core-peek": "✨", "sigil-flag": "⚑", "frame-shield": "🛡" };
-const TITLE: Record<string, string> = {
+export const RULE_ICON: Record<FiredRule["id"], IconName> = { "tier-size": "grid", "core-peek": "spark", "sigil-flag": "flag", "frame-shield": "shield" };
+export const RULE_TITLE: Record<FiredRule["id"], string> = {
   "tier-size": "Board size",
   "core-peek": "Free peek",
   "sigil-flag": "Free flag",
   "frame-shield": "Shield",
 };
+const SHORT: Record<FiredRule["id"], string> = {
+  "tier-size": "",
+  "core-peek": "extra safe ground",
+  "sigil-flag": "one mine is marked",
+  "frame-shield": "survive one mine",
+};
+
+// What on this Portal gives the power, in words: "The Iron Frame", "The Vines", "The Solar core", "The Forest realm".
+// Any power can come from any trait, so this is always read from the rule and never guessed from the power.
+export function powerSource(r: FiredRule): string {
+  return r.trait === "Frame" ? `The ${r.value}` : `The ${r.value} ${r.trait.toLowerCase()}`;
+}
+const inside = (s: string) => s.replace(/^The /, "");
+
 // The rule worth announcing first: the ones that help you beat the ones that only set the size.
 const ORDER = ["frame-shield", "sigil-flag", "core-peek", "tier-size"];
 
@@ -17,27 +31,14 @@ export function headlineRule(rules: FiredRule[]): FiredRule | null {
   return [...rules].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))[0];
 }
 
-// One short message over the board when it opens, so the twist is clear at a glance. It fades by itself.
+// One short line under the board before the first tap, naming the best power this Portal gives you.
 // Display only: it reads the rules the engine already fired and never changes the game.
 export default function RuleBanner({ board }: { board: Board }) {
   const rule = headlineRule(board.rules);
-  const key = `${board.tokenId}:${board.date}`;
-  const [shownKey, setShownKey] = useState<string | null>(key);
-
-  useEffect(() => {
-    setShownKey(key);
-    const t = setTimeout(() => setShownKey(null), 3800);
-    return () => clearTimeout(t);
-  }, [key]);
-
-  if (!rule || shownKey !== key) return null;
+  if (!rule || rule.id === "tier-size") return null;
   return (
-    <div className="rule-banner" role="status" aria-live="polite">
-      <span className="rule-banner-ico" aria-hidden>{ICON[rule.id] ?? "✦"}</span>
-      <div className="min-w-0">
-        <p className="rule-banner-head">{TITLE[rule.id] ?? rule.id} <span>from {rule.trait}: {rule.value}</span></p>
-        <p className="rule-banner-why">{rule.why}</p>
-      </div>
-    </div>
+    <p className="mkg-gift-line">
+      <Ico name={RULE_ICON[rule.id]} /> <span><b>{RULE_TITLE[rule.id]}</b> ({inside(powerSource(rule))}): {SHORT[rule.id]}</span>
+    </p>
   );
 }
