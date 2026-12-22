@@ -7,7 +7,7 @@ export default function PotPage() {
     <main className="mkp">
       <div className="mkp-in mkp-s">
         <h1 className="mkp-h1">Get POT</h1>
-        <p className="mkp-lead">POT is Portaldot&apos;s own coin. Every Portalsweeper game is free, so you don&apos;t need any to play.</p>
+        <p className="mkp-lead">POT is Portaldot&apos;s own coin. Right now you don&apos;t need any to play.</p>
         <PotPanel />
       </div>
     </main>

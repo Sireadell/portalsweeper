@@ -4,13 +4,18 @@ export const metadata = { title: "Terms and Privacy", description: "Terms, priva
 
 const PARTS: [string, string[]][] = [
   ["Playing", [
-    "Portalsweeper is free to play. You don't need POT or any other coin.",
-    "A wallet is only needed for ranked games, points and playing a friend. Signing a message to prove the wallet is yours is free and moves no money.",
+    "Right now you can play Portalsweeper without paying anything.",
+    "A wallet is needed only for ranked games, points and playing a friend. Signing a message to show the wallet is yours moves no money.",
   ]],
   ["Points and Portals", [
-    "Points are kept by the game. They have no money value and can't be sold or swapped for money.",
+    "You earn points by playing, and the game keeps track of them.",
+    "What points can be used for, how you earn them and what they get you may change.",
+    "Points aren't a promise of money or a prize.",
     "Clears that are too fast to be real aren't paid.",
-    "Swapping points for a Portal opens only when the game says it does. Rules and prizes can change.",
+    "Swapping points for a Portal opens when the game says it does.",
+  ]],
+  ["Changes", [
+    "We may update these terms as the game grows. This page always has the latest version.",
   ]],
   ["Other services", [
     "Your wallet and the iBridge bridge are run by others. Portalsweeper never handles a bridge transfer. A transfer on a blockchain can't be undone.",
