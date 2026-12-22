@@ -35,6 +35,7 @@ You can also send a friend a link to race on the same hidden board, or watch gam
 | Portal NFT collection (Nfts collection 0) | Live. 1 of 500 minted |
 | Daily fingerprint | Live, posted as a note from the game's wallet |
 | Portaldot Wallet connect | Live |
+| iBridge | Get POT page: shows the address that receives your POT, opens iBridge, reads your balance. Moving POT happens on iBridge |
 | Daily ledger contract | Written and tested, not deployed on mainnet |
 | Chain random number in the board | Built, not switched on |
 | Stakes, backing a player, Portal sale | Ran on testnet only, off on mainnet |

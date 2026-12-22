@@ -29,6 +29,7 @@ const MORE_GROUPS = [
     items: [
       { href: "/shard", label: "Points", hint: "Earn them by playing, save them for Portals" },
       { href: "/hall", label: "Past Winners", hint: "Who won each past daily board" },
+      { href: "/pot", label: "Get POT", hint: "Bring POT over with iBridge" },
     ],
   },
   {
