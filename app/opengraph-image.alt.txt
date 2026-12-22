@@ -1,1 +1,1 @@
-Portalsweeper: a Portal half covered by minesweeper tiles, with the line Your Portal is the board.
+Portalsweeper: clear the board and meet the maker. A daily mine puzzle on Portaldot.

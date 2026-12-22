@@ -77,7 +77,7 @@ export default function NewChallengePage() {
             {!address ? (
               <div className="mt-6">
                 <button type="button" className="mkp-btn mkp-wide" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet…" : "Connect wallet to start"}</button>
-                <p className="mkp-sm mt-3">The race uses your wallet to know who you are. Signing is free and sends no transaction.</p>
+                <p className="mkp-sm mt-3">The race uses your wallet to know who you are.</p>
                 {error && <p className="mkp-err mt-3" role="alert">{error}</p>}
               </div>
             ) : (

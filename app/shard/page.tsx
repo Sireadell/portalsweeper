@@ -8,7 +8,7 @@ export default function PointsPage() {
       <div className="mkp-in mkp-s">
         <h1 className="mkp-h1">Points</h1>
         <p className="mkp-lead">
-          Clear the Daily Board with a connected wallet. The 30 fastest clears earn points, added after midnight UTC. The game keeps your points. They aren&apos;t in your wallet and have no money value.
+          Clear the Daily Board with a connected wallet. The 30 fastest clears earn points, added after midnight UTC. The game keeps your points for you.
         </p>
         <RedeemPanel />
       </div>

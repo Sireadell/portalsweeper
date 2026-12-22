@@ -83,7 +83,7 @@ export default async function ChainPage() {
         <section className="mkp-sec">
           <h2 className="mkp-h2">Earlier practice runs</h2>
           <p className="mkp-p mt-2">
-            {PORTALDOT_MAINNET ? "Before mainnet, the game ran on Portaldot's testnet with test coins that have no value. It had a SHARD token, tPOT stakes and backing pools then. None of those are switched on today. " : "These ran on the Portaldot V3 testnet with test coins that have no value. "}Every row is a real testnet transaction, and each link opens its block in the chain explorer.
+            {PORTALDOT_MAINNET ? "Before mainnet, the game ran on Portaldot's testnet. It had a SHARD token, tPOT stakes and backing pools then. None of those are switched on today. " : "These ran on the Portaldot V3 testnet. "}Every row is a real testnet transaction, and each link opens its block in the chain explorer.
           </p>
           <ProofTable rows={top} />
           <details className="mkp-more !mt-0 !border-t-0">

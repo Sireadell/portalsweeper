@@ -38,7 +38,7 @@ export default function PracticeSetup({ value, onChange, onPlay, stats, error }:
   return (
     <form onSubmit={(e) => { e.preventDefault(); onPlay(); }}>
       <h1 className="mkp-h1">Quick Play</h1>
-      <p className="mkp-lead">One board after another. No wallet, and nothing here is ranked.</p>
+      <p className="mkp-lead">One board after another. No wallet needed.</p>
 
       <Group title="Which Portal?" line={value.pick === "random" ? `Any of the ${PORTAL_SUPPLY}.` : `Type a number from 1 to ${PORTAL_SUPPLY}.`}>
         <div className="mkp-seg" role="group" aria-label="Which Portal">

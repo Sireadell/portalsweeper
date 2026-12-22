@@ -25,7 +25,7 @@ export default function FriendsPanel() {
           <h1 className="mkp-h1">Friends</h1>
           <p className="mkp-lead">Add people by username and send them a race. It waits for them here.</p>
           <button type="button" className="mkp-btn mkp-wide mt-6" onClick={connect} disabled={walletBusy}>{walletBusy ? "Waiting for your wallet…" : "Connect wallet to start"}</button>
-          <p className="mkp-sm mt-3">Signing is free and sends no transaction.</p>
+          <p className="mkp-sm mt-3">Your wallet will ask you to sign once.</p>
           {walletError && <p className="mkp-err mt-3" role="alert">{walletError}</p>}
         </div>
       </section>

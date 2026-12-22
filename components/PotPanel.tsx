@@ -75,7 +75,7 @@ export default function PotPanel() {
           <a className="mkp-btn" href={IBRIDGE_URL} target="_blank" rel="noopener noreferrer">Open iBridge</a>
           <a className="mkp-btn2" href={IBRIDGE_HISTORY_URL} target="_blank" rel="noopener noreferrer">iBridge history</a>
         </div>
-        <p className="mkp-sm mt-4">iBridge opens in a new tab. Portalsweeper never handles your transfer.</p>
+        <p className="mkp-sm mt-4">iBridge opens in a new tab.</p>
       </section>
     </>
   );

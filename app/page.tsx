@@ -99,8 +99,7 @@ export default function Home() {
             {redeemEnabled() ? ` ${REDEEM_PRICE.toLocaleString("en-US")} points buy a Portal that nobody owns yet, on Portaldot.` : " Swapping points for a Portal isn't open yet."}
           </p>
           <p className="mkh-small">
-            Clear it {STREAK_EVERY} days in a row and finish in the points on the last day for {STREAK_BONUS} more. Clears that are too fast to be real aren&apos;t paid.
-            Points have no money value.
+            Clear it {STREAK_EVERY} days in a row and finish in the points on the last day for {STREAK_BONUS} more.
           </p>
           <StreakChip className="mkh-streak" />
           <Link href="/shard" className="mkh-btn mkh-btn-q">See my points</Link>
@@ -117,7 +116,7 @@ export default function Home() {
         </div>
         <div>
           <h2 id="race-h">Play a Friend</h2>
-          <p className="mkh-lead">Send a link. You both get the same board and one try each, and the faster clear wins. Play at the same time or whenever suits you. You each need a wallet, and signing is free.</p>
+          <p className="mkh-lead">Send a link. You both get the same board and one try each, and the faster clear wins. Play at the same time or whenever suits you. You each need a wallet.</p>
           <Link href="/challenge" className="mkh-btn">Play a Friend</Link>
         </div>
       </section>
@@ -135,7 +134,7 @@ export default function Home() {
 
       <section id="try" className="mkh-sec" aria-labelledby="ways-h">
         <h2 id="ways-h">Pick a Portal</h2>
-        <p className="mkh-lead">No wallet, nothing to sign, and it isn&apos;t ranked.</p>
+        <p className="mkh-lead">No wallet needed. Type a number and play.</p>
         <QuickPlay />
         <ul className="mkh-ways">
           {WAYS.map((w) => <li key={w.href}><Link href={w.href}><b>{w.title}</b><span>{w.text}</span></Link></li>)}

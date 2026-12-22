@@ -3,7 +3,7 @@ import { Logo } from "./SiteHeader";
 
 const LINKS = [
   ["/cotd", "Daily Board"], ["/try?id=7", "Pick a Portal"], ["/practice", "Quick Play"], ["/challenge", "Play a Friend"], ["/wall", "All 500 Portals"],
-  ["/hall", "Past Winners"], ["/shard", "Points"], ["/pot", "Get POT"], ["/verify", "Was It Fair?"],
+  ["/hall", "Past Winners"], ["/shard", "Points"], ["/pot", "Get POT"], ["/verify", "Was It Fair?"], ["/terms", "Terms and Privacy"],
 ];
 
 export default function SiteFooter() {
