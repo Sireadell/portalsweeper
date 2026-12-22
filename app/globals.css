@@ -478,3 +478,8 @@ h1, h2, h3, .font-display { font-family: var(--font-display), var(--font-body), 
 .consent button { flex: none; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #fff; color: #131110; font-weight: 800; }
 @media (min-width: 1024px) { .consent { bottom: 16px; } }
 @media (max-width: 1023px) { body[data-playing] > .consent { display: none; } }
+
+/* Room to scroll the footer clear of the terms bar. */
+body:has(.consent) footer {
+  padding-bottom: 6rem;
+}
