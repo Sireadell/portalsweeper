@@ -57,6 +57,20 @@ body::before { content: none; }
 .mkh-tile { position: relative; display: block; border-radius: 13%; background-color: #3A332E; background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.3)), var(--mk-tile, none); background-size: 100% 100%, 400% 400%; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -0.13em 0 rgba(0, 0, 0, 0.36), 0 0.05em 0.09em rgba(0, 0, 0, 0.7); }
 .mkh-board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; aspect-ratio: 8 / 10; overflow: hidden; border-radius: 14px; background: rgba(0, 0, 0, 0.55); container-type: inline-size; }
 .mkh-board .mkh-tile { font-size: 12.5cqw; }
+/* The cover is laid tile by tile, then a wave of light and lift crosses it now and again. Nothing under it ever shows. */
+.mkh-board > .mkh-tile { animation: mk-lay 0.42s cubic-bezier(0.3, 1.3, 0.5, 1) var(--d) backwards, mkh-wave 6s ease-in-out calc(1.6s + var(--d)) infinite; }
+@keyframes mkh-wave { 0%, 11%, 100% { transform: none; } 5% { transform: translateY(-9%) scale(1.05); } }
+.mkh-board::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%); transform: translateX(-110%); animation: mkh-light 6s ease-in-out 1.6s infinite; }
+@keyframes mkh-light { 0% { transform: translateX(-110%); } 17%, 100% { transform: translateX(110%); } }
+.mkh-main > * { animation: mkh-in 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+.mkh-main > :nth-child(2) { animation-delay: 0.08s; }
+.mkh-main > :nth-child(3) { animation-delay: 0.16s; }
+.mkh-main > :nth-child(n + 4) { animation-delay: 0.24s; }
+@keyframes mkh-in { from { transform: translateY(16px); opacity: 0; } }
+/* the pieces further down arrive as they scroll into view, where the browser can do that */
+@supports (animation-timeline: view()) {
+  .mkh-steps li, .mkh-makers li { animation: mkh-in linear backwards; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+}
 .mkh-board-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---- Page and first screen ---- */
@@ -77,7 +91,7 @@ body::before { content: none; }
 
 .mkh-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 62px; padding: 8px 24px; border-radius: 16px; background: var(--mk-accent, #fff); color: var(--mk-ink, #131110); font-family: var(--font-display), sans-serif; font-size: 21px; font-weight: 800; line-height: 1.15; text-align: center; transition: filter 0.15s, transform 0.1s; }
 .mkh-btn:hover { filter: brightness(1.08); }
-.mkh-btn:active { transform: translateY(2px); }
+.mkh-btn:active { transform: translateY(2px) scale(0.98); }
 .mkh-btn:disabled { opacity: 0.6; }
 .mkh-btn-q { min-height: 54px; background: rgba(255, 255, 255, 0.13); color: #fff; font-size: 18px; }
 .mkh-btn-q:hover { background: rgba(255, 255, 255, 0.2); filter: none; }

@@ -370,6 +370,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display), var(--font-body), 
 @keyframes burst { 0% { transform: scale(0.2); opacity: 0.9; } 100% { transform: scale(9); opacity: 0; } }
 @keyframes sheen { to { transform: translateX(120%); } }
 @keyframes artpop { 0% { transform: scale(1); filter: saturate(1); } 40% { transform: scale(1.06); filter: saturate(1.35) brightness(1.1); } 100% { transform: scale(1); filter: saturate(1.08); } }
+@keyframes mk-lay { from { transform: translateY(-45%) scale(0.6) rotate(-6deg); opacity: 0; } }
 @keyframes numpop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes flagdrop { from { transform: translateY(-60%) scale(1.3); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }

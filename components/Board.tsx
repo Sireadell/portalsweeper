@@ -133,6 +133,20 @@ function Board({ board, meta, state, flagMode, onReveal, onFlag: onFlagRaw, onCh
   // The cloth repeats after this many tiles, so it reads as one piece and not as a pattern of stamps.
   const span = cols <= 8 ? 4 : cols <= 11 ? 5 : 6;
 
+  // A patch opens outwards from the tapped tile. Each tile keeps the delay it opened with, so a later tap never replays it.
+  const tapped = useRef(-1);
+  const ripple = useRef<Map<number, number>>(new Map());
+  const fresh: number[] = [];
+  board.cells.forEach((_, i) => {
+    if (!state.revealed[i]) ripple.current.delete(i);
+    else if (!ripple.current.has(i)) fresh.push(i);
+  });
+  const far = (a: number, b: number) => Math.hypot((a % cols) - (b % cols), Math.floor(a / cols) - Math.floor(b / cols));
+  if (fresh.length) {
+    const from = tapped.current >= 0 && fresh.some((i) => far(i, tapped.current) < 2) ? tapped.current : fresh[0];
+    for (const i of fresh) ripple.current.set(i, Math.min(260, Math.round(far(i, from) * 38)));
+  }
+
   function cancelHold() {
     if (press.current.t) clearTimeout(press.current.t);
     press.current.t = null;
@@ -154,6 +168,7 @@ function Board({ board, meta, state, flagMode, onReveal, onFlag: onFlagRaw, onCh
   function click(i: number) {
     if (press.current.long) { press.current.long = false; return; }
     if (disabled || over) return;
+    tapped.current = i;
     if (state.revealed[i]) { onChord(i); return; }
     if (flagMode || i === board.freeFlag) { onFlag(i); return; }
     if (state.flagged[i]) return; // digging on a flag does nothing
@@ -227,7 +242,7 @@ function Board({ board, meta, state, flagMode, onReveal, onFlag: onFlagRaw, onCh
               tabIndex={i === focus ? 0 : -1}
               aria-label={`row ${y + 1} column ${x + 1}, ${label}`}
               className={cls.join(" ")}
-              style={{ "--px": `${((x % span) / (span - 1)) * 100}%`, "--py": `${((y % span) / (span - 1)) * 100}%`, "--d": `${(x + y) * 26}ms` } as React.CSSProperties}
+              style={{ "--px": `${((x % span) / (span - 1)) * 100}%`, "--py": `${((y % span) / (span - 1)) * 100}%`, "--d": `${(x + y) * 26}ms`, "--o": `${ripple.current.get(i) ?? 0}ms`, "--m": lost && state.hit != null ? `${Math.min(900, Math.round(200 + far(i, state.hit) * 75))}ms` : "0ms" } as React.CSSProperties}
               onFocus={() => setFocus(i)}
               onKeyDown={(e) => key(e, i)}
               onPointerDown={(e) => down(e, i)}

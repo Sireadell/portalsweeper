@@ -120,7 +120,7 @@ export function CoverBoard({ cleared = null, label, className = "" }: { cleared?
         <img src={makerArt(cleared)} alt="" className="mkh-board-art" draggable={false} />
       ) : (
         Array.from({ length: COLS * ROWS }, (_, i) => (
-          <i key={i} className="mkh-tile" style={{ backgroundPosition: `0 0, ${((i % COLS) % REPEAT) / (REPEAT - 1) * 100}% ${(Math.floor(i / COLS) % REPEAT) / (REPEAT - 1) * 100}%` }} />
+          <i key={i} className="mkh-tile" style={{ "--d": `${(i % COLS + Math.floor(i / COLS)) * 45}ms`, backgroundPosition: `0 0, ${((i % COLS) % REPEAT) / (REPEAT - 1) * 100}% ${(Math.floor(i / COLS) % REPEAT) / (REPEAT - 1) * 100}%` } as React.CSSProperties} />
         ))
       )}
     </div>

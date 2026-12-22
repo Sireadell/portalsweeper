@@ -26,6 +26,13 @@
 /* the maker's cloth lifts off the picture once */
 .mkr-cloth { position: absolute; inset: 0; background: var(--mk-tile) 0 0 / 50%; clip-path: inset(0 0 100% 0); animation: mkr-lift 0.9s 0.15s cubic-bezier(0.7, 0, 0.2, 1) backwards; }
 @keyframes mkr-lift { from { clip-path: inset(0); } }
+.mkr-won .mkr-pic img { animation: mkr-settle 1.4s 0.15s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+@keyframes mkr-settle { from { transform: scale(1.12); } }
+.mkr-won .mkr-body > * { animation: mkr-rise 0.5s 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.mkr-won .mkr-body > :nth-child(2) { animation-delay: 0.87s; }
+.mkr-won .mkr-body > :nth-child(3) { animation-delay: 0.97s; }
+.mkr-won .mkr-body > :nth-child(n + 4) { animation-delay: 1.07s; }
+@keyframes mkr-rise { from { transform: translateY(22px); opacity: 0; } }
 .mkr-body { position: relative; margin-top: -72px; padding: 0 4px; }
 .mkr-time { font-size: 66px; font-weight: 800; letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums; text-shadow: 0 2px 18px color-mix(in srgb, var(--mk-bg) 70%, transparent); }
 .mkr-who { margin-top: 8px; font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }

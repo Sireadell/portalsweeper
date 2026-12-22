@@ -210,7 +210,7 @@ export default function CotdPage() {
                       <span>Broadcast my game. Anyone can watch from /live, 15 seconds late, with no sign-in. One more signature, no fee. They never see a mine.</span>
                     </label>}
                     <button className="mkh-btn" onClick={start} disabled={phase === "signing" || checking}>
-                      {phase === "signing" ? "Check your wallet" : checking ? "One moment" : mine?.started ? "Continue my try" : "Play my ranked try"}
+                      {phase === "signing" ? "Check your wallet" : checking ? "One moment" : mine?.started ? "Continue my try" : "Play for Points"}
                     </button>
                     <p className="mkh-small mkh-under">{mine?.started ? "Your clock runs from your first tap, even while you're away." : "One try a day. The clock starts on your first tap."}</p>
                     {!mine?.started && <button className="mkh-btn mkh-btn-q" onClick={startFree} disabled={opening || phase === "signing"}>{halfDone ? "Continue practice" : "Practice first"}</button>}
