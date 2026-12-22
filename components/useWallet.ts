@@ -45,7 +45,7 @@ export function useWallet() {
     const eth = typeof window !== "undefined" ? window.ethereum : undefined;
     const pot = hasPotWallet();
     if (!eth && !pot) {
-      setError("No wallet found in this browser. Install Portaldot Wallet, MetaMask, SubWallet or Talisman, or use Try a Portal, which needs no wallet.");
+      setError("No wallet found in this browser. Install Portaldot Wallet, MetaMask, SubWallet or Talisman, or use Pick a Portal, which needs no wallet.");
       showNoWalletHelp();
       return;
     }

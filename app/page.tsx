@@ -45,12 +45,12 @@ const LADDER: [string, number][] = [
 const HISTORY_FROM = new Date(`${addDays(POINTS_START, WAIVER_DAYS)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 
 const WAYS = [
-  { href: "/practice", title: "Practice", text: "One board after another. No wallet." },
-  { href: "/play", title: "My Portals", text: "Own a Portal? It has a ranked board of its own every day." },
+  { href: "/practice", title: "Quick Play", text: "One board after another. No wallet." },
+  { href: "/play", title: "Portals I Own", text: "Own a Portal? It has a ranked board of its own every day." },
   { href: "/friends", title: "Friends", text: "Add people and send them a race." },
-  { href: "/live", title: "Watch live", text: "See games being played right now." },
-  { href: "/wall", title: "Collection", text: "All 500 Portals, and which ones have been cleared." },
-  { href: "/hall", title: "Winners", text: "The fastest clears and longest streaks." },
+  { href: "/live", title: "Watch a Game", text: "See games being played right now." },
+  { href: "/wall", title: "All 500 Portals", text: "See who made each one, and which have been cleared." },
+  { href: "/hall", title: "Past Winners", text: "The fastest clears and longest streaks." },
 ];
 
 export default function Home() {
@@ -117,15 +117,15 @@ export default function Home() {
           <figure><Piece who={MAKERS.dyer} cols={4} rows={4} mines={MINES} hidden={[0, 1, 4, 5, 7, 8, 9, 10, 12, 13, 15]} label="" /><figcaption>Your friend</figcaption></figure>
         </div>
         <div>
-          <h2 id="race-h">Race a friend</h2>
+          <h2 id="race-h">Play a Friend</h2>
           <p className="mkh-lead">Send a link. You both get the same board and one try each, and the faster clear wins. Play at the same time or whenever suits you. You each need a wallet, and signing is free.</p>
-          <Link href="/challenge" className="mkh-btn">Race a friend</Link>
+          <Link href="/challenge" className="mkh-btn">Play a Friend</Link>
         </div>
       </section>
 
       <section className="mkh-sec mkh-two" aria-labelledby="fair-h">
         <div>
-          <h2 id="fair-h">Check the board was fair</h2>
+          <h2 id="fair-h">Was It Fair?</h2>
           <p className="mkh-lead">Every morning a fingerprint of the day&apos;s secret is posted on Portaldot. The secret comes out 10 minutes after the day ends, at 00:10 UTC, and then you can rebuild the board yourself to see that nobody changed it.</p>
         </div>
         <div className="mkh-links">
@@ -135,7 +135,7 @@ export default function Home() {
       </section>
 
       <section id="try" className="mkh-sec" aria-labelledby="ways-h">
-        <h2 id="ways-h">Try any Portal</h2>
+        <h2 id="ways-h">Pick a Portal</h2>
         <p className="mkh-lead">No wallet, nothing to sign, and it isn&apos;t ranked.</p>
         <QuickPlay />
         <ul className="mkh-ways">

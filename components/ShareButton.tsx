@@ -107,7 +107,7 @@ export function DareButton({ token, replay, seconds }: { token: number; replay: 
   }
   return (
     <>
-      <button type="button" className="mkr-btn mkr-quiet" onClick={dare}>Dare a friend</button>
+      <button type="button" className="mkr-btn mkr-quiet" onClick={dare}>Share This Board</button>
       {note && <p className="mkr-small mkr-dare-note" role="status">{note}</p>}
     </>
   );

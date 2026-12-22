@@ -26,7 +26,7 @@ body::before { content: none; }
 
 /* ---- Bottom bar on phones and tablets ---- */
 .site-tabs { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--site); border-top: 1px solid rgba(255, 255, 255, 0.1); font-family: var(--font-display), sans-serif; }
-.mkh-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 54px; border-radius: 12px; font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.62); }
+.mkh-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 54px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; color: rgba(255, 255, 255, 0.62); }
 .mkh-tab[aria-current="page"], .mkh-tab[data-active="true"] { color: #fff; background: rgba(255, 255, 255, 0.12); }
 .mkh-tab .nav-badge { position: absolute; top: 3px; left: calc(50% + 6px); margin: 0; }
 .site-top .nav-badge, .site-tabs .nav-badge { background: #fff; color: #131110; }

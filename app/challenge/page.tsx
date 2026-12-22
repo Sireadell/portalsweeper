@@ -72,7 +72,7 @@ export default function NewChallengePage() {
             <img src="/makers/okada.webp" alt="" width={1080} height={1080} />
           </div>
           <div className="mkp-hero-txt">
-            <h1 className="mkp-h1">{friend ? `Race @${friend}` : "Race a friend"}</h1>
+            <h1 className="mkp-h1">{friend ? `Play @${friend}` : "Play a Friend"}</h1>
             <p className="mkp-lead">Same hidden board, one try each. The faster clear wins, and hitting a mine loses.</p>
             {!address ? (
               <div className="mt-6">

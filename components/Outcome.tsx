@@ -39,11 +39,11 @@ function Won({ meta, secs, moves, mode, onAgain, rules, size, bestNote, share, p
   const maker = makerOf(meta.id);
   const free = mode === "practice" || mode === "cotd-free";
   const note =
-    mode === "practice" ? "Practice is not ranked."
+    mode === "practice" ? "This one was not ranked."
       : mode === "cotd-free" ? "This one was not ranked."
         : mode === "challenge" ? "The faster clear wins the race."
           : `The next board opens in ${untilTomorrow()}.`;
-  const again = mode === "cotd-free" ? "Play it again" : "Play another";
+  const again = mode === "cotd-free" ? "Play it again" : "Next Board";
   return (
     <section className="mkr-result mkr-won" style={makerVars(meta.id)} aria-live="polite">
       <div className="mkr-in">
@@ -70,10 +70,10 @@ function Won({ meta, secs, moves, mode, onAgain, rules, size, bestNote, share, p
           <div className="mkr-pair">
             {free && replay
               ? <DareButton token={meta.id} replay={replay} seconds={secs} />
-              : <Link href="/challenge" className={`mkr-btn ${share ? "mkr-quiet" : "mkr-first"}`}>Race a friend</Link>}
+              : <Link href="/challenge" className={`mkr-btn ${share ? "mkr-quiet" : "mkr-first"}`}>Play a Friend</Link>}
             {free && onAgain
               ? <button type="button" className="mkr-btn mkr-quiet" onClick={onAgain}>{again}</button>
-              : <Link href="/try" className="mkr-btn mkr-quiet">Play another</Link>}
+              : <Link href="/try" className="mkr-btn mkr-quiet">Pick a Portal</Link>}
           </div>
         </div>
       </div>
@@ -110,9 +110,9 @@ function Lost({ meta, mode, onAgain, cleared, raceOver }: Props) {
       <h3 className="mkr-boom"><Mine />You hit a mine.{cleared !== undefined && <> <span>{Math.floor(cleared)}% cleared.</span></>}</h3>
       <p className="mkr-line">{line}</p>
       {free && onAgain ? (
-        <button type="button" className="mkr-btn mkr-first" onClick={onAgain}>Try another board</button>
+        <button type="button" className="mkr-btn mkr-first" onClick={onAgain}>Next Board</button>
       ) : (
-        <Link href="/try" className="mkr-btn mkr-first">Play unranked</Link>
+        <Link href="/try" className="mkr-btn mkr-first">Pick a Portal</Link>
       )}
     </section>
   );

@@ -7,9 +7,9 @@ import { todayUTC } from "./dailySalt";
 import { PORTALDOT_MAINNET } from "@/lib/types";
 
 const MAIN = [
-  { href: "/", label: "Today", also: "/cotd", icon: "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" },
-  { href: "/challenge", label: "Race", also: "/challenge", icon: "M13 2 4 14h7l-1 8 9-12h-7z" },
-  { href: "/wall", label: "Collection", also: "/wall", icon: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 4a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM6 18.5h12c-.5-2.6-3-4-6-4s-5.5 1.4-6 4z" },
+  { href: "/", label: "Daily Board", also: "/cotd", icon: "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z" },
+  { href: "/challenge", label: "Play a Friend", also: "/challenge", icon: "M13 2 4 14h7l-1 8 9-12h-7z" },
+  { href: "/wall", label: "All 500 Portals", tab: "500 Portals", also: "/wall", icon: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 4a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM6 18.5h12c-.5-2.6-3-4-6-4s-5.5 1.4-6 4z" },
 ];
 const isHere = (path: string, m: (typeof MAIN)[number]) => path === m.href || path.startsWith(m.also);
 
@@ -17,24 +17,24 @@ const MORE_GROUPS = [
   {
     heading: "Play",
     items: [
-      { href: "/practice", label: "Practice", hint: "One board after another, no wallet" },
-      { href: "/try", label: "Try a Portal", hint: "Any number from 1 to 500, no wallet" },
-      { href: "/play", label: "My Portals", hint: "Your Portals. Pick one to play" },
+      { href: "/practice", label: "Quick Play", hint: "One board after another, no wallet" },
+      { href: "/try", label: "Pick a Portal", hint: "Any number from 1 to 500, no wallet" },
+      { href: "/play", label: "Portals I Own", hint: "Each has its own ranked board every day" },
       { href: "/friends", label: "Friends", hint: "Requests and race invites" },
-      { href: "/live", label: "Watch live", hint: "Watch games being played right now" },
+      { href: "/live", label: "Watch a Game", hint: "Watch games being played right now" },
     ],
   },
   {
     heading: "Results",
     items: [
-      { href: "/shard", label: "My points", hint: "Earn them by playing, save them for Portals" },
-      { href: "/hall", label: "Winners", hint: "Who won each past daily board" },
+      { href: "/shard", label: "Points", hint: "Earn them by playing, save them for Portals" },
+      { href: "/hall", label: "Past Winners", hint: "Who won each past daily board" },
     ],
   },
   {
     heading: "Fair and open",
     items: [
-      { href: "/verify", label: "Check a board", hint: "Confirm a past board wasn't changed" },
+      { href: "/verify", label: "Was It Fair?", hint: "Confirm a past board wasn't changed" },
       { href: "/chain", label: "Proof on Portaldot", hint: "Every game action, with checkable links" },
       ...(PORTALDOT_MAINNET ? [] : [{ href: "/money", label: "How we earn", hint: "We keep 5% of backing pools" }]),
     ],
@@ -162,14 +162,14 @@ export default function SiteHeader() {
           </nav>
           {points !== null
             ? <Link href="/shard" className="mkh-top-act">{points} {points === 1 ? "point" : "points"}</Link>
-            : <Link href="/try?id=7" className="mkh-top-act" aria-current={path.startsWith("/try") ? "page" : undefined}>Try a Portal</Link>}
+            : <Link href="/try?id=7" className="mkh-top-act" aria-current={path.startsWith("/try") ? "page" : undefined}>Pick a Portal</Link>}
         </div>
       </header>
       {/* phones and tablets: a tab bar under your thumb */}
       <nav aria-label="Main" className="site-tabs">
         {MAIN.map((n) => (
           <Link key={n.href} href={n.href} aria-current={isHere(path, n) ? "page" : undefined} className="mkh-tab">
-            <Icon d={n.icon} /><span>{n.label}</span>
+            <Icon d={n.icon} /><span>{n.tab ?? n.label}</span>
           </Link>
         ))}
         <MoreMenu path={path} inbox={inbox} up />

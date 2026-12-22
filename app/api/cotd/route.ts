@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ...s, meta: { id: meta.id, name: meta.name, image: meta.image } }, { headers: NO_STORE });
   } catch (e) {
     console.error("cotd summary failed:", e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: "Could not load the Portal of the day." }, { status: 500 });
+    return NextResponse.json({ error: "Could not load the Daily Board." }, { status: 500 });
   }
 }
 

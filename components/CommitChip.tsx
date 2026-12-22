@@ -15,7 +15,7 @@ export default function CommitChip({ commit }: { commit: string }) {
       <code className="font-mono text-white">{short}</code>
       <span className="mt-1 flex flex-wrap gap-x-5">
         <button type="button" onClick={copy} className="min-h-[44px] font-semibold text-white underline underline-offset-4">{copied ? "Copied" : "Copy"}</button>
-        <Link href="/verify" className="inline-flex min-h-[44px] items-center font-semibold text-white underline underline-offset-4">Check a board was fair</Link>
+        <Link href="/verify" className="inline-flex min-h-[44px] items-center font-semibold text-white underline underline-offset-4">Was It Fair?</Link>
       </span>
     </div>
   );

@@ -66,8 +66,8 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
         </>
       )}
       <div className="mkr-links">
-        <Link href="/">Today&apos;s Portal</Link>
-        <Link href={verifyPath(p.date, p.token)}>Check this board</Link>
+        <Link href="/">Daily Board</Link>
+        <Link href={verifyPath(p.date, p.token)}>Was It Fair?</Link>
       </div>
     </main>
   );

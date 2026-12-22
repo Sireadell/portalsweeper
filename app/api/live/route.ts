@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     if (b.action === "start") {
       const date = utcToday(new Date(now));
       // Everyone plays the same ranked board on a fair day, so showing one live would give it away.
-      if (isFairDay(date)) return NextResponse.json({ error: "Ranked tries are not shown live, because everyone plays the same board. Race a friend to be watched live." }, { status: 409, headers: NO_STORE });
+      if (isFairDay(date)) return NextResponse.json({ error: "Ranked tries are not shown live, because everyone plays the same board. Play a friend to be watched live." }, { status: 409, headers: NO_STORE });
       const { address, signature } = b;
       if (typeof address !== "string" || typeof signature !== "string" || !isWallet(address))
         return NextResponse.json({ error: "Connect your wallet and sign to broadcast." }, { status: 400, headers: NO_STORE });

@@ -80,8 +80,8 @@ export default function RevealWall() {
 
   return (
     <>
-      <h1 className="mkp-h1">Collection</h1>
-      <p className="mkp-lead">500 Portals, each covered in its maker&apos;s material. When somebody clears a Portal&apos;s daily board, the cover comes off here. Portal of the day clears don&apos;t count. Tap one to try it.</p>
+      <h1 className="mkp-h1">All 500 Portals</h1>
+      <p className="mkp-lead">Each one is covered in its maker&apos;s material. When somebody clears a Portal&apos;s own ranked board, the cover comes off here. Daily Board clears don&apos;t count. Tap one to try it.</p>
 
       <div role="status">
         {wallErr ? (
@@ -99,7 +99,7 @@ export default function RevealWall() {
       <div className="mkp-tools">
         <div className="mkp-seg" role="tablist" aria-label="Whose Portals">
           <button type="button" role="tab" aria-selected={tab === "all"} onClick={() => setTab("all")}>Everyone</button>
-          <button type="button" role="tab" aria-selected={tab === "mine"} onClick={() => setTab("mine")}>My Portals</button>
+          <button type="button" role="tab" aria-selected={tab === "mine"} onClick={() => setTab("mine")}>Portals I Own</button>
         </div>
         {tab === "all" && (
           <div className="mkp-makers" role="group" aria-label="Show one material">
@@ -141,7 +141,7 @@ export default function RevealWall() {
           </section>
         ))
       )}
-      <p className="mkp-p mt-10"><Link href="/hall" className="mkp-link">See past winners</Link></p>
+      <p className="mkp-p mt-10"><Link href="/hall" className="mkp-link">Past Winners</Link></p>
     </>
   );
 }

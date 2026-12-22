@@ -37,7 +37,7 @@ export default function PracticeSetup({ value, onChange, onPlay, stats, error }:
   const set = (p: Partial<Setup>) => onChange({ ...value, ...p });
   return (
     <form onSubmit={(e) => { e.preventDefault(); onPlay(); }}>
-      <h1 className="mkp-h1">Practice</h1>
+      <h1 className="mkp-h1">Quick Play</h1>
       <p className="mkp-lead">One board after another. No wallet, and nothing here is ranked.</p>
 
       <Group title="Which Portal?" line={value.pick === "random" ? `Any of the ${PORTAL_SUPPLY}.` : `Type a number from 1 to ${PORTAL_SUPPLY}.`}>
@@ -50,8 +50,8 @@ export default function PracticeSetup({ value, onChange, onPlay, stats, error }:
             className="mkp-field mt-3" aria-label={`Portal number, 1 to ${PORTAL_SUPPLY}`} placeholder={`1 to ${PORTAL_SUPPLY}`} />
         )}
       </Group>
-      <Group title="Race the computer?" line={RIVAL[value.cpu][1]}>
-        <div className="mkp-seg" role="group" aria-label="Race the computer">
+      <Group title="Play the Computer?" line={RIVAL[value.cpu][1]}>
+        <div className="mkp-seg" role="group" aria-label="Play the Computer">
           {CPU_LEVELS.map((l) => <button key={l.id} type="button" aria-pressed={value.cpu === l.id} onClick={() => set({ cpu: l.id })}>{RIVAL[l.id][0]}</button>)}
         </div>
       </Group>

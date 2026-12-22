@@ -54,7 +54,7 @@ export default function LivePage() {
   return (
     <main className="mkp">
       <div className="mkp-in mkp-m">
-        <h1 className="mkp-h1">Watch live</h1>
+        <h1 className="mkp-h1">Watch a Game</h1>
         <p className="mkp-lead">Games people chose to show. You see each board 15 seconds late, and the mines stay hidden until the game ends.</p>
         {rows === null && !failed && <p className="mkp-p mt-6" role="status" aria-busy>Loading…</p>}
         {failed && rows === null && <p className="mkp-err mt-6" role="alert">Could not load the list. Try again in a moment.</p>}

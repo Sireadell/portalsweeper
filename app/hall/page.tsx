@@ -4,7 +4,7 @@ import { PORTAL_SUPPLY } from "@/lib/types";
 import CotdCard from "@/components/CotdCard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Winners", description: "Fastest clears of the Portal of the day, most boards cleared and longest daily streaks." };
+export const metadata = { title: "Past Winners", description: "Fastest clears of the Daily Board, most boards cleared and longest daily streaks." };
 
 const time = (s: number | null) => (s === null ? "-" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`);
 
@@ -57,14 +57,14 @@ export default async function HallPage() {
   return (
     <main className="mkp">
       <div className="mkp-in">
-        <h1 className="mkp-h1">Winners</h1>
+        <h1 className="mkp-h1">Past Winners</h1>
         <p className="mkp-lead">The fastest clears today, and the Portals with the best records. A record belongs to the Portal, so it goes with it if the Portal is sold.</p>
         <div className="mt-8"><CotdCard hideActions /></div>
         <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-2">
           <Board
             title="Most boards cleared"
-            note="Daily boards won by each Portal. A tie goes to the faster best time."
-            empty="No Portal has cleared a daily board yet."
+            note="Ranked boards won by each Portal. A tie goes to the faster best time."
+            empty="No Portal has won a ranked board yet."
             cols={[{ head: "Portal" }, { head: "Cleared", right: true }, { head: "Fastest", right: true }]}
             rows={cleared.map((r) => ({ key: String(r.tokenId), cells: [portalCell(r.tokenId), String(r.wins), time(r.bestSeconds)] }))}
           />
@@ -76,7 +76,7 @@ export default async function HallPage() {
             rows={streaks.map((r) => ({ key: String(r.tokenId), cells: [portalCell(r.tokenId), `${r.longestStreak} d`, `${r.currentStreak} d`] }))}
           />
         </div>
-        <p className="mt-12"><Link href="/wall" className="mkp-link">See the Collection, {won.length} of {PORTAL_SUPPLY} cleared</Link></p>
+        <p className="mt-12"><Link href="/wall" className="mkp-link">See all 500 Portals, {won.length} of {PORTAL_SUPPLY} cleared</Link></p>
       </div>
     </main>
   );

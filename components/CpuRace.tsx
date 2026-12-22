@@ -6,8 +6,8 @@ import { CPU_LEVELS, cpuPercent, cpuTotalSeconds, cpuVerdict, type CpuLevel } fr
 export function CpuPicker({ value, onChange, locked }: { value: CpuLevel; onChange: (l: CpuLevel) => void; locked: boolean }) {
   return (
     <div>
-      <h3 className="mkg-h">Race the computer</h3>
-      <div className="mkg-picks" role="group" aria-label="Race the computer">
+      <h3 className="mkg-h">Play the Computer</h3>
+      <div className="mkg-picks" role="group" aria-label="Play the Computer">
         {CPU_LEVELS.map((l) => (
           <button key={l.id} type="button" className="mkg-pick" aria-pressed={value === l.id} disabled={locked && value !== l.id} onClick={() => onChange(l.id)}>
             {l.name}
@@ -42,7 +42,7 @@ export function CpuBars({ level, safeTiles, openedSafe, elapsed, over, won, slim
         <p className="mkg-small">
           {verdict
             ? verdict.youWon ? `You beat the CPU by ${verdict.margin}s.` : won ? `The CPU got there first, by ${verdict.margin}s.` : "A mine ended your run, so the CPU wins this one."
-            : `The CPU clears a board this size in about ${total}s at a steady pace. It does not play your board. Practice only, not ranked.`}
+            : `The CPU clears a board this size in about ${total}s at a steady pace. It does not play your board. Not ranked.`}
         </p>
       )}
     </div>

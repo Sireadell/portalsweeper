@@ -18,7 +18,7 @@ No wallet and no sign-up for these.
 
 ## Playing
 
-Connect Portaldot Wallet, MetaMask, SubWallet or Talisman for a ranked try. Practice needs no wallet and has no limit.
+Connect Portaldot Wallet, MetaMask, SubWallet or Talisman for a ranked try. Quick Play needs no wallet and has no limit.
 
 The Challenge of the Day is one shared Portal. Each wallet gets one ranked try a day, timed by the server.
 

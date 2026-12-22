@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Logo } from "./SiteHeader";
 
 const LINKS = [
-  ["/cotd", "Today"], ["/try?id=7", "Try a Portal"], ["/practice", "Practice"], ["/challenge", "Race a friend"], ["/wall", "Collection"],
-  ["/hall", "Winners"], ["/shard", "Points"], ["/verify", "Check a board was fair"],
+  ["/cotd", "Daily Board"], ["/try?id=7", "Pick a Portal"], ["/practice", "Quick Play"], ["/challenge", "Play a Friend"], ["/wall", "All 500 Portals"],
+  ["/hall", "Past Winners"], ["/shard", "Points"], ["/verify", "Was It Fair?"],
 ];
 
 export default function SiteFooter() {

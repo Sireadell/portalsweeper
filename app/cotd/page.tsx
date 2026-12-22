@@ -190,7 +190,7 @@ export default function CotdPage() {
                 {won && <p className="mkh-time"><b>{fmtTime(mine!.seconds ?? 0)}</b>{mine!.rank && <span>{ordinal(mine!.rank)} so far today</span>}</p>}
                 <p className="mkh-line">{won ? `You cleared ${portal}.` : `Your ranked try on ${portal} is used.`}</p>
                 <AfterTry data={data!} address={address} />
-                <Link href="/challenge" className="mkh-btn">Race a friend</Link>
+                <Link href="/challenge" className="mkh-btn">Play a Friend</Link>
                 <button className="mkh-btn mkh-btn-q" onClick={startFree} disabled={opening}>Play it again, unranked</button>
               </>
             ) : (
@@ -200,7 +200,7 @@ export default function CotdPage() {
                   <>
                     <button className="mkh-btn" onClick={startFree} disabled={opening}>{opening ? "Opening the board" : halfDone ? "Continue" : "Play"}</button>
                     <p className="mkh-small mkh-under">Free, no wallet. Not ranked.</p>
-                    <button className="mkh-btn mkh-btn-q" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet" : "Play ranked"}</button>
+                    <button className="mkh-btn mkh-btn-q" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet" : "Play for Points"}</button>
                     {error && <p className="mkh-err" role="alert">{error}</p>}
                   </>
                 ) : (
@@ -220,7 +220,7 @@ export default function CotdPage() {
               </>
             )}
             {msg && <p className="mkh-err" role="alert">{msg}</p>}
-            {err && !msg && <p className="mkh-err" role="alert">Today&apos;s Portal didn&apos;t load. <button type="button" onClick={reload}>Try again</button></p>}
+            {err && !msg && <p className="mkh-err" role="alert">The Daily Board didn&apos;t load. <button type="button" onClick={reload}>Try again</button></p>}
             {!done && (
               <ul className="mkh-facts">
                 {fair && <li><b>No guessing.</b> Dig the marked tile first. From there you can always work out a safe one.</li>}
@@ -234,7 +234,7 @@ export default function CotdPage() {
           <aside className="mkh-side">
             <FastestToday data={data} count={10} />
             <Yesterday data={data} />
-            <p className="mkh-small"><Link href="/hall">Winners</Link> <Link href="/try">Try any other Portal</Link></p>
+            <p className="mkh-small"><Link href="/hall">Past Winners</Link> <Link href="/try">Pick a Portal</Link></p>
           </aside>
         </div>
       </main>

@@ -43,7 +43,7 @@ function ChallengeWatch({ id }: { id: string }) {
       <main className="mkp">
         <div className="mkp-in mkp-s">
           <h1 className="mkp-h1">There is no race at this link</h1>
-          <Link className="mkp-btn mt-6" href="/challenge">Race a friend</Link>
+          <Link className="mkp-btn mt-6" href="/challenge">Play a Friend</Link>
         </div>
       </main>
     );

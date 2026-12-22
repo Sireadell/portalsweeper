@@ -74,14 +74,14 @@ export default function TryPage() {
         <button type="button" className="mkp-btn2" onClick={() => { window.scrollTo(0, 0); load(rand()); }}>Random</button>
       </form>
       {err && <p className="mkp-err mt-3" role="alert">{err}</p>}
-      <p className="mkp-sm mt-3">Any number from 1 to {PORTAL_SUPPLY}. <Link href="/practice" className="underline underline-offset-4">More practice choices</Link></p>
+      <p className="mkp-sm mt-3">Any number from 1 to {PORTAL_SUPPLY}. <Link href="/practice" className="underline underline-offset-4">More choices</Link></p>
     </details>
   );
 
   const beat = round?.beat ?? null;
   return (
     <main className={`page ${beat ? "mkp-dared" : ""}`}>
-      <h1 className="sr-only">Try a Portal</h1>
+      <h1 className="sr-only">Pick a Portal</h1>
       {round && beat && (
         <div className="mkp-dare" role="status">
           {!result ? <b>Beat {fmt(beat)}</b>

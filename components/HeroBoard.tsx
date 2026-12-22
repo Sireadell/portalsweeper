@@ -25,9 +25,9 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
 
   // One main button that fits the person. The covered board does the same thing when you tap it.
   const main = err ? { href: `/try?id=${FALLBACK}`, label: `Try ${portalLabel(FALLBACK)}` }
-    : mine?.finished ? { href: "/challenge", label: "Race a friend" }
+    : mine?.finished ? { href: "/challenge", label: "Play a Friend" }
     : mine?.started ? { href: "/cotd", label: "Continue my try" }
-    : address ? { href: "/cotd", label: "Play my ranked try" }
+    : address ? { href: "/cotd", label: "Play for Points" }
     : { href: "/cotd?free=1", label: "Play" };
   const board = <CoverBoard cleared={won ? maker : null} label={won ? `${maker!.name}, the picture you uncovered` : "Today's board, still covered"} />;
 
@@ -47,7 +47,7 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
           ) : (
             <p className="mkh-line">Daily minesweeper. Clear the tiles to see who it is.</p>
           )}
-          {err && <p className="mkh-line">Today&apos;s Portal didn&apos;t load. {portalLabel(FALLBACK)} is a practice board you can play instead.</p>}
+          {err && <p className="mkh-line">The Daily Board didn&apos;t load. {portalLabel(FALLBACK)} is a free board you can play instead.</p>}
           <div className="mkh-do">
             <Link href={main.href} className="mkh-btn">{main.label}</Link>
             {address && !mine && !err && <Link href="/cotd?free=1" className="mkh-btn mkh-btn-q">Practice first</Link>}
@@ -59,7 +59,7 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
                 : "Free, no wallet. Not ranked."}
             </p>
           )}
-          {err ? <button type="button" className="mkh-text" onClick={reload}>Load today&apos;s Portal again</button>
+          {err ? <button type="button" className="mkh-text" onClick={reload}>Load the Daily Board again</button>
             : mine?.finished ? <Link href="/cotd" className="mkh-text">See today&apos;s times</Link>
             : !address && <Link href="/cotd" className="mkh-text">Take the ranked try with a wallet</Link>}
           {data && !mine?.finished && <p className="mkh-small mkh-meta">{portal}{left && `, ${left} left`}</p>}
@@ -67,7 +67,7 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
         <aside className="mkh-side">
           {!err && <FastestToday data={data} />}
           <Yesterday data={data} />
-          {!mine?.finished && <Link href="/challenge" className="mkh-btn mkh-btn-q">Race a friend</Link>}
+          {!mine?.finished && <Link href="/challenge" className="mkh-btn mkh-btn-q">Play a Friend</Link>}
         </aside>
       </div>
       {children}

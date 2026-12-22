@@ -176,7 +176,7 @@ export default function CotdCard({ hideActions = false }: { hideActions?: boolea
   if (err) return null;
   const maker = data ? makerOf(data.tokenId) : null;
   return (
-    <section className="mkh-card" style={data ? makerVars(data.tokenId) : undefined} aria-label="Portal of the day" aria-busy={!data}>
+    <section className="mkh-card" style={data ? makerVars(data.tokenId) : undefined} aria-label="Daily Board" aria-busy={!data}>
       <div className="mkh-card-top">
         <CoverBoard className="mkh-card-board" label="Today's board, still covered" />
         <div>
