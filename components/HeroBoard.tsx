@@ -5,6 +5,7 @@ import { makerOf, makerVars } from "@/lib/makers";
 import { portalLabel } from "@/lib/names";
 import { useEffect, useState } from "react";
 import { AfterTry, CoverBoard, FastestToday, Yesterday, coverQuestion, fmtTime, ordinal, useCotd, useTimeLeft } from "./CotdCard";
+import { DemoBoard } from "./DemoBoard";
 import { todayUTC } from "./dailySalt";
 import { useWallet } from "./useWallet";
 
@@ -29,7 +30,13 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
     : mine?.started ? { href: "/cotd", label: "Continue my try" }
     : address ? { href: "/cotd", label: "Play for Points" }
     : { href: "/cotd?free=1", label: "Play" };
-  const board = <CoverBoard cleared={won ? maker : null} label={won ? `${maker!.name}, the picture you uncovered` : "Today's board, still covered"} />;
+  // The example round shows yesterday's maker, or another one, so today's is never given away.
+  let other = data?.yesterday?.tokenId ?? 1;
+  for (let k = 1; data && makerOf(other).id === maker!.id && k <= 500; k++) other = k;
+  const shown = data ? makerOf(other) : null;
+  const board = shown && !mine?.finished
+    ? <DemoBoard maker={shown} />
+    : <CoverBoard cleared={won ? maker : null} label={won ? `${maker!.name}, the picture you uncovered` : "Today's board, still covered"} />;
 
   return (
     <main className="mkh-page" data-ready={id !== null} style={id !== null ? makerVars(id) : undefined}>

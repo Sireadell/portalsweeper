@@ -259,3 +259,13 @@ body::before { content: none; }
   .mkh-ways { grid-template-columns: repeat(3, 1fr); }
   .site-foot > div { padding-inline: 40px; }
 }
+
+/* ---- The home board playing itself ---- */
+.mkh-demo { background: #1B1210 var(--demo-art, none) 50% 22% / cover; }
+.mkh-demo > .mkh-tile { display: grid; place-items: center; font-style: normal; font-weight: 800; line-height: 1; animation: mk-lay 0.42s cubic-bezier(0.3, 1.3, 0.5, 1) var(--d) backwards; }
+.mkh-demo > .mkh-tile > svg { animation: mkh-plant 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.mkh-demo > .mkh-open { font-size: 7cqw; border-radius: 8%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); animation: mkh-flip 0.34s ease-out var(--o) backwards; }
+.mkh-demo[data-clear] > .mkh-tile { opacity: 0; transition: opacity 0.5s ease var(--d); }
+@keyframes mkh-flip { 0% { transform: scale(1.12); filter: brightness(2.2); } 55% { transform: scale(0.82); } 100% { transform: none; } }
+@keyframes mkh-plant { from { transform: translateY(-60%) scale(1.8); opacity: 0; } }
+.mkh-demo-tag { position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 8px; border-radius: 6px; background: rgba(9, 6, 8, 0.78); font-size: 12px; line-height: 1.3; color: #fff; pointer-events: none; }
