@@ -200,7 +200,7 @@ export default function CotdPage() {
                   <>
                     <button className="mkh-btn" onClick={startFree} disabled={opening}>{opening ? "Opening the board" : halfDone ? "Continue" : "Play"}</button>
                     <p className="mkh-small mkh-under">Free, no wallet. Not ranked.</p>
-                    <button className="mkh-btn mkh-btn-q" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet" : "Connect for the ranked try"}</button>
+                    <button className="mkh-btn mkh-btn-q" onClick={connect} disabled={busy}>{busy ? "Waiting for your wallet" : "Play ranked"}</button>
                     {error && <p className="mkh-err" role="alert">{error}</p>}
                   </>
                 ) : (

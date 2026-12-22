@@ -108,3 +108,6 @@
   .mkr-cloth { animation: none; }
   .mkr-btn { transition: none; }
 }
+
+/* on a computer the board beside this already shows the whole picture */
+@media (min-width: 1024px) { .mkg-more .mkr-pic { display: none; } .mkg-more .mkr-in { display: block; } }
