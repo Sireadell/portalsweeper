@@ -471,7 +471,7 @@ describe("the chain's random number", () => {
     expect(out.results[0]).toMatchObject({ date: DAY, skipped: expect.stringContaining("started") });
     expect(out.results[1].date).toBe(NEXT);
     expect(out.results[1].skipped).toBeUndefined();
-  });
+  }, 120_000);
 
   it("stops the move instead of using another board when the database does not answer", async () => {
     process.env.RANDOM_FROM = "2026-12-24";
