@@ -38,8 +38,9 @@ export default function Outcome(props: Props) {
 function Won({ meta, secs, moves, mode, onAgain, rules, size, bestNote, share, place, replay }: Props) {
   const maker = makerOf(meta.id);
   const free = mode === "practice" || mode === "cotd-free";
+  // Free boards earn nothing, so point the player at the ranked try. A plain <a> so it also works from /cotd itself.
   const note =
-    mode === "practice" || mode === "cotd-free" ? "Play for Points on the Daily Board."
+    mode === "practice" || mode === "cotd-free" ? <>This board was free, so it earns no points. <a href="/cotd" className="underline underline-offset-2">Play for Points on the Daily Board</a>.</>
       : mode === "challenge" ? "The faster clear wins the race."
           : `The next board opens in ${untilTomorrow()}.`;
   const again = mode === "cotd-free" ? "Play it again" : "Next Board";
