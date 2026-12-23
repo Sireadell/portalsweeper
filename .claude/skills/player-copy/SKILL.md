@@ -10,7 +10,7 @@ Say only what the player needs to do or know right now. Cut every line that does
 ## Never write
 - Anything about POT not being needed, or POT at all, unless the player must use POT for the step.
 - Staking, stakes or betting pools on mainnet. Don't explain that they're off, ran on testnet or aren't done. Leave them out.
-- The word "practice" for a free board. Use the name the player sees: Quick Play, Pick a Portal, or "free board".
+- The word "practice" for a free board in new text (replies, posts, new copy). Use the name the player sees: Quick Play, Pick a Portal, or "free board". The existing "Practice first" labels on the site stay as they are.
 - Filler about how the game works behind the scenes, like "The game keeps your points for you" or "points are not a token".
 
 ## Do write
