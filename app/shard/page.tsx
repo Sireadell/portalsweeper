@@ -9,7 +9,7 @@ export default function PointsPage() {
       <div className="mkp-in mkp-s">
         <h1 className="mkp-h1">Points</h1>
         <p className="mkp-lead">
-          Clear the Daily Board with a connected wallet. The 30 fastest clears earn points, added after midnight UTC. The game keeps your points for you.
+          Clear the Daily Board with a connected wallet. The 30 fastest clears earn points, added after midnight UTC.
         </p>
         <ol className="mkp-list mt-5">
           <li><span><b>1. Get a wallet</b><small>Portaldot Wallet, MetaMask, SubWallet or Talisman, as a browser add-on. On a phone, open this site inside your wallet app&apos;s browser.</small></span></li>
