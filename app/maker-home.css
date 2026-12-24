@@ -57,11 +57,9 @@ body::before { content: none; }
 .mkh-tile { position: relative; display: block; border-radius: 13%; background-color: #3A332E; background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.3)), var(--mk-tile, none); background-size: 100% 100%, 400% 400%; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -0.13em 0 rgba(0, 0, 0, 0.36), 0 0.05em 0.09em rgba(0, 0, 0, 0.7); }
 .mkh-board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; aspect-ratio: 8 / 10; overflow: hidden; border-radius: 14px; background: rgba(0, 0, 0, 0.55); container-type: inline-size; }
 .mkh-board .mkh-tile { font-size: 12.5cqw; }
-/* The cover is laid tile by tile, then a wave of light and lift crosses it now and again. Nothing under it ever shows. */
+/* The cover is laid tile by tile, then a wave of lift crosses it now and again. Nothing under it ever shows. */
 .mkh-board > .mkh-tile { animation: mk-lay 0.42s cubic-bezier(0.3, 1.3, 0.5, 1) var(--d) backwards, mkh-wave 6s ease-in-out calc(1.6s + var(--d)) infinite; }
 @keyframes mkh-wave { 0%, 11%, 100% { transform: none; } 5% { transform: translateY(-9%) scale(1.05); } }
-.mkh-board::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%); transform: translateX(-110%); animation: mkh-light 6s ease-in-out 1.6s infinite; }
-@keyframes mkh-light { 0% { transform: translateX(-110%); } 17%, 100% { transform: translateX(110%); } }
 .mkh-main > * { animation: mkh-in 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
 .mkh-main > :nth-child(2) { animation-delay: 0.08s; }
 .mkh-main > :nth-child(3) { animation-delay: 0.16s; }
