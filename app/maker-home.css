@@ -19,6 +19,9 @@ body::before { content: none; }
 .mkh-top-nav { display: none; }
 .mkh-top-act { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding-left: 12px; font-size: 17px; font-weight: 700; white-space: nowrap; color: #fff; font-variant-numeric: tabular-nums; }
 .mkh-top-act:hover { text-decoration: underline; text-underline-offset: 4px; }
+.mkh-top-connect { min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 12px; font-size: 15px; }
+.mkh-top-connect:hover { background: rgba(255, 255, 255, 0.1); text-decoration: none; }
+.mkh-top-err { max-width: 1360px; margin-inline: auto; padding: 0 16px 8px; font-size: 14px; color: #fff; text-align: right; }
 .mkh-nav { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 17px; font-weight: 700; color: rgba(255, 255, 255, 0.72); }
 .mkh-nav:hover { color: #fff; }
 .mkh-nav[aria-current="page"], .mkh-nav[data-active="true"] { color: #fff; }

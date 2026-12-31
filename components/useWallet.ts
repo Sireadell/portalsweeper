@@ -12,11 +12,20 @@ declare global {
 }
 
 const KEY = "portalsweeper:wallet-connected";
+// The top bar and the page each use this hook, so a connect or disconnect in one is told to the others.
+const CHANGED = "portalsweeper:wallet-changed";
+const tell = (a: string | null) => window.dispatchEvent(new CustomEvent(CHANGED, { detail: a }));
 
 export function useWallet() {
   const [address, setAddress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const on = (e: Event) => setAddress((e as CustomEvent<string | null>).detail);
+    window.addEventListener(CHANGED, on);
+    return () => window.removeEventListener(CHANGED, on);
+  }, []);
 
   // Connected on another page of this visit? Pick the same account up again without asking, so the wallet
   // does not have to be connected twice (for example right after making a challenge).
@@ -42,27 +51,30 @@ export function useWallet() {
 
   const connect = useCallback(async () => {
     setError(null);
+    // Given back to the caller, so a button can carry on only when the connect worked.
+    let connected: string | null = null;
     const eth = typeof window !== "undefined" ? window.ethereum : undefined;
     const pot = hasPotWallet();
     if (!eth && !pot) {
       setError("No wallet found in this browser. Install Portaldot Wallet, MetaMask, SubWallet or Talisman, or use Pick a Portal, which needs no wallet.");
       showNoWalletHelp();
-      return;
+      return null;
     }
     const kind = eth && pot ? await askWalletKind() : pot ? "pot" : "eth";
-    if (!kind) return;
+    if (!kind) return null;
     setBusy(true);
     if (kind === "pot" || !eth) {
       try {
         const key = await potAccount();
-        setAddress(key);
+        tell(key);
+        connected = key;
         try { sessionStorage.setItem(KEY, key); } catch { /* fine */ }
       } catch (e) {
         setError(e instanceof Error && e.message === "NO_ACCOUNT" ? "Portaldot Wallet shared no account. Make one in the wallet, allow this site, then press Connect again." : "Could not connect to Portaldot Wallet. Allow this site in the wallet and try again.");
       } finally {
         setBusy(false);
       }
-      return;
+      return connected;
     }
     try {
       const client = createWalletClient({ chain: portaldot, transport: custom(eth) });
@@ -76,7 +88,8 @@ export function useWallet() {
           await client.switchChain({ id: PORTALDOT_CHAIN_ID });
         }
       }
-      setAddress(addr);
+      tell(addr);
+      connected = addr;
       try { sessionStorage.setItem(KEY, "1"); } catch { /* fine */ }
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
@@ -84,7 +97,8 @@ export function useWallet() {
     } finally {
       setBusy(false);
     }
+    return connected;
   }, []);
 
-  return { address, error, busy, connect, disconnect: () => { try { sessionStorage.removeItem(KEY); } catch { /* fine */ } setAddress(null); } };
+  return { address, error, busy, connect, disconnect: () => { try { sessionStorage.removeItem(KEY); } catch { /* fine */ } tell(null); } };
 }

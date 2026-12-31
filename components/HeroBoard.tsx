@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { isFairDay } from "@/lib/fairBoard";
 import { makerOf, makerVars } from "@/lib/makers";
 import { portalLabel } from "@/lib/names";
@@ -13,7 +14,8 @@ const FALLBACK = 7; // opens as a practice board when today's Portal cannot be l
 
 // Wraps the home page: today's Portal sets the colours, and its board is the first thing on the screen.
 export default function HeroBoard({ children }: { children?: React.ReactNode }) {
-  const { address } = useWallet();
+  const { address, connect, busy, error } = useWallet();
+  const router = useRouter();
   const { data, err, reload } = useCotd(address);
   const left = useTimeLeft(data?.nextUtc);
   const maker = data ? makerOf(data.tokenId) : err ? makerOf(FALLBACK) : null;
@@ -28,8 +30,10 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
   const main = err ? { href: `/try?id=${FALLBACK}`, label: `Try ${portalLabel(FALLBACK)}` }
     : mine?.finished ? { href: "/challenge", label: "Play a Friend" }
     : mine?.started ? { href: "/cotd", label: "Continue my try" }
-    : address ? { href: "/cotd", label: "Play for Points" }
-    : { href: "/cotd?free=1", label: "Play" };
+    : address ? { href: "/cotd", label: "Play ranked" }
+    : { href: "/cotd?free=1", label: "Play free" };
+  // Before a try is used the person picks between the two kinds of play, so both get a button.
+  const choose = !err && !mine?.finished && !mine?.started;
   // The example round shows yesterday's maker, or another one, so today's is never given away.
   let other = data?.yesterday?.tokenId ?? 1;
   for (let k = 1; data && makerOf(other).id === maker!.id && k <= 500; k++) other = k;
@@ -55,20 +59,24 @@ export default function HeroBoard({ children }: { children?: React.ReactNode }) 
             <p className="mkh-line">Daily minesweeper. Clear the tiles to see who it is.</p>
           )}
           {err && <p className="mkh-line">The Daily Board didn&apos;t load. {portalLabel(FALLBACK)} is a free board you can play instead.</p>}
-          <div className="mkh-do">
-            <Link href={main.href} className="mkh-btn">{main.label}</Link>
-            {address && !mine && !err && <Link href="/cotd?free=1" className="mkh-btn mkh-btn-q">Practice first</Link>}
-          </div>
-          {!mine?.finished && !err && (
-            <p className="mkh-small mkh-under">
-              {mine?.started ? "Your clock runs from your first tap, even while you're away."
-                : address ? "One try a day. The clock starts on your first tap."
-                : "Free, no wallet."}
-            </p>
+          {choose ? (
+            <>
+              {address
+                ? <Link href="/cotd" className="mkh-btn">Play ranked</Link>
+                : <button type="button" className="mkh-btn" onClick={async () => { if (await connect()) router.push("/cotd"); }} disabled={busy}>{busy ? "Waiting for your wallet" : "Play ranked"}</button>}
+              <p className="mkh-small mkh-under">{address ? "One try a day. Top 30 can earn points." : "Needs a wallet. One try a day. Top 30 can earn points."}</p>
+              {error && !error.startsWith("No wallet") && <p className="mkh-err" role="alert">{error}</p>}
+              <Link href="/cotd?free=1" className="mkh-btn mkh-btn-q">Play free</Link>
+              <p className="mkh-small mkh-under">No wallet. No points.</p>
+            </>
+          ) : (
+            <>
+              <div className="mkh-do"><Link href={main.href} className="mkh-btn">{main.label}</Link></div>
+              {mine?.started && !mine.finished && <p className="mkh-small mkh-under">Your clock runs from your first tap, even while you&apos;re away.</p>}
+              {err ? <button type="button" className="mkh-text" onClick={reload}>Load the Daily Board again</button>
+                : mine?.finished && <Link href="/cotd" className="mkh-text">See today&apos;s times</Link>}
+            </>
           )}
-          {err ? <button type="button" className="mkh-text" onClick={reload}>Load the Daily Board again</button>
-            : mine?.finished ? <Link href="/cotd" className="mkh-text">See today&apos;s times</Link>
-            : !address && <Link href="/cotd" className="mkh-text">Take the ranked try with a wallet</Link>}
           {data && !mine?.finished && <p className="mkh-small mkh-meta">{portal}{left && `, ${left} left`}</p>}
         </div>
         <aside className="mkh-side">

@@ -430,11 +430,8 @@ export default function GameScreen({
           </div>
           <button ref={closeBtn} type="button" className="mkg-ib mkg-close" onClick={closeMenu} aria-label="Close"><Ico name="close" /></button>
         </div>
-        <p className="mkg-small">{sub}</p>
+        <p className="mkg-small">{sub}. {board.cols} by {board.rows}, {board.mines} mines.</p>
         <RuleCards board={board} state={state} />
-        {!preset && !saved && <TwistPicker value={twistId} onChange={setTwistId} locked={locked} />}
-        {canCpu && !saved && <div className="mkg-phone"><CpuPicker value={cpu} onChange={setCpu} locked={locked} /></div>}
-        <SoundToggle muted={muted} onToggle={toggleSound} />
         {!saved && (
           <p className="mkg-how">
             <span className="mkg-touch">Tap to dig.{twist.noFlags ? "" : " Hold a tile to flag."}</span>
@@ -443,7 +440,10 @@ export default function GameScreen({
           </p>
         )}
         <details className="mkg-about">
-          <summary>More about this board</summary>
+          <summary>About this board</summary>
+          {!preset && !saved && <TwistPicker value={twistId} onChange={setTwistId} locked={locked} />}
+          {canCpu && !saved && <div className="mkg-phone"><CpuPicker value={cpu} onChange={setCpu} locked={locked} /></div>}
+          <SoundToggle muted={muted} onToggle={toggleSound} />
           <ul>{board.rules.map((r) => <li key={r.id}>{r.why}</li>)}{artName(meta) && <li>Art: {artName(meta)}.</li>}</ul>
           {mode !== "practice" && <CommitChip commit={board.commit} />}
         </details>

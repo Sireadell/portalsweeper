@@ -144,7 +144,7 @@ const Badge = ({ n }: { n: number }) => (n > 0 ? <span className="nav-badge" ari
 
 export default function SiteHeader() {
   const path = usePathname() ?? "/";
-  const { address } = useWallet();
+  const { address, connect, busy, error } = useWallet();
   const inbox = useInboxCount(address);
   const points = usePoints(address, path);
   return (
@@ -161,10 +161,11 @@ export default function SiteHeader() {
             ))}
             <MoreMenu path={path} inbox={inbox} />
           </nav>
-          {points !== null
-            ? <Link href="/shard" className="mkh-top-act">{points.toLocaleString("en-US")} {points === 1 ? "point" : "points"}</Link>
-            : <Link href="/try?id=7" className="mkh-top-act" aria-current={path.startsWith("/try") ? "page" : undefined}>Pick a Portal</Link>}
+          {address
+            ? <Link href="/shard" className="mkh-top-act">{points === null ? "My points" : `${points.toLocaleString("en-US")} ${points === 1 ? "point" : "points"}`}</Link>
+            : <button type="button" className="mkh-top-act mkh-top-connect" onClick={connect} disabled={busy}>{busy ? "Connecting" : "Connect wallet"}</button>}
         </div>
+        {error && !address && !error.startsWith("No wallet") && <p className="mkh-top-err" role="alert">{error}</p>}
       </header>
       {/* phones and tablets: a tab bar under your thumb */}
       <nav aria-label="Main" className="site-tabs">
