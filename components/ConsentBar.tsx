@@ -2,18 +2,23 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { hasAccepted, saveAccepted } from "@/lib/consent";
 
-const KEY = "ps-terms-ok";
-
-// Shown once. Nothing is blocked while it is open.
+// Shown once per browser. Nothing is blocked while it is open.
 export default function ConsentBar() {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    try { setShow(localStorage.getItem(KEY) !== "1"); } catch { setShow(false); }
+    if (hasAccepted()) saveAccepted();
+    else setShow(true);
+    // Accepted in another tab, or on a page you came back to with the Back button.
+    const recheck = () => { if (hasAccepted()) setShow(false); };
+    const events = ["storage", "pageshow", "focus"];
+    events.forEach((e) => window.addEventListener(e, recheck));
+    return () => events.forEach((e) => window.removeEventListener(e, recheck));
   }, []);
   if (!show) return null;
   const accept = () => {
-    try { localStorage.setItem(KEY, "1"); } catch { /* private window: just close it */ }
+    saveAccepted();
     setShow(false);
   };
   return (
