@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useWallet } from "./useWallet";
+import { openLesson } from "@/lib/lesson";
 import { todayUTC } from "./dailySalt";
 import { PORTALDOT_MAINNET } from "@/lib/types";
 
@@ -92,6 +93,7 @@ function MoreMenu({ path, inbox, up = false }: { path: string; inbox: number; up
                   {m.label}{m.href === "/friends" && <Badge n={inbox} />}
                 </Link>
               ))}
+              {g.heading === "Play" && <button type="button" role="menuitem" className="lesson-menu" onClick={() => { setOpen(false); openLesson(); }}>How to play</button>}
             </div>
           ))}
         </div>

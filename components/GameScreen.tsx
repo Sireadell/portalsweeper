@@ -1,4 +1,5 @@
 "use client";
+import { openLesson } from "@/lib/lesson";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Board as BoardT, PortalMeta } from "@/lib/types";
@@ -439,6 +440,7 @@ export default function GameScreen({
             {!twist.noChord && <> {tap} a number to clear around it.</>}
           </p>
         )}
+        <button type="button" className="mkg-soft" onClick={openLesson}>How to play</button>
         <details className="mkg-about">
           <summary>About this board</summary>
           {!preset && !saved && <TwistPicker value={twistId} onChange={setTwistId} locked={locked} />}

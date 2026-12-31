@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ConsentBar from "@/components/ConsentBar";
+import Lesson from "@/components/Lesson";
 import WalletPicker from "@/components/WalletPicker";
 import "./globals.css";
 import "./maker-game.css";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="flex-1">{children}</div>
         <SiteFooter />
         <WalletPicker />
+        <Lesson />
         <ConsentBar />
       </body>
     </html>

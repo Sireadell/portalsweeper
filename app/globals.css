@@ -483,3 +483,16 @@ h1, h2, h3, .font-display { font-family: var(--font-display), var(--font-body), 
 body:has(.consent) footer {
   padding-bottom: 6rem;
 }
+
+/* The how to play lesson. */
+.lesson-shade { z-index: 70; }
+.lesson-line { min-height: 4.8em; }
+.lesson-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-width: 240px; margin: 12px auto 18px; }
+.lesson-tile { aspect-ratio: 1; border-radius: 9px; background: #6b625c; color: #9DDCFF; font-size: 24px; font-weight: 800; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lesson-tile[data-open="true"] { background: rgba(255, 255, 255, 0.08); }
+.lesson-tile[data-lit="true"] { outline: 3px solid #FFD24A; outline-offset: 1px; animation: lesson-pulse 1.1s ease-in-out infinite; }
+@keyframes lesson-pulse { 50% { outline-color: rgba(255, 210, 74, 0.3); } }
+@media (prefers-reduced-motion: reduce) { .lesson-tile[data-lit="true"] { animation: none; } }
+
+.mkh-menu .lesson-menu { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 700; color: #fff; }
+.mkh-menu .lesson-menu:hover { background: rgba(255, 255, 255, 0.1); }
